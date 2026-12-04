@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { isListerRole } from "@/lib/constants";
+import type { CurrentUser } from "@/server/auth/session";
+import { ActionButton } from "./ActionButton";
+import { HeaderDropdown } from "./HeaderDropdown";
+import { MobileNavigation } from "./MobileNavigation";
+import { RentMenu } from "./RentMenu";
+
+export function SiteHeader({ user }: { user: CurrentUser | null }) {
+  const canCreateListing = !user || isListerRole(user.role);
+  const addListingHref = user ? "/dashboard/listings/new" : "/register?role=home_owner";
+  return (
+    <header className="site-header">
+      <Link href="/" className="brand">House Rentals</Link>
+      <MobileNavigation>
+        <nav className="primary-nav" aria-label="Browse rentals and tools">
+          <RentMenu />
+          <Link href="/">All rentals</Link>
+          <HeaderDropdown label="Rental tools">
+            <Link href="/?view=map#rental-results">Map view</Link>
+            <Link href="/#rental-results">Compare</Link>
+            <Link href="/#rental-results">Cost estimates</Link>
+            {user?.role === "tenant" && <Link href="/dashboard/saved">Saved rentals</Link>}
+            {user?.role === "tenant" && <Link href="/dashboard/viewings">Viewings</Link>}
+          </HeaderDropdown>
+        </nav>
+        <div className="header-actions">
+          {canCreateListing && (
+            <Link href={addListingHref} className="button button-small header-add-listing">
+              Add listing
+            </Link>
+          )}
+          {user ? (
+            <HeaderDropdown label="Account">
+              {user.role === "admin" ? (
+                <Link href="/admin">Admin</Link>
+              ) : (
+                <>
+                  <Link href="/dashboard">Dashboard</Link>
+                  {isListerRole(user.role) && <Link href="/dashboard/listings">My listings</Link>}
+                  <Link href="/dashboard/inquiries">Messages</Link>
+                </>
+              )}
+              <ActionButton url="/api/auth/logout" method="POST" redirectTo="/" variant="quiet">
+                Sign out
+              </ActionButton>
+            </HeaderDropdown>
+          ) : (
+            <Link href="/login" className="header-login">Log in</Link>
+          )}
+        </div>
+      </MobileNavigation>
+    </header>
+  );
+}

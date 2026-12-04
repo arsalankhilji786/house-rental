@@ -1,0 +1,245 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
+import { isListerRole, MAX_IMAGES_PER_PROPERTY } from "@/lib/constants";
+import type { CurrentUser } from "../auth/session";
+import { db } from "../db";
+import { badRequest, conflict, forbidden, notFound, tooMany } from "../errors";
+import { storage } from "../storage";
+import { processPhoto } from "../storage/files";
+import type { PropertyInput, SearchFilters } from "../validation/schemas";
+
+export const PAGE_SIZE = 12;
+const DAILY_CONTACT_LIMIT = 30;
+
+/** Safe for anonymous visitors: no street address, coordinates, phone or email. */
+export const publicCard = {
+  id: true, title: true, propertyType: true, city: true, area: true, monthlyRent: true,
+  securityDeposit: true, advanceAmount: true, bedrooms: true, bathrooms: true,
+  areaSqFt: true, images: true, listerType: true,
+  isVerifiedLister: true, locationVerified: true, createdAt: true,
+  lister: { select: { fullName: true, agencyName: true } },
+} satisfies Prisma.PropertySelect;
+
+export type PropertyCardData = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
+
+const MAP_POINT_LIMIT = 100;
+const approximateCoordinate = (value: number) => Math.round(value * 20) / 20;
+
+export type PropertyMapPoint = {
+  id: string;
+  title: string;
+  city: string;
+  area: string;
+  monthlyRent: number;
+  location: { lat: number; lng: number } | null;
+};
+
+export function buildSearchWhere(f: SearchFilters): Prisma.PropertyWhereInput {
+  return {
+    availabilityStatus: "available",
+    city: f.city,
+    area: f.area ? { contains: f.area, mode: "insensitive" } : undefined,
+    monthlyRent: { gte: f.minRent, lte: f.maxRent },
+    bedrooms: f.bedrooms === undefined ? undefined : { gte: f.bedrooms },
+    propertyType: f.type,
+    listerType: f.lister === "owner" ? "home_owner" : undefined,
+    amenities: f.amenities.length ? { hasEvery: f.amenities } : undefined,
+  };
+}
+
+const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInput[]> = {
+  newest: [{ createdAt: "desc" }, { id: "asc" }],
+  price_asc: [{ monthlyRent: "asc" }, { id: "asc" }],
+  price_desc: [{ monthlyRent: "desc" }, { id: "asc" }],
+};
+
+export async function search(filters: SearchFilters) {
+  const where = buildSearchWhere(filters);
+  const [items, total, rawMapPoints] = await Promise.all([
+    db.property.findMany({
+      where,
+      select: publicCard,
+      orderBy: ORDER[filters.sort],
+      skip: (filters.page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    db.property.count({ where }),
+    db.property.findMany({
+      where,
+      select: { id: true, title: true, city: true, area: true, monthlyRent: true, latitude: true, longitude: true },
+      orderBy: ORDER[filters.sort],
+      take: MAP_POINT_LIMIT,
+    }),
+  ]);
+  const mapPoints: PropertyMapPoint[] = rawMapPoints.map((property) => ({
+    id: property.id,
+    title: property.title,
+    city: property.city,
+    area: property.area,
+    monthlyRent: property.monthlyRent,
+    location: property.latitude === null || property.longitude === null
+      ? null
+      : {
+          lat: approximateCoordinate(Number(property.latitude)),
+          lng: approximateCoordinate(Number(property.longitude)),
+        },
+  }));
+  return {
+    items, total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    mapPoints, mapTruncated: total > mapPoints.length,
+  };
+}
+
+/** Detail view. Drafts are visible only to their lister and admins. */
+export async function getDetail(id: string, viewer: CurrentUser | null) {
+  const property = await db.property.findUnique({
+    where: { id },
+    select: {
+      ...publicCard,
+      listerId: true, description: true, address: true, latitude: true, longitude: true,
+      advanceTerms: true, amenities: true, availabilityStatus: true, blockedReason: true,
+    },
+  });
+  if (!property) throw notFound("This listing does not exist.");
+
+  const isOwner = viewer?.id === property.listerId;
+  const isAdmin = viewer?.role === "admin";
+  const canSeePrivateLocation = isOwner || isAdmin;
+  if (property.availabilityStatus !== "available" && !isOwner && !isAdmin) {
+    throw notFound("This listing is no longer available.");
+  }
+
+  const { address, latitude, longitude, blockedReason, ...rest } = property;
+  return {
+    ...rest,
+    address: canSeePrivateLocation ? address : null,
+    location: canSeePrivateLocation && latitude !== null && longitude !== null
+      ? { lat: Number(latitude), lng: Number(longitude) }
+      : null,
+    blockedReason: canSeePrivateLocation ? blockedReason : null,
+  };
+}
+
+export const listMine = (listerId: string) =>
+  db.property.findMany({ where: { listerId }, orderBy: { createdAt: "desc" } });
+
+/** Loads a listing the user is allowed to change. */
+export async function getOwned(user: CurrentUser, id: string) {
+  const property = await db.property.findUnique({ where: { id } });
+  if (!property || property.listerId !== user.id) throw notFound("Listing not found.");
+  return property;
+}
+
+/** New listings are private drafts. Publishing is a separate, checked step. */
+export async function create(user: CurrentUser, input: PropertyInput) {
+  if (!isListerRole(user.role)) throw forbidden("Only home owners and agents can add listings.");
+  const total = await db.property.count({ where: { listerId: user.id } });
+  if (total >= (user.role === "agent" ? 500 : 25)) throw conflict("You have reached your listing limit.");
+
+  return db.property.create({
+    data: {
+      ...input,
+      listerId: user.id,
+      listerType: user.role, // the database overwrites this from the user record anyway
+      availabilityStatus: "hidden",
+    },
+    select: { id: true },
+  });
+}
+
+export async function update(user: CurrentUser, id: string, input: PropertyInput) {
+  await getOwned(user, id);
+  return db.property.update({ where: { id }, data: input, select: { id: true } });
+}
+
+export async function setAvailability(
+  user: CurrentUser,
+  id: string,
+  status: "available" | "rented" | "hidden",
+) {
+  const property = await getOwned(user, id);
+  if (status === "available") {
+    // Friendly messages here; the database trigger is the actual enforcement.
+    if (user.verificationStatus !== "verified") {
+      throw forbidden("Your documents must be approved before a listing can go live.");
+    }
+    if (property.blockedReason) throw forbidden(`This listing was taken down: ${property.blockedReason}`);
+    if (!property.images.length) throw badRequest("Add at least one photo before publishing.");
+  }
+  return db.property.update({
+    where: { id },
+    data: { availabilityStatus: status },
+    select: { id: true, availabilityStatus: true },
+  });
+}
+
+export async function remove(user: CurrentUser, id: string) {
+  const property = await db.property.findUnique({
+    where: { id },
+    select: { listerId: true, images: true },
+  });
+  if (!property || (property.listerId !== user.id && user.role !== "admin")) {
+    throw notFound("Listing not found.");
+  }
+  await db.property.delete({ where: { id } });
+  await Promise.all(property.images.map((key) => storage().remove("public", key)));
+}
+
+export async function addPhoto(user: CurrentUser, id: string, file: FormDataEntryValue | null) {
+  await getOwned(user, id);
+  const photo = await processPhoto(file);
+  const key = `properties/${id}/${randomUUID()}.webp`;
+  await storage().put("public", key, photo, "image/webp");
+
+  // Append in one statement, so two uploads at once cannot overwrite each other.
+  const added = await db.$executeRaw`
+    UPDATE properties SET images = array_append(images, ${key}), updated_at = now()
+     WHERE id = ${id}::uuid AND cardinality(images) < ${MAX_IMAGES_PER_PROPERTY}`;
+  if (!added) {
+    await storage().remove("public", key);
+    throw conflict(`A listing can have up to ${MAX_IMAGES_PER_PROPERTY} photos.`);
+  }
+  return { key };
+}
+
+export async function removePhoto(user: CurrentUser, id: string, key: string) {
+  const property = await getOwned(user, id);
+  if (!property.images.includes(key)) throw notFound("Photo not found.");
+  const images = property.images.filter((k) => k !== key);
+  if (!images.length && property.availabilityStatus === "available") {
+    throw conflict("A live listing needs a photo. Add another one first, or hide the listing.");
+  }
+  await db.property.update({ where: { id }, data: { images } });
+  await storage().remove("public", key);
+}
+
+/** The only place a lister's phone and email leave the server. Tenants only. */
+export async function revealContact(viewer: CurrentUser, propertyId: string) {
+  if (viewer.role !== "tenant" && viewer.role !== "admin") {
+    throw forbidden("Sign in with a tenant account to see contact details.");
+  }
+  const property = await db.property.findFirst({
+    where: { id: propertyId, availabilityStatus: "available" },
+    select: { title: true, lister: { select: { fullName: true, agencyName: true, phone: true, email: true } } },
+  });
+  if (!property) throw notFound("This listing is no longer available.");
+
+  // Stops one account from harvesting every phone number.
+  const recent = await db.contactView.findMany({
+    where: { viewerId: viewer.id, viewedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+    select: { propertyId: true },
+    distinct: ["propertyId"],
+  });
+  const seenBefore = recent.some((v) => v.propertyId === propertyId);
+  if (viewer.role === "tenant" && !seenBefore && recent.length >= DAILY_CONTACT_LIMIT) {
+    throw tooMany("You have viewed many contacts today. Try again tomorrow.");
+  }
+  await db.contactView.create({ data: { propertyId, viewerId: viewer.id } });
+
+  const greeting = `Hello, I am interested in your listing "${property.title}".`;
+  return {
+    ...property.lister,
+    whatsappUrl: `https://wa.me/${property.lister.phone.slice(1)}?text=${encodeURIComponent(greeting)}`,
+  };
+}

@@ -1,0 +1,14 @@
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'upper_portion';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'lower_portion';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'farm_house';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'penthouse';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'room';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'residential_plot';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'commercial_plot';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'agricultural_land';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'industrial_plot';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'office';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'warehouse';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'factory';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'building';
+ALTER TYPE property_type ADD VALUE IF NOT EXISTS 'other_commercial';

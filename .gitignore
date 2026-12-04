@@ -1,0 +1,10 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+src/generated/
+.env
+.env.*
+!.env.example
+# Uploaded files, including identity documents. Never commit these.
+storage/

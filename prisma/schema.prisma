@@ -1,0 +1,440 @@
+// Database layer for the House Rental platform.
+// Prisma owns tables, enums, foreign keys and indexes (migration 1).
+// CHECK constraints, triggers and partial indexes live in migration 2,
+// because Prisma's schema language cannot express them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum UserRole {
+  tenant
+  home_owner
+  agent
+  admin
+
+  @@map("user_role")
+}
+
+enum VerificationStatus {
+  unverified
+  pending
+  verified
+  rejected
+
+  @@map("verification_status")
+}
+
+enum AccountStatus {
+  active
+  suspended
+
+  @@map("account_status")
+}
+
+/// Role a verification document was submitted under.
+enum SubmitterRole {
+  home_owner
+  agent
+
+  @@map("submitter_role")
+}
+
+enum DocumentType {
+  property_deed
+  fard
+  allotment_letter
+  utility_bill
+  agency_registration
+  ntn_certificate
+  visiting_card
+  cnic
+
+  @@map("document_type")
+}
+
+enum DocumentStatus {
+  pending
+  approved
+  rejected
+  reupload_requested
+
+  @@map("document_status")
+}
+
+enum ListerType {
+  home_owner
+  agent
+
+  @@map("lister_type")
+}
+
+enum PropertyType {
+  house
+  apartment
+  portion
+  upper_portion
+  lower_portion
+  villa
+  farm_house
+  penthouse
+  room
+  residential_plot
+  commercial_plot
+  agricultural_land
+  industrial_plot
+  office
+  shop
+  warehouse
+  factory
+  building
+  other_commercial
+
+  @@map("property_type")
+}
+
+enum AvailabilityStatus {
+  available
+  rented
+  hidden
+
+  @@map("availability_status")
+}
+
+enum InquiryStatus {
+  unread
+  read
+  replied
+
+  @@map("inquiry_status")
+}
+
+enum ViewingSlotStatus {
+  available
+  requested
+  booked
+
+  @@map("viewing_slot_status")
+}
+
+enum ViewingRequestStatus {
+  pending
+  confirmed
+  declined
+  cancelled
+
+  @@map("viewing_request_status")
+}
+
+enum FlagReason {
+  fake_listing
+  wrong_lister_type
+  already_rented
+  scam_or_fraud
+  abusive
+  other
+
+  @@map("flag_reason")
+}
+
+enum FlagStatus {
+  open
+  actioned
+  dismissed
+
+  @@map("flag_status")
+}
+
+// ───────────────────────────── Models ────────────────────────────
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  fullName           String             @map("full_name") @db.VarChar(120)
+  /// Always stored lower-case (CHECK constraint).
+  email              String             @unique @db.VarChar(254)
+  /// E.164 format, e.g. +923001234567 (CHECK constraint).
+  phone              String             @unique @db.VarChar(16)
+  passwordHash       String             @map("password_hash")
+  role               UserRole
+  /// Maintained by database triggers from the user's documents.
+  verificationStatus VerificationStatus @default(unverified) @map("verification_status")
+  accountStatus      AccountStatus      @default(active) @map("account_status")
+  agencyName         String?            @map("agency_name") @db.VarChar(160)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions          Session[]
+  documents         VerificationDocument[] @relation("DocumentOwner")
+  reviewedDocs      VerificationDocument[] @relation("DocumentReviewer")
+  locationReviews   Property[]             @relation("PropertyLocationReviewer")
+  properties        Property[]
+  sentInquiries     Inquiry[]              @relation("InquirySender")
+  receivedInquiries Inquiry[]              @relation("InquiryReceiver")
+  replies           InquiryReply[]
+  flagsFiled        ListingFlag[]          @relation("FlagReporter")
+  flagsResolved     ListingFlag[]          @relation("FlagResolver")
+  contactViews      ContactView[]
+  documentViews     DocumentAccessLog[]
+  savedProperties   SavedProperty[]
+  savedSearches     SavedSearch[]
+  viewingRequests   ViewingRequest[]
+
+  @@index([role, verificationStatus])
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 of the random cookie token. The raw token is never stored.
+  tokenHash String   @id @map("token_hash") @db.Char(64)
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model VerificationDocument {
+  id                  String         @id @default(uuid()) @db.Uuid
+  userId              String         @map("user_id") @db.Uuid
+  propertyId          String?        @map("property_id") @db.Uuid
+  roleAtSubmission    SubmitterRole  @map("role_at_submission")
+  documentType        DocumentType   @map("document_type")
+  /// AES-256-GCM ciphertext. Never store a CNIC number in plain text.
+  documentNumberEnc   String?        @map("document_number_enc")
+  /// Private storage object key. Not a URL; never sent to the public.
+  fileUrl             String         @unique @map("file_url")
+  mimeType            String         @map("mime_type") @db.VarChar(100)
+  sizeBytes           Int            @map("size_bytes")
+  sha256              String         @db.Char(64)
+  status              DocumentStatus @default(pending)
+  rejectionReason     String?        @map("rejection_reason") @db.VarChar(500)
+  reviewedById        String?        @map("reviewed_by") @db.Uuid
+  reviewedAt          DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  locationFingerprint String?        @map("location_fingerprint") @db.Char(64)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User                @relation("DocumentOwner", fields: [userId], references: [id], onDelete: Cascade)
+  property   Property?           @relation("PropertyVerificationDocuments", fields: [propertyId], references: [id], onDelete: Cascade)
+  reviewedBy User?               @relation("DocumentReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  accessLogs DocumentAccessLog[]
+
+  @@index([userId, documentType, createdAt])
+  @@index([status, createdAt])
+  @@index([propertyId, status, createdAt])
+  @@index([sha256])
+  @@index([reviewedById])
+  @@map("verification_documents")
+}
+
+model DocumentAccessLog {
+  id         BigInt   @id @default(autoincrement())
+  documentId String   @map("document_id") @db.Uuid
+  viewerId   String   @map("viewer_id") @db.Uuid
+  viewedAt   DateTime @default(now()) @map("viewed_at") @db.Timestamptz(3)
+
+  document VerificationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  viewer   User                 @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, viewedAt])
+  @@index([viewerId])
+  @@map("document_access_logs")
+}
+
+model Property {
+  id                   String             @id @default(uuid()) @db.Uuid
+  listerId             String             @map("lister_id") @db.Uuid
+  /// Copied from the lister's role by a trigger.
+  listerType           ListerType         @map("lister_type")
+  title                String             @db.VarChar(140)
+  description          String             @db.VarChar(5000)
+  propertyType         PropertyType       @map("property_type")
+  city                 String             @db.VarChar(80)
+  area                 String             @db.VarChar(120)
+  /// Shown only to signed-in users.
+  address              String             @db.VarChar(300)
+  latitude             Decimal?           @db.Decimal(9, 6)
+  longitude            Decimal?           @db.Decimal(9, 6)
+  /// Money is stored as whole Pakistani rupees.
+  monthlyRent          Int                @map("monthly_rent")
+  securityDeposit      Int                @default(0) @map("security_deposit")
+  advanceAmount        Int                @default(0) @map("advance_amount")
+  advanceTerms         String?            @map("advance_terms") @db.VarChar(300)
+  bedrooms             Int                @db.SmallInt
+  bathrooms            Int                @db.SmallInt
+  areaSqFt             Int                @map("area_sq_ft")
+  amenities            String[]           @default([])
+  /// Public media keys.
+  images               String[]           @default([])
+  availabilityStatus   AvailabilityStatus @default(hidden) @map("availability_status")
+  /// Copied from the lister's verification status by a trigger.
+  isVerifiedLister     Boolean            @default(false) @map("is_verified_lister")
+  locationVerified     Boolean            @default(false) @map("location_verified")
+  locationVerifiedAt   DateTime?          @map("location_verified_at") @db.Timestamptz(3)
+  locationVerifiedById String?            @map("location_verified_by") @db.Uuid
+  /// Set by an admin to take a listing down. Blocks re-publishing.
+  blockedReason        String?            @map("blocked_reason") @db.VarChar(500)
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lister                User                   @relation(fields: [listerId], references: [id], onDelete: Cascade)
+  locationVerifier      User?                  @relation("PropertyLocationReviewer", fields: [locationVerifiedById], references: [id], onDelete: Restrict)
+  verificationDocuments VerificationDocument[] @relation("PropertyVerificationDocuments")
+  inquiries             Inquiry[]
+  flags                 ListingFlag[]
+  views                 ContactView[]
+  savedBy               SavedProperty[]
+  viewingSlots          ViewingSlot[]
+
+  @@index([listerId, createdAt])
+  @@index([availabilityStatus, city, monthlyRent])
+  @@index([availabilityStatus, listerType, createdAt])
+  @@index([availabilityStatus, bedrooms])
+  @@index([area(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([amenities], type: Gin)
+  @@map("properties")
+}
+
+model Inquiry {
+  id            String        @id @default(uuid()) @db.Uuid
+  propertyId    String        @map("property_id") @db.Uuid
+  senderId      String        @map("sender_id") @db.Uuid
+  receiverId    String        @map("receiver_id") @db.Uuid
+  message       String        @db.VarChar(2000)
+  /// True when the tenant agreed to show their phone and email to the lister.
+  contactShared Boolean       @default(false) @map("contact_shared")
+  status        InquiryStatus @default(unread)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  sender   User           @relation("InquirySender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User           @relation("InquiryReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  replies  InquiryReply[]
+
+  @@index([receiverId, status, createdAt])
+  @@index([senderId, createdAt])
+  @@index([propertyId, createdAt])
+  @@map("inquiries")
+}
+
+model InquiryReply {
+  id        String   @id @default(uuid()) @db.Uuid
+  inquiryId String   @map("inquiry_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  message   String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId, createdAt])
+  @@index([authorId])
+  @@map("inquiry_replies")
+}
+
+model ListingFlag {
+  id           String     @id @default(uuid()) @db.Uuid
+  propertyId   String     @map("property_id") @db.Uuid
+  reporterId   String     @map("reporter_id") @db.Uuid
+  reason       FlagReason
+  details      String?    @db.VarChar(1000)
+  status       FlagStatus @default(open)
+  resolvedById String?    @map("resolved_by") @db.Uuid
+  resolvedAt   DateTime?  @map("resolved_at") @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  reporter   User     @relation("FlagReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy User?    @relation("FlagResolver", fields: [resolvedById], references: [id], onDelete: Restrict)
+
+  @@unique([propertyId, reporterId])
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@index([resolvedById])
+  @@map("listing_flags")
+}
+
+/// Who revealed a lister's phone number. Used for abuse limits and audits.
+model ContactView {
+  id         BigInt   @id @default(autoincrement())
+  propertyId String   @map("property_id") @db.Uuid
+  viewerId   String   @map("viewer_id") @db.Uuid
+  viewedAt   DateTime @default(now()) @map("viewed_at") @db.Timestamptz(3)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  viewer   User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@index([viewerId, viewedAt])
+  @@index([propertyId])
+  @@map("contact_views")
+}
+
+model SavedProperty {
+  userId     String   @map("user_id") @db.Uuid
+  propertyId String   @map("property_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+  @@index([propertyId])
+  @@index([userId, createdAt])
+  @@map("saved_properties")
+}
+
+model SavedSearch {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  query      String   @db.VarChar(1000)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("saved_searches")
+}
+
+model ViewingSlot {
+  id         String            @id @default(uuid()) @db.Uuid
+  propertyId String            @map("property_id") @db.Uuid
+  startAt    DateTime          @map("start_at") @db.Timestamptz(3)
+  endAt      DateTime          @map("end_at") @db.Timestamptz(3)
+  status     ViewingSlotStatus @default(available)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  property Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  requests ViewingRequest[]
+
+  @@unique([propertyId, startAt])
+  @@index([propertyId, status, startAt])
+  @@map("viewing_slots")
+}
+
+model ViewingRequest {
+  id        String               @id @default(uuid()) @db.Uuid
+  slotId    String               @map("slot_id") @db.Uuid
+  tenantId  String               @map("tenant_id") @db.Uuid
+  message   String?              @db.VarChar(500)
+  status    ViewingRequestStatus @default(pending)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  slot   ViewingSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  tenant User        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([slotId, status])
+  @@map("viewing_requests")
+}
