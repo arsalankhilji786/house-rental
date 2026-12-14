@@ -11,7 +11,7 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const user = await requireUser("tenant");
-  rateLimit(`favorite:${user.id}`, 100, 60 * 60 * 1000);
+  await rateLimit(`favorite:${user.id}`, 100, 60 * 60 * 1000);
   const { propertyId } = await readJson(req, favoriteSchema);
   await saveFavorite(user.id, propertyId);
   return { ok: true };

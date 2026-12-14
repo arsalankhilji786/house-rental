@@ -6,7 +6,7 @@ import { viewingRequestSchema } from "@/server/validation/schemas";
 
 export const POST = route(async (req) => {
   const user = await requireUser("tenant");
-  rateLimit(`viewing-request:${user.id}`, 10, 24 * 60 * 60 * 1000);
+  await rateLimit(`viewing-request:${user.id}`, 10, 24 * 60 * 60 * 1000);
   const { slotId, message } = await readJson(req, viewingRequestSchema);
   return requestViewing(user, slotId, message);
 });

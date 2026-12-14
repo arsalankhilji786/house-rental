@@ -17,6 +17,7 @@
     "db:seed:samples": "tsx prisma/seed-sample-listings.ts --confirm-production",
     "db:reset": "prisma migrate reset --force && prisma generate && tsx prisma/seed.ts",
     "test:env": "tsx --test tests/env.test.ts",
+    "test:request-body": "tsx --test tests/request-body.test.ts",
     "test:property": "tsx --test tests/property-schema.test.ts",
     "test:freshness": "tsx --test tests/listing-freshness.test.ts",
     "test:rules": "tsx tests/db-rules.test.ts",

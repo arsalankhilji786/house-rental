@@ -15,3 +15,4 @@ export const forbidden = (m = "You do not have access to this.") => new ApiError
 export const notFound = (m = "Not found.") => new ApiError(404, m);
 export const conflict = (m: string, fields?: Record<string, string>) => new ApiError(409, m, fields);
 export const tooMany = (m = "Too many attempts. Wait a few minutes and try again.") => new ApiError(429, m);
+export const tooLarge = (m: string) => new ApiError(413, m);

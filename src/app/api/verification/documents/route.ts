@@ -14,7 +14,7 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const user = await requireUser("home_owner", "agent");
-  rateLimit(`upload-doc:${user.id}`, 20, 60 * 60 * 1000);
+  await rateLimit(`upload-doc:${user.id}`, 20, 60 * 60 * 1000);
   const form = await readUpload(req, MAX_UPLOAD_BYTES);
   const input = documentSchema.parse({
     documentType: form.get("documentType"),

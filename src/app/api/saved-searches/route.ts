@@ -11,7 +11,7 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const user = await requireUser("tenant");
-  rateLimit(`saved-search:${user.id}`, 20, 60 * 60 * 1000);
+  await rateLimit(`saved-search:${user.id}`, 20, 60 * 60 * 1000);
   const { query } = await readJson(req, savedSearchSchema);
   return saveSearch(user.id, query);
 });

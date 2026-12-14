@@ -124,14 +124,19 @@ describe("database rules", () => {
 
   test("the system publisher can publish labeled samples only, and samples cannot receive inquiries", () =>
     inRollback(async () => {
-      const publisherId = randomUUID();
       const tenantId = await user("tenant");
-      await q(
-        `INSERT INTO users (id, full_name, email, phone, password_hash, role, is_system)
-         VALUES ($1, 'House Rentals Sample Publisher', 'sample-listings@house-rental.invalid',
-                 '+920000000000', 'not-a-login-password', 'home_owner', true)`,
-        [publisherId],
+      const existingPublisher = await q(
+        "SELECT id FROM users WHERE email = 'sample-listings@house-rental.invalid' AND is_system",
       );
+      const publisherId = existingPublisher.rows[0]?.id ?? randomUUID();
+      if (!existingPublisher.rowCount) {
+        await q(
+          `INSERT INTO users (id, full_name, email, phone, password_hash, role, is_system)
+           VALUES ($1, 'House Rentals Sample Publisher', 'sample-listings@house-rental.invalid',
+                   '+920000000000', 'not-a-login-password', 'home_owner', true)`,
+          [publisherId],
+        );
+      }
 
       const sampleId = randomUUID();
       await q(

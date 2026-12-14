@@ -1,8 +1,10 @@
 import "server-only";
+import { ipAddress } from "@vercel/functions";
 import { NextResponse, type NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { ApiError, badRequest, forbidden, notFound } from "./errors";
 import { env } from "./env";
+import { readJsonBody } from "./request-body";
 
 type Context<P> = { params: Promise<P> };
 
@@ -60,10 +62,7 @@ function errorResponse(error: unknown) {
 }
 
 export async function readJson<T extends z.ZodType>(req: NextRequest, schema: T): Promise<z.infer<T>> {
-  const body = await req.json().catch(() => {
-    throw badRequest("The request body is not valid JSON.");
-  });
-  return schema.parse(body);
+  return schema.parse(await readJsonBody(req));
 }
 
 /** Rejects oversized uploads before reading them into memory. */
@@ -84,6 +83,10 @@ export function uuid(value: string): string {
   return parsed.data;
 }
 
-/** The caller's address, or null when no trusted proxy reports it. */
-export const clientIp = (req: NextRequest) =>
-  (env.trustProxy && req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim()) || null;
+/** Uses Vercel's platform-provided client IP, or an explicitly trusted local proxy. */
+export const clientIp = (req: NextRequest) => {
+  if (process.env.VERCEL === "1") return ipAddress(req) ?? null;
+  return env.trustProxy
+    ? req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || null
+    : null;
+};

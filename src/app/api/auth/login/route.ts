@@ -6,7 +6,9 @@ import { loginSchema } from "@/server/validation/schemas";
 
 export const POST = route(async (req) => {
   const input = await readJson(req, loginSchema);
-  rateLimit(`login:${clientIp(req) ?? "any"}:${input.email}`, 10, 15 * 60 * 1000);
+  const ip = clientIp(req);
+  if (ip) await rateLimit(`login:ip:${ip}`, 50, 15 * 60 * 1000);
+  await rateLimit(`login:email:${input.email}`, 10, 15 * 60 * 1000);
   const user = await authenticate(input);
   await destroySession(); // never reuse a session across sign-ins
   await createSession(user.id);

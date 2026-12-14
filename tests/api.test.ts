@@ -4,7 +4,7 @@
  */
 import "dotenv/config";
 import assert from "node:assert/strict";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import sharp from "sharp";
 
@@ -73,6 +73,7 @@ describe("house rental API", () => {
   const tenant = new Browser();
   const owner = new Browser();
   const stranger = new Browser();
+  let limitedLoginEmail = "";
   let ownerId = "", portalAdminId = "", propertyId = "", cnicId = "", billId = "", locationProofId = "", photoKey = "", inquiryId = "";
   const portalAdminEmail = `portal-admin-${run}@example.com`;
   const portalAdminPassword = "A-portal-password-1";
@@ -103,6 +104,10 @@ describe("house rental API", () => {
     const { storage } = await import("../src/server/storage/index.ts");
     const db = createPrisma();
     try {
+      if (limitedLoginEmail) {
+        const keyHash = createHash("sha256").update(`login:email:${limitedLoginEmail}`).digest("hex");
+        await db.$executeRaw`DELETE FROM api_rate_limits WHERE key_hash = ${keyHash}`;
+      }
       const users = await db.user.findMany({
         where: { email: { contains: run } },
         select: { id: true },
@@ -161,6 +166,26 @@ describe("house rental API", () => {
     assert.equal((await anon.request("/api/auth/login", "POST", { email: "admin@example.com", password: "wrong-password" })).status, 401);
     const csrf = await tenant.request("/api/auth/logout", "POST", undefined, { origin: "https://evil.example" });
     assert.equal(csrf.status, 403);
+  });
+
+  test("login attempts share a cross-instance limit and JSON bodies are bounded", async () => {
+    limitedLoginEmail = `rate-limit-${run}@example.com`;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      assert.equal((await anon.request("/api/auth/login", "POST", {
+        email: limitedLoginEmail,
+        password: "wrong-password",
+      })).status, 401);
+    }
+    assert.equal((await anon.request("/api/auth/login", "POST", {
+      email: limitedLoginEmail,
+      password: "wrong-password",
+    })).status, 429);
+
+    const oversized = await anon.request("/api/auth/login", "POST", {
+      email: "large-body@example.com",
+      password: "x".repeat(70 * 1024),
+    });
+    assert.equal(oversized.status, 413);
   });
 
   test("admins can manage other admins and their own credentials safely", async () => {
