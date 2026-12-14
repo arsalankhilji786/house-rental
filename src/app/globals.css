@@ -80,6 +80,8 @@ main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; paddin
   border: 0; border-radius: 12px; background: transparent; color: inherit;
   font: inherit; cursor: pointer; white-space: nowrap;
 }
+.site-header nav.primary-nav > a:not(.button),
+.site-header nav.primary-nav > .header-dropdown > .header-dropdown-trigger { background: #f1f2f2; }
 .header-dropdown-trigger:hover, .header-dropdown-open > .header-dropdown-trigger,
 .header-dropdown:focus-within > .header-dropdown-trigger { background: #f0f4f1; }
 .header-dropdown-panel {
