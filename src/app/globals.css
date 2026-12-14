@@ -108,6 +108,13 @@ main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; paddin
 }
 .header-dropdown-panel > a:hover { background: #f0f4f1; }
 .header-dropdown-panel .button { width: 100%; }
+.site-header nav.primary-nav > .header-dropdown > .header-dropdown-panel { background: #f1f2f2; }
+.site-header nav.primary-nav > .header-dropdown > .header-dropdown-panel > a {
+  border: 1px solid #e1e4e2; background: #f1f2f2; font-weight: 650;
+}
+.site-header nav.primary-nav > .header-dropdown > .header-dropdown-panel > a:hover {
+  background: #f0f4f1;
+}
 .rent-menus { display: flex; flex-wrap: nowrap; gap: 0.25rem; align-items: center; }
 .rent-menu-item { position: relative; }
 .rent-trigger {
