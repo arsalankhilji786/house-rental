@@ -30,6 +30,21 @@ test("production requires a public HTTPS APP_URL", () => {
   });
 });
 
+test("runtime prefers the pooled database connection when available", () => {
+  withEnv({
+    DATABASE_URL: "postgresql://direct.example/db",
+    DATABASE_URL_POOLED: "postgresql://pooled.example/db",
+  }, () => {
+    assert.equal(env.databaseUrl, "postgresql://pooled.example/db");
+  });
+  withEnv({
+    DATABASE_URL: "postgresql://local.example/db",
+    DATABASE_URL_POOLED: undefined,
+  }, () => {
+    assert.equal(env.databaseUrl, "postgresql://local.example/db");
+  });
+});
+
 test("invalid storage and proxy settings fail instead of silently falling back", () => {
   withEnv({ STORAGE_DRIVER: "s33" }, () => {
     assert.throws(() => env.storageDriver, /STORAGE_DRIVER/);
@@ -40,5 +55,8 @@ test("invalid storage and proxy settings fail instead of silently falling back",
   withEnv({ STORAGE_DRIVER: "s3", TRUST_PROXY: "true" }, () => {
     assert.equal(env.storageDriver, "s3");
     assert.equal(env.trustProxy, true);
+  });
+  withEnv({ STORAGE_DRIVER: "blob" }, () => {
+    assert.equal(env.storageDriver, "blob");
   });
 });

@@ -8,3 +8,5 @@ src/generated/
 !.env.example
 # Uploaded files, including identity documents. Never commit these.
 /storage/
+
+.vercel

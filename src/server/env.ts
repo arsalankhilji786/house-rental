@@ -36,14 +36,14 @@ function appUrl(): URL {
 }
 
 export const env = {
-  get databaseUrl() { return required("DATABASE_URL"); },
+  get databaseUrl() { return process.env.DATABASE_URL_POOLED || required("DATABASE_URL"); },
   get appUrl() { return appUrl(); },
   get signingSecret() { return secretKey("FILE_SIGNING_SECRET"); },
   get encryptionKey() { return secretKey("DATA_ENCRYPTION_KEY"); },
   get storageDriver() {
     const driver = process.env.STORAGE_DRIVER ?? "local";
-    if (driver !== "local" && driver !== "s3") {
-      throw new Error('STORAGE_DRIVER must be either "local" or "s3".');
+    if (driver !== "local" && driver !== "s3" && driver !== "blob") {
+      throw new Error('STORAGE_DRIVER must be "local", "s3", or "blob".');
     }
     return driver;
   },
