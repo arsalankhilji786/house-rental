@@ -5,6 +5,7 @@ Google sign-in is optional. Email/password registration and login remain availab
 1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth client ID for a **Web application**.
 2. Add these authorized JavaScript origins:
    - `http://localhost:3000` for local development
+   - `http://127.0.0.1:3000` when opening the local app by IP address
    - `https://house-rental-puce.vercel.app` for production
 3. Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the client ID in the local environment and in the Vercel Preview and Production environments.
 4. Apply the database migration with `npm run db:migrate`, then redeploy the app.
