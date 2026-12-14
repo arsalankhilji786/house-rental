@@ -10,7 +10,11 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
   return (
     <article className={`card listing listing-${p.listerType}`}>
       <div className="photo">
-        {p.images[0] ? <img src={mediaUrl(p.images[0])} alt="" loading="lazy" /> : <span>No photo yet</span>}
+        {p.images[0]
+          ? <img src={mediaUrl(p.images[0])} alt="" loading="lazy" />
+          : p.isSample
+            ? <img src="/sample-preview.svg" alt="" loading="lazy" />
+            : <span>No photo yet</span>}
       </div>
       <div className="listing-body">
         <div className="listing-trust">

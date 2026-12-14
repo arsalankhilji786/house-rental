@@ -100,7 +100,13 @@ export default async function PropertyPage({ params }: Props) {
           </p>
         )}
         <div className="gallery">
-          {p.images.length === 0 && <div className="photo"><span>No photos yet</span></div>}
+          {p.images.length === 0 && (
+            <div className="photo">
+              {p.isSample
+                ? <img src="/sample-preview.svg" alt="Sample property illustration" />
+                : <span>No photos yet</span>}
+            </div>
+          )}
           {p.images.map((key, i) => <img key={key} src={mediaUrl(key)} alt={`Photo ${i + 1} of ${p.title}`} />)}
         </div>
         <h1>{p.title}</h1>

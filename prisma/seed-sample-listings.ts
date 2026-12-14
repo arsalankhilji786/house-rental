@@ -1,9 +1,7 @@
 import { randomBytes } from "node:crypto";
-import sharp from "sharp";
 import { isPropertyType, type PropertyType } from "../src/lib/constants.ts";
 import { hashPassword } from "../src/server/auth/password.ts";
 import { createPrisma } from "../src/server/prisma.ts";
-import { storage } from "../src/server/storage/index.ts";
 
 const PRODUCTION_URL = "https://house-rental-puce.vercel.app";
 const LOCAL_SAMPLE_API_URL = "http://127.0.0.1:3000";
@@ -76,37 +74,12 @@ async function getLocalSampleListings(): Promise<SourceListing[]> {
   return listings;
 }
 
-function placeholderPhoto(index: number) {
-  const palettes = [
-    ["#e8c98f", "#7a4b36"],
-    ["#d9e0d2", "#4c6355"],
-    ["#c8d6e5", "#34495e"],
-    ["#e5b7a0", "#5d3a4e"],
-  ] as const;
-  const [wall, roof] = palettes[index % palettes.length]!;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">
-    <rect width="1200" height="900" fill="#cfe3ee"/>
-    <rect y="620" width="1200" height="280" fill="#b9b4a6"/>
-    <rect x="260" y="270" width="640" height="350" fill="${wall}"/>
-    <path d="M220 280 580 90 940 280z" fill="${roof}"/>
-    <rect x="350" y="360" width="130" height="120" fill="#eaf4fb"/>
-    <rect x="680" y="360" width="130" height="120" fill="#eaf4fb"/>
-    <rect x="510" y="500" width="140" height="120" fill="${roof}"/>
-    <text x="600" y="760" text-anchor="middle" font-family="sans-serif" font-size="54" fill="#17233b">SAMPLE PREVIEW</text>
-  </svg>`;
-  return sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer();
-}
-
 async function main() {
   if (!process.argv.includes("--confirm-production")) {
     throw new Error("Pass --confirm-production to seed the production sample listings.");
   }
   if (process.env.APP_URL !== PRODUCTION_URL || process.env.STORAGE_DRIVER !== "blob") {
     throw new Error("Refusing to seed: expected the House Rentals production environment.");
-  }
-
-  if (!process.env.VERCEL_OIDC_TOKEN) {
-    throw new Error("No Vercel OIDC token is available for the connected Blob store.");
   }
 
   const destination = createPrisma();
@@ -152,9 +125,7 @@ async function main() {
     const existingIds = new Set(existing.map(({ id }) => id));
     const pending = sourceListings.filter(({ id }) => !existingIds.has(id));
 
-    const entries = await Promise.all(pending.map(async (listing, index) => {
-      const imageKey = `properties/${listing.id}/sample-preview.webp`;
-      await storage().put("public", imageKey, await placeholderPhoto(index), "image/webp");
+    const entries = pending.map((listing) => {
       return {
         id: listing.id,
         listerId: publisher!.id,
@@ -173,10 +144,10 @@ async function main() {
         bathrooms: listing.bathrooms,
         areaSqFt: listing.areaSqFt,
         amenities: [],
-        images: [imageKey],
+        images: [],
         availabilityStatus: "available" as const,
       };
-    }));
+    });
 
     if (entries.length) await destination.property.createMany({ data: entries });
     console.log(`Created ${entries.length} clearly labeled sample listings from the local preview data.`);
