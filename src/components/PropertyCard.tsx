@@ -14,7 +14,9 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
       </div>
       <div className="listing-body">
         <div className="listing-trust">
-          <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
+          {!p.isSample ? (
+            <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
+          ) : null}
           {p.locationVerified && <LocationVerifiedBadge />}
           {p.isSample && <span className="badge badge-sample">Sample preview · not a real offer</span>}
         </div>

@@ -122,6 +122,76 @@ describe("database rules", () => {
       await rejects("UPDATE users SET verification_status = 'verified' WHERE id = $1", [owner], /not all been approved/);
     }));
 
+  test("the system publisher can publish labeled samples only, and samples cannot receive inquiries", () =>
+    inRollback(async () => {
+      const publisherId = randomUUID();
+      const tenantId = await user("tenant");
+      await q(
+        `INSERT INTO users (id, full_name, email, phone, password_hash, role, is_system)
+         VALUES ($1, 'House Rentals Sample Publisher', 'sample-listings@house-rental.invalid',
+                 '+920000000000', 'not-a-login-password', 'home_owner', true)`,
+        [publisherId],
+      );
+
+      const sampleId = randomUUID();
+      await q(
+        `INSERT INTO properties
+          (id, lister_id, lister_type, title, description, property_type, city, area, address,
+           monthly_rent, bedrooms, bathrooms, area_sq_ft, availability_status, is_verified_lister, updated_at)
+         VALUES ($1, $2, 'home_owner', 'Sample - Preview home',
+           'A sample preview, not a real rental offer.', 'house', 'Karachi', 'Sample area',
+           'Sample address', 50000, 2, 2, 900, 'available', true, now())`,
+        [sampleId, publisherId],
+      );
+      assert.deepEqual(
+        (await q(
+          "SELECT lister_type, availability_status, is_verified_lister FROM properties WHERE id = $1",
+          [sampleId],
+        )).rows[0],
+        { lister_type: "home_owner", availability_status: "available", is_verified_lister: false },
+      );
+
+      await rejects(
+        `INSERT INTO properties
+          (id, lister_id, lister_type, title, description, property_type, city, area, address,
+           monthly_rent, bedrooms, bathrooms, area_sq_ft, availability_status, is_verified_lister, updated_at)
+         VALUES ($1, $2, 'home_owner', 'Preview home',
+           'This title is not marked as a sample.', 'house', 'Karachi', 'Sample area',
+           'Sample address', 50000, 2, 2, 900, 'available', false, now())`,
+        [randomUUID(), publisherId],
+        /labeled sample listings/,
+      );
+      await rejects(
+        "UPDATE properties SET title = 'Preview home' WHERE id = $1",
+        [sampleId],
+        /labeled sample listings/,
+      );
+
+      await rejects(
+        `INSERT INTO inquiries (id, sender_id, receiver_id, property_id, message)
+         VALUES ($1, $2, $3, $4, 'I would like to know more about this home.')`,
+        [randomUUID(), tenantId, publisherId, sampleId],
+        /real available property/,
+      );
+      await rejects(
+        "UPDATE users SET full_name = 'Changed publisher' WHERE id = $1",
+        [publisherId],
+        /cannot be modified/,
+      );
+      await rejects(
+        "UPDATE users SET is_system = false WHERE id = $1",
+        [publisherId],
+        /cannot be modified/,
+      );
+
+      const ordinaryOwner = await user("home_owner");
+      await rejects(
+        "UPDATE users SET is_system = true WHERE id = $1",
+        [ordinaryOwner],
+        /System account status cannot be changed/,
+      );
+    }));
+
   test("plots and commercial listings require zero room counts", () =>
     inRollback(async () => {
       const owner = await user("home_owner");

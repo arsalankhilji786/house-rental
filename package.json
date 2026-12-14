@@ -14,6 +14,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy && prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:samples": "tsx prisma/seed-sample-listings.ts --confirm-production",
     "db:reset": "prisma migrate reset --force && prisma generate && tsx prisma/seed.ts",
     "test:env": "tsx --test tests/env.test.ts",
     "test:property": "tsx --test tests/property-schema.test.ts",

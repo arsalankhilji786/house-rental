@@ -17,6 +17,7 @@ const sessionUser = {
   role: true,
   verificationStatus: true,
   accountStatus: true,
+  isSystem: true,
   agencyName: true,
 } as const;
 
@@ -59,7 +60,7 @@ export const getCurrentUser = cache(async () => {
     select: { expiresAt: true, user: { select: sessionUser } },
   });
   if (!session || session.expiresAt < new Date()) return null;
-  return session.user.accountStatus === "active" ? session.user : null;
+  return session.user.accountStatus === "active" && !session.user.isSystem ? session.user : null;
 });
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;

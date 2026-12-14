@@ -166,6 +166,7 @@ model User {
   /// Maintained by database triggers from the user's documents.
   verificationStatus VerificationStatus @default(unverified) @map("verification_status")
   accountStatus      AccountStatus      @default(active) @map("account_status")
+  isSystem           Boolean            @default(false) @map("is_system")
   agencyName         String?            @map("agency_name") @db.VarChar(160)
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)

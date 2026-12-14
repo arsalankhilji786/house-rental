@@ -203,6 +203,7 @@ export async function setAccountStatus(
 export const listUsers = (query: string, role?: UserRole) =>
   db.user.findMany({
     where: {
+      isSystem: false,
       role,
       ...(query && {
         OR: [

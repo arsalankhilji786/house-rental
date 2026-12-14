@@ -134,7 +134,9 @@ export default async function PropertyPage({ params }: Props) {
           </p>
         ) : (
           <p className="note">
-            The exact street address and map pin are kept private. Contact the lister to arrange a viewing.
+            {p.isSample
+              ? "Sample preview only; the address and map pin are not real."
+              : "The exact street address and map pin are kept private. Contact the lister to arrange a viewing."}
           </p>
         )}
       </div>
@@ -165,9 +167,15 @@ export default async function PropertyPage({ params }: Props) {
           }))} canRequest={user?.role === "tenant"} loginHref={loginHref} />
         )}
         <div className="lister">
-          <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
-          {p.locationVerified && <LocationVerifiedBadge />}
-          <p>Listed by {p.lister.fullName}</p>
+          {p.isSample ? (
+            <p>House Rentals sample preview; there is no real lister.</p>
+          ) : (
+            <>
+              <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
+              {p.locationVerified && <LocationVerifiedBadge />}
+              <p>Listed by {p.lister.fullName}</p>
+            </>
+          )}
         </div>
         <details className="trust-details">
           <summary>How verification works</summary>
