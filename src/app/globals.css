@@ -103,7 +103,7 @@ main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; paddin
 .rent-menu-item { position: relative; }
 .rent-trigger {
   display: flex; align-items: center; gap: 0.45rem;
-  border: 1px solid #dce8df; background: #f5f9f5; color: inherit; cursor: pointer;
+  border: 1px solid #e1e4e2; background: #f1f2f2; color: inherit; cursor: pointer;
   font: inherit; font-weight: 650; user-select: none; white-space: nowrap;
 }
 .rent-chevron { color: var(--muted); font-size: 1.05em; transition: transform 160ms ease; }
