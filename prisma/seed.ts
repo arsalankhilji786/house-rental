@@ -6,7 +6,7 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import type { DocumentType, SubmitterRole } from "../src/generated/prisma/client.ts";
+import type { DocumentType, PropertyType, SubmitterRole } from "../src/generated/prisma/client.ts";
 import { hashPassword } from "../src/server/auth/password.ts";
 import { encryptText, sha256 } from "../src/server/crypto.ts";
 import { createPrisma } from "../src/server/prisma.ts";
@@ -61,12 +61,187 @@ async function addDocument(userId: string, name: string, role: SubmitterRole, ty
   });
 }
 
+type CategorySample = {
+  title: string;
+  propertyType: PropertyType;
+  listerRole: "home_owner" | "agent";
+  city: string;
+  area: string;
+  monthlyRent: number;
+  bedrooms: number;
+  bathrooms: number;
+  areaSqFt: number;
+  amenities: string[];
+  colors: [string, string];
+  floors: number;
+  description: string;
+};
+
+const CATEGORY_SAMPLES: CategorySample[] = [
+  {
+    title: "Sample - Bright upper portion near local markets",
+    propertyType: "upper_portion", listerRole: "home_owner", city: "Karachi", area: "Gulshan-e-Iqbal",
+    monthlyRent: 58000, bedrooms: 2, bathrooms: 2, areaSqFt: 1200,
+    amenities: ["gas", "parking"], colors: ["#e8c98f", "#7a4b36"], floors: 2,
+    description: "An example upper portion listing with separate access and nearby shops.",
+  },
+  {
+    title: "Sample - Ground-floor portion with private entrance",
+    propertyType: "lower_portion", listerRole: "home_owner", city: "Karachi", area: "North Nazimabad",
+    monthlyRent: 65000, bedrooms: 3, bathrooms: 2, areaSqFt: 1450,
+    amenities: ["gas", "water_boring", "parking"], colors: ["#d9e0d2", "#4c6355"], floors: 1,
+    description: "An example ground-floor portion listing close to everyday amenities.",
+  },
+  {
+    title: "Sample - Family farm house with open lawn",
+    propertyType: "farm_house", listerRole: "agent", city: "Lahore", area: "Raiwind Road",
+    monthlyRent: 320000, bedrooms: 4, bathrooms: 5, areaSqFt: 5500,
+    amenities: ["lawn", "parking", "security"], colors: ["#e5b7a0", "#5d3a4e"], floors: 2,
+    description: "An example farm house listing with outdoor space for a larger household.",
+  },
+  {
+    title: "Sample - City penthouse with rooftop access",
+    propertyType: "penthouse", listerRole: "agent", city: "Islamabad", area: "F-7",
+    monthlyRent: 350000, bedrooms: 3, bathrooms: 3, areaSqFt: 2600,
+    amenities: ["lift", "parking", "rooftop"], colors: ["#c8d6e5", "#34495e"], floors: 4,
+    description: "An example penthouse listing with rooftop access and city views.",
+  },
+  {
+    title: "Sample - Furnished private room near transit",
+    propertyType: "room", listerRole: "home_owner", city: "Karachi", area: "PECHS",
+    monthlyRent: 35000, bedrooms: 1, bathrooms: 1, areaSqFt: 450,
+    amenities: ["furnished", "internet", "security"], colors: ["#f1ede4", "#2f4a6b"], floors: 2,
+    description: "An example private room listing for a renter looking for a compact stay.",
+  },
+  {
+    title: "Sample - Residential plot in a planned community",
+    propertyType: "residential_plot", listerRole: "home_owner", city: "Lahore", area: "Bahria Town",
+    monthlyRent: 65000, bedrooms: 0, bathrooms: 0, areaSqFt: 3000,
+    amenities: ["security"], colors: ["#b9d8bd", "#477457"], floors: 1,
+    description: "An example residential plot listing. Confirm permitted use and terms before renting.",
+  },
+  {
+    title: "Sample - Commercial plot near main road",
+    propertyType: "commercial_plot", listerRole: "agent", city: "Karachi", area: "Korangi",
+    monthlyRent: 220000, bedrooms: 0, bathrooms: 0, areaSqFt: 12000,
+    amenities: ["security"], colors: ["#d9d3c7", "#625949"], floors: 1,
+    description: "An example commercial plot listing. Confirm zoning and permitted use before renting.",
+  },
+  {
+    title: "Sample - Agricultural land with road access",
+    propertyType: "agricultural_land", listerRole: "agent", city: "Multan", area: "Shujabad Road",
+    monthlyRent: 180000, bedrooms: 0, bathrooms: 0, areaSqFt: 100000,
+    amenities: ["water_boring"], colors: ["#c9d89b", "#657b3e"], floors: 1,
+    description: "An example agricultural land listing. Verify water access and land records in person.",
+  },
+  {
+    title: "Sample - Industrial plot with truck access",
+    propertyType: "industrial_plot", listerRole: "agent", city: "Faisalabad", area: "Industrial Estate",
+    monthlyRent: 450000, bedrooms: 0, bathrooms: 0, areaSqFt: 25000,
+    amenities: ["security"], colors: ["#c8d6e5", "#566779"], floors: 1,
+    description: "An example industrial plot listing. Confirm utilities and industrial permissions.",
+  },
+  {
+    title: "Sample - Bright office suite on main boulevard",
+    propertyType: "office", listerRole: "agent", city: "Karachi", area: "Shahrah-e-Faisal",
+    monthlyRent: 190000, bedrooms: 0, bathrooms: 0, areaSqFt: 2500,
+    amenities: ["lift", "electricity_backup", "security"], colors: ["#e8c98f", "#7a4b36"], floors: 4,
+    description: "An example office listing with lift access and backup power.",
+  },
+  {
+    title: "Sample - Secure warehouse close to the motorway",
+    propertyType: "warehouse", listerRole: "agent", city: "Lahore", area: "Sundar Industrial Estate",
+    monthlyRent: 300000, bedrooms: 0, bathrooms: 0, areaSqFt: 10000,
+    amenities: ["security", "electricity_backup"], colors: ["#d9e0d2", "#4c6355"], floors: 1,
+    description: "An example warehouse listing with vehicle access and security.",
+  },
+  {
+    title: "Sample - Production factory with loading area",
+    propertyType: "factory", listerRole: "agent", city: "Faisalabad", area: "Small Industrial Estate",
+    monthlyRent: 500000, bedrooms: 0, bathrooms: 0, areaSqFt: 20000,
+    amenities: ["electricity_backup", "security"], colors: ["#d9d3c7", "#625949"], floors: 2,
+    description: "An example factory listing. Confirm machinery, utilities, and permissions separately.",
+  },
+  {
+    title: "Sample - Multi-floor commercial building",
+    propertyType: "building", listerRole: "agent", city: "Islamabad", area: "I-9",
+    monthlyRent: 450000, bedrooms: 0, bathrooms: 0, areaSqFt: 8000,
+    amenities: ["lift", "parking", "security"], colors: ["#c8d6e5", "#34495e"], floors: 4,
+    description: "An example commercial building listing with multiple usable floors.",
+  },
+  {
+    title: "Sample - Flexible commercial unit for lease",
+    propertyType: "other_commercial", listerRole: "agent", city: "Lahore", area: "Johar Town",
+    monthlyRent: 200000, bedrooms: 0, bathrooms: 0, areaSqFt: 1800,
+    amenities: ["parking", "security"], colors: ["#e5b7a0", "#5d3a4e"], floors: 2,
+    description: "An example flexible commercial unit. Confirm the permitted business use before renting.",
+  },
+];
+
+async function addCategorySample(
+  listerId: string,
+  sample: CategorySample,
+) {
+  const id = randomUUID();
+  const key = `properties/${id}/${randomUUID()}.webp`;
+  const data = await placeholderPhoto(sample.colors[0], sample.colors[1], sample.floors);
+  await storage().put("public", key, data, "image/webp");
+  await db.property.create({
+    data: {
+      id,
+      title: sample.title,
+      propertyType: sample.propertyType,
+      city: sample.city,
+      area: sample.area,
+      monthlyRent: sample.monthlyRent,
+      bedrooms: sample.bedrooms,
+      bathrooms: sample.bathrooms,
+      areaSqFt: sample.areaSqFt,
+      amenities: sample.amenities,
+      description: `Sample listing for local preview only. Not a real rental offer. ${sample.description}`,
+      address: `Sample address, ${sample.area}, ${sample.city}`,
+      securityDeposit: sample.monthlyRent * 2,
+      advanceAmount: sample.monthlyRent,
+      advanceTerms: "Sample terms for preview only",
+      images: [key],
+      listerId,
+      listerType: sample.listerRole,
+      availabilityStatus: "available",
+    },
+  });
+}
+
+async function addMissingCategorySamples() {
+  const existing = new Set(
+    (await db.property.findMany({ select: { propertyType: true } })).map((property) => property.propertyType),
+  );
+  const missing = CATEGORY_SAMPLES.filter((sample) => !existing.has(sample.propertyType));
+  if (missing.length === 0) {
+    console.log("Every property category already has a listing.");
+    return;
+  }
+
+  const listers = await db.user.findMany({
+    where: { role: { in: ["home_owner", "agent"] }, verificationStatus: "verified", accountStatus: "active" },
+    select: { id: true, role: true },
+  });
+  for (const sample of missing) {
+    const lister = listers.find((user) => user.role === sample.listerRole);
+    if (!lister) {
+      throw new Error(`An active, verified ${sample.listerRole} account is required to add ${sample.propertyType} sample listings.`);
+    }
+    await addCategorySample(lister.id, sample);
+    existing.add(sample.propertyType);
+  }
+  console.log(`Added ${missing.length} clearly labelled local sample listings for missing categories.`);
+}
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     throw new Error("The seed creates accounts with a public password. Never run it in production.");
   }
   if (await db.user.count()) {
-    console.log("The database already has users, so nothing was changed. To start over: npm run db:reset");
+    await addMissingCategorySamples();
     return;
   }
 
@@ -156,7 +331,8 @@ async function main() {
     });
   }
 
-  console.log(`Seeded 5 users and ${listings.length} listings. All demo accounts use the password ${DEMO_PASSWORD}`);
+  await addMissingCategorySamples();
+  console.log(`Seeded 5 users and ${listings.length + CATEGORY_SAMPLES.length} listings. All demo accounts use the password ${DEMO_PASSWORD}`);
   console.log("  admin@example.com, tenant@example.com, owner@example.com, agent@example.com, pending@example.com");
 }
 

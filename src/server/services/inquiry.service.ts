@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { conflict, forbidden, notFound, tooMany } from "../errors";
+import { isSampleListing } from "@/lib/listing-freshness";
 import type { inquirySchema } from "../validation/schemas";
 
 export async function send(tenant: CurrentUser, input: z.infer<typeof inquirySchema>) {
@@ -10,9 +11,10 @@ export async function send(tenant: CurrentUser, input: z.infer<typeof inquirySch
 
   const property = await db.property.findFirst({
     where: { id: input.propertyId, availabilityStatus: "available" },
-    select: { listerId: true },
+    select: { listerId: true, title: true },
   });
   if (!property) throw notFound("This listing is no longer available.");
+  if (isSampleListing(property.title)) throw conflict("Preview-only sample listings cannot receive inquiries.");
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const [today, open] = await Promise.all([

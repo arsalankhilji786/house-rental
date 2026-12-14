@@ -26,7 +26,7 @@ export function ListerSwitch({ filters }: { filters: Filters }) {
       {options.map((o) => (
         <Link
           key={o.label}
-          href={searchHref(filters, { lister: o.value })}
+          href={`${searchHref(filters, { lister: o.value })}#rental-results`}
           aria-current={filters.lister === o.value ? "true" : undefined}
           className={o.value ? "switch-owner" : undefined}
         >
@@ -42,7 +42,7 @@ export function ListerSwitch({ filters }: { filters: Filters }) {
 export function SearchFilters({ filters }: { filters: Filters }) {
   return (
     // The key resets the inputs when the URL changes.
-    <form className="filters" action="/" method="get" key={JSON.stringify(filters)}>
+    <form id="search-filters" className="filters" action="/#rental-results" method="get" key={JSON.stringify(filters)}>
       {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
       <label className="field">
         <span className="field-label">City</span>
@@ -100,7 +100,7 @@ export function SearchFilters({ filters }: { filters: Filters }) {
         </select>
       </label>
       <button className="button">Show rentals</button>
-      <Link href={filters.lister ? "/?lister=owner" : "/"} className="clear">Clear filters</Link>
+      <Link href={filters.lister ? "/?lister=owner#rental-results" : "/#rental-results"} className="clear">Clear filters</Link>
     </form>
   );
 }

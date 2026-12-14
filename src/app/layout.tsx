@@ -11,14 +11,27 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "House Rentals", template: "%s | House Rentals" },
-  description: "Browse rentals from reviewed owners and agents. Compare rent, deposits, and listing-specific location checks.",
+  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  title: { default: "Property for Rent in Pakistan", template: "%s | House Rentals" },
+  description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
+  openGraph: {
+    title: "House Rentals | Property for Rent in Pakistan",
+    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
+    siteName: "House Rentals",
+    type: "website",
+    locale: "en_PK",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "House Rentals | Property for Rent in Pakistan",
+    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
+  },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
   return (
-    <html lang="en">
+    <html lang="en-PK" data-scroll-behavior="smooth">
       <body>
         <SiteHeader user={user} />
         <RentalToolsProvider role={user?.role ?? null}>

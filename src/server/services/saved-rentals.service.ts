@@ -3,7 +3,7 @@ import "server-only";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { badRequest, conflict, notFound } from "../errors";
-import { buildSearchWhere, publicCard } from "./property.service";
+import { addTrustStatus, buildSearchWhere, publicCard } from "./property.service";
 import { searchSchema, type SearchFilters } from "../validation/schemas";
 
 function parseQuery(value: string) {
@@ -39,7 +39,7 @@ export async function listFavorites(userId: string) {
     orderBy: { createdAt: "desc" },
     select: { createdAt: true, property: { select: publicCard } },
   });
-  return saved.map(({ createdAt, property }) => ({ createdAt, property }));
+  return saved.map(({ createdAt, property }) => ({ createdAt, property: addTrustStatus(property) }));
 }
 
 export async function saveFavorite(userId: string, propertyId: string) {

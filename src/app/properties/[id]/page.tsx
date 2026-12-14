@@ -2,16 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import type { Metadata } from "next";
 import { LocationVerifiedBadge } from "@/components/LocationVerifiedBadge";
 import { ListerBadge } from "@/components/ListerBadge";
 import { ContactPanel } from "@/components/property/ContactPanel";
+import { MobileListingContactCta } from "@/components/MobileListingContactCta";
 import { MoveInCostCalculator } from "@/components/property/MoveInCostCalculator";
 import { ReportListing } from "@/components/property/ReportListing";
 import { ViewingSlotsPanel } from "@/components/property/ViewingSlotsPanel";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
 import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
-import { formatNumber, formatPKR, mediaUrl } from "@/lib/format";
+import { formatDate, formatNumber, formatPKR, mediaUrl } from "@/lib/format";
+import { env } from "@/server/env";
 import { getCurrentUser } from "@/server/auth/session";
 import { ApiError } from "@/server/errors";
 import { getDetail } from "@/server/services/property.service";
@@ -29,15 +32,50 @@ const load = cache(async (id: string) => {
 
 type Props = { params: Promise<{ id: string }> };
 
-export async function generateMetadata({ params }: Props) {
-  return { title: (await load((await params).id)).title };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await load((await params).id);
+  const url = new URL(`/properties/${p.id}`, env.appUrl).toString();
+  const propertyType = PROPERTY_TYPES[p.propertyType];
+  const description = p.isSample
+    ? `Preview-only sample listing in ${p.area}, ${p.city}. This is not a real rental offer.`
+    : p.availabilityStatus === "available"
+      ? `${propertyType} for rent in ${p.area}, ${p.city}: ${formatPKR(p.monthlyRent)} per month, with a ${formatPKR(p.securityDeposit)} security deposit and ${formatPKR(p.advanceAmount)} advance.`
+      : `Preview-only ${propertyType.toLowerCase()} listing in ${p.area}, ${p.city}. This property is not currently available for rent.`;
+  const image = p.images[0] ? new URL(mediaUrl(p.images[0]), env.appUrl).toString() : undefined;
+  const isPublicListing = p.availabilityStatus === "available" && !p.isSample;
+  const listingTitle = `${p.title} in ${p.area}, ${p.city}`;
+
+  return {
+    title: listingTitle,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: p.title,
+      description,
+      url,
+      siteName: "House Rentals",
+      type: "website",
+      ...(image ? { images: [{ url: image, alt: p.title }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: listingTitle,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+    robots: { index: isPublicListing, follow: true },
+  };
 }
 
 export default async function PropertyPage({ params }: Props) {
   const id = (await params).id;
   const [p, user] = await Promise.all([load(id), getCurrentUser()]);
   const loginHref = `/login?next=/properties/${p.id}`;
-  const slots = p.availabilityStatus === "available" ? await listAvailableSlots(p.id) : [];
+  const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
+  const shareUrl = new URL(`/properties/${p.id}`, env.appUrl).toString();
+  const shareText = `${p.title} · ${formatPKR(p.monthlyRent)} per month · ${p.area}, ${p.city}${p.isSample ? " · Sample preview only" : ""}\n${shareUrl}`;
+  const canContact = p.availabilityStatus === "available" && !p.isSample
+    && user?.id !== p.listerId && (!user || user.role === "tenant");
 
   return (
     <div className="detail">
@@ -46,6 +84,19 @@ export default async function PropertyPage({ params }: Props) {
           <p className="note">
             Preview only. This listing is <StatusPill status={p.availabilityStatus} /> and tenants cannot see it.
             {p.blockedReason && ` Taken down: ${p.blockedReason}`}
+          </p>
+        )}
+        {p.isSample && (
+          <p className="note sample-preview-note">
+            <strong>Sample preview only—not a real rental offer.</strong> Contact and viewing requests are disabled for sample listings.
+          </p>
+        )}
+        {p.availabilityStatus === "available" && !p.isSample && (
+          <p className={`note availability-note${p.needsAvailabilityConfirmation ? " is-stale" : ""}`}>
+            Availability last confirmed {formatDate(p.availabilityConfirmedAt)}.
+            {p.needsAvailabilityConfirmation
+              ? " This listing has not been reconfirmed in 30 days; please check with the lister before arranging a visit."
+              : " The lister confirmed it is available."}
           </p>
         )}
         <div className="gallery">
@@ -106,19 +157,42 @@ export default async function PropertyPage({ params }: Props) {
         </dl>
         <MoveInCostCalculator monthlyRent={p.monthlyRent} securityDeposit={p.securityDeposit}
           advanceAmount={p.advanceAmount} />
-        <ViewingSlotsPanel slots={slots.map((slot) => ({
-          id: slot.id,
-          startAt: slot.startAt.toISOString(),
-          endAt: slot.endAt.toISOString(),
-        }))} canRequest={user?.role === "tenant"} loginHref={loginHref} />
+        {!p.isSample && (
+          <ViewingSlotsPanel slots={slots.map((slot) => ({
+            id: slot.id,
+            startAt: slot.startAt.toISOString(),
+            endAt: slot.endAt.toISOString(),
+          }))} canRequest={user?.role === "tenant"} loginHref={loginHref} />
+        )}
         <div className="lister">
           <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
           {p.locationVerified && <LocationVerifiedBadge />}
           <p>Listed by {p.lister.fullName}</p>
         </div>
+        <details className="trust-details">
+          <summary>How verification works</summary>
+          <div className="trust-details-content">
+            <p>
+              <strong>Lister profile:</strong>{" "}
+              {p.isVerifiedLister
+                ? "The lister's required account documents have been reviewed."
+                : "This lister has not completed account verification."}
+            </p>
+            <p>
+              <strong>Property location:</strong>{" "}
+              {p.locationVerified
+                ? "Proof for this listing's current location has been reviewed."
+                : "This listing's location has not been verified."}
+            </p>
+            <p>These checks do not guarantee ownership or property condition. Visit in person and check original papers before paying a deposit.</p>
+          </div>
+        </details>
 
+        <div id="contact-lister" className="stack">
         {user?.id === p.listerId ? (
           <Link href={`/dashboard/listings/${p.id}`} className="button">Edit listing</Link>
+        ) : p.isSample ? (
+          <p className="muted">Preview listing: contacting the lister is disabled.</p>
         ) : !user ? (
           <>
             <p>Sign in with a tenant account to see the phone number or send a message.</p>
@@ -130,12 +204,21 @@ export default async function PropertyPage({ params }: Props) {
         ) : (
           <p className="muted">Contacting listers is available to tenant accounts.</p>
         )}
+        </div>
 
         <p className="note">Visit the property and check original papers before paying any deposit.</p>
-        {user && user.id !== p.listerId && p.availabilityStatus === "available" && (
+        {user && user.id !== p.listerId && p.availabilityStatus === "available" && !p.isSample && (
           <ReportListing propertyId={p.id} />
         )}
+        <a className="button button-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+          target="_blank" rel="noopener noreferrer">Share listing on WhatsApp</a>
       </aside>
+      {canContact && (
+        <MobileListingContactCta
+          href={user?.role === "tenant" ? "#contact-lister" : loginHref}
+          label={user?.role === "tenant" ? "Contact this lister" : "Sign in to contact"}
+        />
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import type { ListerRole } from "@/lib/constants";
 export function ListerBadge({ type, verified, agencyName }: {
   type: ListerRole; verified: boolean; agencyName?: string | null;
 }) {
-  if (!verified) return <span className="badge badge-none">Not verified</span>;
+  if (!verified) return <span className="badge badge-none">Profile not verified</span>;
   const owner = type === "home_owner";
   return (
     <span className={`badge ${owner ? "badge-owner" : "badge-agent"}`}>
@@ -14,6 +14,7 @@ export function ListerBadge({ type, verified, agencyName }: {
       <span>
         <strong>{owner ? "Direct Owner" : "Real Estate Agent"}</strong>
         {!owner && <small>{agencyName ?? "Independent broker"}</small>}
+        <small>Profile documents reviewed</small>
       </span>
     </span>
   );

@@ -1,21 +1,63 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
+import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { MobileSearchCta } from "@/components/MobileSearchCta";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
 import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
 import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
 import { CITIES } from "@/lib/constants";
+import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 
+const homeTitle = "Property for Rent in Pakistan";
+const homeDescription =
+  "Search houses, apartments, plots, shops and offices for rent in Karachi, Lahore, Islamabad and other Pakistani cities. Compare rent, deposit and advance, and review lister and location verification details.";
+
+export const metadata: Metadata = {
+  title: { absolute: `${homeTitle} | House Rentals` },
+  description: homeDescription,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${homeTitle} | House Rentals`,
+    description: homeDescription,
+    url: "/",
+    siteName: "House Rentals",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${homeTitle} | House Rentals`,
+    description: homeDescription,
+  },
+};
+
 const QUICK_PROPERTY_TYPES = [
-  { type: "house", label: "Houses" },
-  { type: "apartment", label: "Apartments" },
-  { type: "residential_plot", label: "Plots" },
-  { type: "shop", label: "Shops" },
-  { type: "office", label: "Offices" },
+  { type: "house", label: "Houses", description: "Room to settle in" },
+  { type: "apartment", label: "Apartments", description: "City living made easy" },
+  { type: "residential_plot", label: "Plots", description: "Find a place to build" },
+  { type: "shop", label: "Shops", description: "Space for your business" },
+  { type: "office", label: "Offices", description: "A place to get to work" },
 ] as const;
+
+function PropertyTypeIcon({ type }: { type: (typeof QUICK_PROPERTY_TYPES)[number]["type"] }) {
+  const shapes = {
+    house: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /><path d="M8 10h.01M16 10h.01" /></>,
+    apartment: <><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M3 21h18" /></>,
+    residential_plot: <><path d="m3 7 9-4 9 4v13H3z" /><path d="M3 12h18M8 5v15m8-15v15" /></>,
+    shop: <><path d="M4 10v10h16V10M3 10l2-7h14l2 7" /><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6" /></>,
+    office: <><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16" /><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M3 21h18" /></>,
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {shapes[type]}
+    </svg>
+  );
+}
 
 export default async function HomePage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -23,20 +65,36 @@ export default async function HomePage({ searchParams }: {
   const params = await searchParams;
   const filters = searchSchema.parse(params);
   const initialView = params.view === "map" ? "map" : "list";
-  const { items, total, page, pages, mapPoints, mapTruncated } = await search(filters);
-  const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
   const hasSearchFilters = Boolean(
     filters.city || filters.area || filters.minRent !== undefined || filters.maxRent !== undefined
       || filters.bedrooms !== undefined || filters.type || filters.amenities.length || filters.lister,
   );
+  const resultPage = hasSearchFilters ? filters.page : 1;
+  const { items, total, page, pages, mapPoints, mapTruncated } = await search({ ...filters, page: resultPage });
+  const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "House Rentals",
+    url: env.appUrl.toString(),
+    description: homeDescription,
+    inLanguage: "en-PK",
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="intro">
         <div className="intro-copy">
           <span className="eyebrow">A safer way to rent</span>
-          <h1>Find a home with confidence.</h1>
-          <p>Explore homes and shops with reviewed listers, clear rental terms, and location proof when approved.</p>
+          <h1>Find a place to rent in Pakistan.</h1>
+          <p>
+            Browse houses, apartments, plots, shops and offices in Karachi, Lahore, Islamabad and other cities.
+            Compare rent, deposit and advance, and review lister and location verification details.
+          </p>
           <div className="hero-proof-ribbon">
             <div className="hero-proof-safety">
               <span className="hero-proof-icon" aria-hidden="true">
@@ -52,8 +110,8 @@ export default async function HomePage({ searchParams }: {
               </span>
             </div>
             <div className="hero-renter-proof">
-              <strong>Lakhs</strong>
-              <span>of renters have found a home with us</span>
+              <strong>Clear rental costs</strong>
+              <span>Rent, deposit, and advance shown upfront</span>
             </div>
           </div>
         </div>
@@ -62,7 +120,7 @@ export default async function HomePage({ searchParams }: {
             <span className="search-kicker">Start your search</span>
             <h2>Where would you like to rent?</h2>
           </div>
-          <form className="hero-search" action="/" method="get">
+          <form className="hero-search" action="/#rental-results" method="get">
             {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
             <label className="field">
               <span className="field-label">City</span>
@@ -91,7 +149,7 @@ export default async function HomePage({ searchParams }: {
         <nav className="city-shortcuts" aria-label="Browse popular cities">
           <span className="city-shortcuts-title">Cities</span>
           {CITIES.slice(0, 5).map((city) => (
-            <Link key={city} href={searchHref(filters, { city, area: undefined })}
+            <Link key={city} href={`${searchHref(filters, { city, area: undefined })}#rental-results`}
               aria-current={filters.city === city ? "true" : undefined}>
               {city}
             </Link>
@@ -100,20 +158,33 @@ export default async function HomePage({ searchParams }: {
         <ListerSwitch filters={filters} />
       </div>
 
-      <nav className="property-shortcuts" aria-label="Browse by property type">
-        <span className="property-shortcuts-title">Property types</span>
-        {QUICK_PROPERTY_TYPES.map(({ type, label }) => (
-          <Link key={type} href={searchHref(filters, { type })}
-            aria-current={filters.type === type ? "true" : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <section className="browse-types" aria-labelledby="browse-types-title">
+        <div className="browse-types-heading">
+          <div>
+            <span className="browse-types-kicker">Explore rentals</span>
+            <h2 id="browse-types-title">Find a place that fits your plans.</h2>
+          </div>
+          <span className="browse-types-hint">Choose a property type to get started</span>
+        </div>
+        <div className="browse-type-grid">
+          {QUICK_PROPERTY_TYPES.map(({ type, label, description }) => (
+            <Link key={type} href={`${searchHref(filters, { type })}#rental-results`}
+              className="browse-type-card" aria-current={filters.type === type ? "true" : undefined}>
+              <span className="browse-type-icon"><PropertyTypeIcon type={type} /></span>
+              <span className="browse-type-copy">
+                <strong>{label}</strong>
+                <small>{description}</small>
+              </span>
+              <span className="browse-type-arrow" aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <div className="search-layout">
         <aside>
           <input type="checkbox" id="show-filters" className="filter-toggle" />
-          <label htmlFor="show-filters" className="button button-secondary filter-toggle-label">
+          <label id="filter-toggle-label" htmlFor="show-filters" className="button button-secondary filter-toggle-label">
             More filters and sorting
           </label>
           <SearchFilters filters={filters} />
@@ -128,25 +199,35 @@ export default async function HomePage({ searchParams }: {
             </div>
             <div className="results-heading-actions">
               <SavedSearchButton query={currentQuery} hasFilters={hasSearchFilters} />
-              {hasSearchFilters && <Link href="/" className="button button-secondary button-small">Reset search</Link>}
+              {hasSearchFilters && <Link href="/#rental-results" className="button button-secondary button-small">Reset search</Link>}
             </div>
           </div>
           <MapListToggle key={initialView} initialView={initialView} points={mapPoints} truncated={mapTruncated}>
             <>
               {items.length === 0 ? (
                 <p className="card empty">
-                  No rentals match these filters. Try a wider rent range or <Link href="/">clear all filters</Link>.
+                  No rentals match these filters. Try a wider rent range or <Link href="/#rental-results">clear all filters</Link>.
                 </p>
               ) : (
-                <div className="grid-cards">
-                  {items.map((p) => <PropertyCard key={p.id} property={p} />)}
-                </div>
+                hasSearchFilters ? (
+                  <div className="grid-cards">
+                    {items.map((p) => <PropertyCard key={p.id} property={p} />)}
+                  </div>
+                ) : (
+                  <LoadMoreListings
+                    initialItems={items}
+                    initialPage={page}
+                    initialPages={pages}
+                    query={currentQuery}
+                    total={total}
+                  />
+                )
               )}
-              {pages > 1 && (
+              {hasSearchFilters && pages > 1 && (
                 <nav className="pager" aria-label="Pages">
-                  {page > 1 && <Link href={searchHref(filters, { page: page - 1 })}>Previous</Link>}
+                  {page > 1 && <Link href={`${searchHref(filters, { page: page - 1 })}#rental-results`}>Previous</Link>}
                   <span>Page {page} of {pages}</span>
-                  {page < pages && <Link href={searchHref(filters, { page: page + 1 })}>Next</Link>}
+                  {page < pages && <Link href={`${searchHref(filters, { page: page + 1 })}#rental-results`}>Next</Link>}
                 </nav>
               )}
             </>

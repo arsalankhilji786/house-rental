@@ -231,14 +231,14 @@ export function RentMenu() {
             <div className="rent-mega" id={panelId} aria-hidden={!isOpen}>
               <section className="rent-category">
                 <h2>
-                  <Link href={`/?type=${group.featuredType}`} onClick={closeMenu}>
+                  <Link href={`/?type=${group.featuredType}#rental-results`} onClick={closeMenu}>
                     {group.title}<span aria-hidden="true">›</span>
                   </Link>
                 </h2>
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.type}>
-                      <Link href={`/?type=${item.type}`} onClick={closeMenu}>
+                      <Link href={`/?type=${item.type}#rental-results`} onClick={closeMenu}>
                         <CategoryIcon kind={item.icon} />
                         <span>{item.label}</span>
                       </Link>

@@ -277,6 +277,7 @@ model Property {
   /// Public media keys.
   images               String[]           @default([])
   availabilityStatus   AvailabilityStatus @default(hidden) @map("availability_status")
+  availabilityConfirmedAt DateTime        @default(now()) @map("availability_confirmed_at") @db.Timestamptz(3)
   /// Copied from the lister's verification status by a trigger.
   isVerifiedLister     Boolean            @default(false) @map("is_verified_lister")
   locationVerified     Boolean            @default(false) @map("location_verified")

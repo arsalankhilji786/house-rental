@@ -4,7 +4,10 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/format";
 import { getCurrentUser } from "@/server/auth/session";
 
-export const metadata = { title: "Sign in" };
+export const metadata = {
+  title: "Sign in",
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNextPath((await searchParams).next);

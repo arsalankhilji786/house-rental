@@ -4,7 +4,10 @@ import { RegisterForm } from "@/components/auth/RegisterForm";
 import { safeNextPath } from "@/lib/format";
 import { getCurrentUser } from "@/server/auth/session";
 
-export const metadata = { title: "Create account" };
+export const metadata = {
+  title: "Create account",
+  robots: { index: false, follow: false },
+};
 
 export default async function RegisterPage({ searchParams }: {
   searchParams: Promise<{ role?: string; next?: string }>;

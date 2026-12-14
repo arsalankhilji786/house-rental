@@ -4,11 +4,12 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { conflict, forbidden, notFound } from "../errors";
 import { getOwned } from "./property.service";
+import { isSampleListing } from "@/lib/listing-freshness";
 
 const SLOT_DURATION_MS = 60 * 60 * 1000;
 
 export async function listAvailableSlots(propertyId: string) {
-  return db.viewingSlot.findMany({
+  const slots = await db.viewingSlot.findMany({
     where: {
       propertyId,
       status: "available",
@@ -17,8 +18,10 @@ export async function listAvailableSlots(propertyId: string) {
     },
     orderBy: { startAt: "asc" },
     take: 24,
-    select: { id: true, startAt: true, endAt: true },
+    select: { id: true, startAt: true, endAt: true, property: { select: { title: true } } },
   });
+  return slots.filter((slot) => !isSampleListing(slot.property.title))
+    .map(({ property: _property, ...slot }) => slot);
 }
 
 export async function listSlotsForLister(user: CurrentUser, propertyId: string) {
@@ -42,6 +45,7 @@ export async function createSlot(user: CurrentUser, propertyId: string, startAt:
   if (property.availabilityStatus !== "available") {
     throw conflict("Publish this listing before offering viewing times.");
   }
+  if (isSampleListing(property.title)) throw conflict("Preview-only sample listings cannot offer viewing times.");
   const endAt = new Date(startAt.getTime() + SLOT_DURATION_MS);
   const [overlap, count] = await Promise.all([
     db.viewingSlot.findFirst({
@@ -84,9 +88,12 @@ export async function requestViewing(tenant: CurrentUser, slotId: string, messag
         startAt: { gt: new Date() },
         property: { availabilityStatus: "available" },
       },
-      select: { id: true },
+      select: { id: true, property: { select: { title: true } } },
     });
     if (!slot) throw conflict("That viewing time is no longer available.");
+    if (isSampleListing(slot.property.title)) {
+      throw conflict("Preview-only sample listings cannot receive viewing requests.");
+    }
 
     const claimed = await tx.viewingSlot.updateMany({
       where: { id: slot.id, status: "available" },

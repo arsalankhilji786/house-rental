@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { isListerRole, MAX_IMAGES_PER_PROPERTY } from "@/lib/constants";
+import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { badRequest, conflict, forbidden, notFound, tooMany } from "../errors";
@@ -17,11 +18,23 @@ export const publicCard = {
   id: true, title: true, propertyType: true, city: true, area: true, monthlyRent: true,
   securityDeposit: true, advanceAmount: true, bedrooms: true, bathrooms: true,
   areaSqFt: true, images: true, listerType: true,
-  isVerifiedLister: true, locationVerified: true, createdAt: true,
+  isVerifiedLister: true, locationVerified: true, createdAt: true, availabilityConfirmedAt: true,
   lister: { select: { fullName: true, agencyName: true } },
 } satisfies Prisma.PropertySelect;
 
-export type PropertyCardData = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
+type PropertyCardRecord = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
+export type PropertyCardData = PropertyCardRecord & {
+  isSample: boolean;
+  needsAvailabilityConfirmation: boolean;
+};
+
+export function addTrustStatus(property: PropertyCardRecord): PropertyCardData {
+  return {
+    ...property,
+    isSample: isSampleListing(property.title),
+    needsAvailabilityConfirmation: needsAvailabilityConfirmation(property.availabilityConfirmedAt),
+  };
+}
 
 const MAP_POINT_LIMIT = 100;
 const approximateCoordinate = (value: number) => Math.round(value * 20) / 20;
@@ -86,7 +99,7 @@ export async function search(filters: SearchFilters) {
         },
   }));
   return {
-    items, total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    items: items.map(addTrustStatus), total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     mapPoints, mapTruncated: total > mapPoints.length,
   };
 }
@@ -113,6 +126,8 @@ export async function getDetail(id: string, viewer: CurrentUser | null) {
   const { address, latitude, longitude, blockedReason, ...rest } = property;
   return {
     ...rest,
+    isSample: isSampleListing(rest.title),
+    needsAvailabilityConfirmation: needsAvailabilityConfirmation(rest.availabilityConfirmedAt),
     address: canSeePrivateLocation ? address : null,
     location: canSeePrivateLocation && latitude !== null && longitude !== null
       ? { lat: Number(latitude), lng: Number(longitude) }
@@ -160,6 +175,9 @@ export async function setAvailability(
 ) {
   const property = await getOwned(user, id);
   if (status === "available") {
+    if (isSampleListing(property.title)) {
+      throw conflict("Preview-only sample listings cannot be published. Add a real listing instead.");
+    }
     // Friendly messages here; the database trigger is the actual enforcement.
     if (user.verificationStatus !== "verified") {
       throw forbidden("Your documents must be approved before a listing can go live.");
@@ -169,7 +187,10 @@ export async function setAvailability(
   }
   return db.property.update({
     where: { id },
-    data: { availabilityStatus: status },
+    data: {
+      availabilityStatus: status,
+      ...(status === "available" ? { availabilityConfirmedAt: new Date() } : {}),
+    },
     select: { id: true, availabilityStatus: true },
   });
 }
@@ -224,6 +245,7 @@ export async function revealContact(viewer: CurrentUser, propertyId: string) {
     select: { title: true, lister: { select: { fullName: true, agencyName: true, phone: true, email: true } } },
   });
   if (!property) throw notFound("This listing is no longer available.");
+  if (isSampleListing(property.title)) throw conflict("Preview-only sample listings cannot receive inquiries.");
 
   // Stops one account from harvesting every phone number.
   const recent = await db.contactView.findMany({

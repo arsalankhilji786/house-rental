@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PROPERTY_TYPES } from "@/lib/constants";
-import { formatNumber, formatPKR, mediaUrl } from "@/lib/format";
+import { formatDate, formatNumber, formatPKR, mediaUrl } from "@/lib/format";
 import type { PropertyCardData } from "@/server/services/property.service";
 import { CompareButton, FavoriteButton } from "./RentalToolsProvider";
 import { LocationVerifiedBadge } from "./LocationVerifiedBadge";
@@ -16,6 +16,7 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
         <div className="listing-trust">
           <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
           {p.locationVerified && <LocationVerifiedBadge />}
+          {p.isSample && <span className="badge badge-sample">Sample preview · not a real offer</span>}
         </div>
         <div className="listing-actions" aria-label="Rental tools">
           <FavoriteButton propertyId={p.id} />
@@ -39,6 +40,12 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
           <Link href={`/properties/${p.id}`} className="stretched">{p.title}</Link>
         </h3>
         <p className="muted">{p.area}, {p.city}</p>
+        {!p.isSample && (
+          <p className={`listing-freshness${p.needsAvailabilityConfirmation ? " is-stale" : ""}`}>
+            Last confirmed {formatDate(p.availabilityConfirmedAt)}
+            {p.needsAvailabilityConfirmation && " · please confirm with lister"}
+          </p>
+        )}
         <ul className="facts">
           <li>{PROPERTY_TYPES[p.propertyType]}</li>
           {p.bedrooms > 0 && <li>{p.bedrooms} bed</li>}
