@@ -81,7 +81,14 @@ main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; paddin
   font: inherit; cursor: pointer; white-space: nowrap;
 }
 .site-header nav.primary-nav > a:not(.button),
-.site-header nav.primary-nav > .header-dropdown > .header-dropdown-trigger { background: #f1f2f2; }
+.site-header nav.primary-nav > .header-dropdown > .header-dropdown-trigger {
+  border: 1px solid #e1e4e2; background: #f1f2f2; font-weight: 650;
+}
+.site-header nav.primary-nav > a:not(.button):hover,
+.site-header nav.primary-nav > .header-dropdown:hover > .header-dropdown-trigger,
+.site-header nav.primary-nav > .header-dropdown.header-dropdown-open > .header-dropdown-trigger {
+  background: #f0f4f1;
+}
 .header-dropdown-trigger:hover, .header-dropdown-open > .header-dropdown-trigger,
 .header-dropdown:focus-within > .header-dropdown-trigger { background: #f0f4f1; }
 .header-dropdown-panel {
