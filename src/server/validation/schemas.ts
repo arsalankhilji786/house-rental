@@ -50,6 +50,18 @@ export const registerSchema = z
     message: "Only agents can set an agency name.",
   });
 
+export const googleSignupSchema = z
+  .object({
+    role: z.enum(["tenant", "home_owner", "agent"], { error: "Choose an account type." }),
+    fullName: text(2, 120, "Full name"),
+    phone,
+    agencyName: optionalText(160),
+  })
+  .refine((v) => v.role === "agent" || !v.agencyName, {
+    path: ["agencyName"],
+    message: "Only agents can set an agency name.",
+  });
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password.").max(200),
