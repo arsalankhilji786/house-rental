@@ -7,4 +7,4 @@ src/generated/
 .env.*
 !.env.example
 # Uploaded files, including identity documents. Never commit these.
-storage/
+/storage/
