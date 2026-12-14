@@ -8,7 +8,7 @@ import { createHash, randomInt } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import sharp from "sharp";
 
-const BASE = process.env.APP_URL ?? "http://localhost:3000";
+const BASE = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 class Browser {
   private cookie = "";

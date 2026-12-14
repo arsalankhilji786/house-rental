@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isListerRole, type UserRole } from "@/lib/constants";
+
+type NavigationItemId = "home" | "saved" | "list" | "personal" | "account";
+type NavigationItem = { id: NavigationItemId; label: string; href: string };
+
+function NavigationIcon({ name }: { name: NavigationItemId }) {
+  const paths = {
+    home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
+    saved: <><path d="m12 21-1.6-1.45C5 14.65 2 11.93 2 8.6A5.1 5.1 0 0 1 7.2 3.4c1.8 0 3.5.84 4.8 2.2a6.6 6.6 0 0 1 4.8-2.2A5.1 5.1 0 0 1 22 8.6c0 3.33-3 6.05-8.4 10.96L12 21Z" /></>,
+    list: <><path d="M12 5v14M5 12h14" /></>,
+    personal: <><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+    account: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths[name]}
+    </svg>
+  );
+}
+
+export function MobileAppNavigation({ role }: { role: UserRole | null }) {
+  const pathname = usePathname();
+
+  if (role === "admin") return null;
+
+  const items: NavigationItem[] = [
+    { id: "home", label: "Home", href: "/" },
+    ...(!role || role === "tenant"
+      ? [{
+          id: "saved",
+          label: "Saved Properties",
+          href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
+        } satisfies NavigationItem]
+      : []),
+    {
+      id: "list",
+      label: "List",
+      href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
+    },
+    ...(role !== "tenant"
+      ? [{
+          id: "personal",
+          label: "My Listings",
+          href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
+        } satisfies NavigationItem]
+      : []),
+    { id: "account", label: "Account", href: role ? "/dashboard" : "/login" },
+  ];
+
+  const activeItem: NavigationItemId | null = pathname === "/"
+    ? "home"
+    : pathname.startsWith("/dashboard/saved")
+      ? "saved"
+      : pathname.startsWith("/dashboard/listings/new") || pathname === "/register"
+        ? "list"
+        : pathname.startsWith("/dashboard/listings")
+          ? "personal"
+          : pathname.startsWith("/dashboard") || pathname === "/login"
+            ? "account"
+            : null;
+
+  return (
+    <nav className={`mobile-app-nav mobile-app-nav-${items.length}`} aria-label="Mobile app navigation">
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          href={item.href}
+          className={`mobile-app-nav-item${item.id === "list" && items.length === 5 ? " mobile-app-nav-list" : ""}`}
+          aria-current={activeItem === item.id ? "page" : undefined}
+        >
+          <span className="mobile-app-nav-icon">
+            <NavigationIcon name={item.id} />
+          </span>
+          <span>{item.id === "saved" ? <>Saved<br />Properties</> : item.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}

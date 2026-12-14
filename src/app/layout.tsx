@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { MobileAppNavigation } from "@/components/MobileAppNavigation";
 import { RentalToolsProvider } from "@/components/RentalToolsProvider";
 import { getCurrentUser } from "@/server/auth/session";
 import { HelpChat } from "@/components/HelpChat";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main>{children}</main>
         </RentalToolsProvider>
         <SiteFooter />
+        <MobileAppNavigation role={user?.role ?? null} />
         <HelpChat />
       </body>
     </html>

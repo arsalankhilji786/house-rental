@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
-import { MobileSearchCta } from "@/components/MobileSearchCta";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
 import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
 import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
@@ -124,16 +123,24 @@ export default async function HomePage({ searchParams }: {
             {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
             <label className="field">
               <span className="field-label">City</span>
-              <select name="city" defaultValue={filters.city ?? ""}>
+              <select name="city" aria-label="City" defaultValue={filters.city ?? ""}>
                 <option value="">Any city</option>
                 {CITIES.map((city) => <option key={city}>{city}</option>)}
               </select>
             </label>
             <label className="field">
               <span className="field-label">Neighborhood</span>
-              <input name="area" type="search" defaultValue={filters.area ?? ""} placeholder="e.g. Gulshan" />
+              <input name="area" type="search" aria-label="Neighborhood"
+                defaultValue={filters.area ?? ""} placeholder="e.g. Gulshan" />
             </label>
-            <button className="button">Search rentals</button>
+            <button className="button" aria-label="Search rentals">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+              <span className="search-button-text">Search rentals</span>
+            </button>
           </form>
           <p className="hero-list-link">
             Listing a property? <Link href="/register?role=home_owner">Start as an owner</Link>
@@ -264,7 +271,6 @@ export default async function HomePage({ searchParams }: {
           </svg>
         </div>
       </section>
-      <MobileSearchCta />
     </>
   );
 }
