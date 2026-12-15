@@ -38,13 +38,14 @@ export default async function ExplorePage({ searchParams }: {
 
       <div className="search-layout">
         <aside className="explore-filter-sticky">
-          <ListerSwitch filters={filters} basePath="/explore" />
           <input type="checkbox" id="explore-show-filters" className="filter-toggle" />
           <label htmlFor="explore-show-filters" className="button button-secondary filter-toggle-label">
             Filters and sorting
           </label>
           <SearchFilters filters={filters} basePath="/explore" />
         </aside>
+
+        <ListerSwitch filters={filters} basePath="/explore" />
 
         <section id="rental-results" aria-label="Rental properties">
           <div className="results-heading">
