@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isListerRole, type UserRole } from "@/lib/constants";
 
-type NavigationItemId = "home" | "saved" | "list" | "personal" | "account";
+type NavigationItemId = "home" | "saved" | "list" | "personal" | "account" | "properties" | "reports" | "users";
 type NavigationItem = { id: NavigationItemId; label: string; href: string };
 
 function NavigationIcon({ name }: { name: NavigationItemId }) {
@@ -14,6 +14,9 @@ function NavigationIcon({ name }: { name: NavigationItemId }) {
     list: <><path d="M12 5v14M5 12h14" /></>,
     personal: <><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
     account: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
+    properties: <><path d="M3 21h18M5 21V7l7-4 7 4v14" /><path d="M9 10h.01M14 10h.01M9 14h.01M14 14h.01M10 21v-4h4v4" /></>,
+    reports: <><path d="M6 21V4" /><path d="M6 4h12l-2.5 4L18 12H6" /></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="9.5" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
   };
 
   return (
@@ -27,43 +30,61 @@ function NavigationIcon({ name }: { name: NavigationItemId }) {
 export function MobileAppNavigation({ role }: { role: UserRole | null }) {
   const pathname = usePathname();
 
-  if (role === "admin") return null;
+  const items: NavigationItem[] = role === "admin"
+    ? [
+        { id: "home", label: "Review", href: "/admin" },
+        { id: "properties", label: "Listings", href: "/admin/listings" },
+        { id: "reports", label: "Reports", href: "/admin/flags" },
+        { id: "users", label: "Users", href: "/admin/users" },
+        { id: "account", label: "Account", href: "/admin/account" },
+      ]
+    : [
+        { id: "home", label: "Home", href: "/" },
+        ...(!role || role === "tenant"
+          ? [{
+              id: "saved",
+              label: "Saved Properties",
+              href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
+            } satisfies NavigationItem]
+          : []),
+        {
+          id: "list",
+          label: "List",
+          href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
+        },
+        ...(role !== "tenant"
+          ? [{
+              id: "personal",
+              label: "My Listings",
+              href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
+            } satisfies NavigationItem]
+          : []),
+        { id: "account", label: "Account", href: role ? "/dashboard" : "/login" },
+      ];
 
-  const items: NavigationItem[] = [
-    { id: "home", label: "Home", href: "/" },
-    ...(!role || role === "tenant"
-      ? [{
-          id: "saved",
-          label: "Saved Properties",
-          href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
-        } satisfies NavigationItem]
-      : []),
-    {
-      id: "list",
-      label: "List",
-      href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
-    },
-    ...(role !== "tenant"
-      ? [{
-          id: "personal",
-          label: "My Listings",
-          href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
-        } satisfies NavigationItem]
-      : []),
-    { id: "account", label: "Account", href: role ? "/dashboard" : "/login" },
-  ];
-
-  const activeItem: NavigationItemId | null = pathname === "/"
-    ? "home"
-    : pathname.startsWith("/dashboard/saved")
-      ? "saved"
-      : pathname.startsWith("/dashboard/listings/new") || pathname === "/register"
-        ? "list"
-        : pathname.startsWith("/dashboard/listings")
-          ? "personal"
-          : pathname.startsWith("/dashboard") || pathname === "/login"
-            ? "account"
-            : null;
+  const activeItem: NavigationItemId | null = role === "admin"
+    ? pathname === "/admin"
+      ? "home"
+      : pathname.startsWith("/admin/listings")
+        ? "properties"
+        : pathname.startsWith("/admin/flags")
+          ? "reports"
+          : pathname.startsWith("/admin/users")
+            ? "users"
+            : pathname.startsWith("/admin/account")
+              ? "account"
+              : null
+    : pathname === "/"
+      ? "home"
+      : pathname.startsWith("/dashboard/saved")
+        ? "saved"
+        : pathname.startsWith("/dashboard/listings/new") || pathname === "/register"
+          ? "list"
+          : pathname.startsWith("/dashboard/listings")
+            ? "personal"
+            : pathname.startsWith("/dashboard") || pathname === "/login"
+              ? "account"
+              : null;
 
   return (
     <nav className={`mobile-app-nav mobile-app-nav-${items.length}`} aria-label="Mobile app navigation">

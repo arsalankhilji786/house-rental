@@ -1116,6 +1116,16 @@ th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1p
 
 @media (max-width: 800px) {
   .search-layout > aside { position: static; }
+  .admin-tabs {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    padding-bottom: 0.5rem; scrollbar-width: none;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tabs a {
+    flex: none; min-height: 2.5rem; align-items: center; padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); white-space: nowrap;
+  }
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: visible;

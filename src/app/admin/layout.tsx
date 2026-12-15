@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   await requirePageUser("/admin", "admin");
   return (
     <div className="page page-wide">
-      <nav className="tabs" aria-label="Admin sections">
+      <nav className="tabs admin-tabs" aria-label="Admin sections">
         <Link href="/admin">Review queue</Link>
         <Link href="/admin/listings">Listings</Link>
         <Link href="/admin/flags">Reported listings</Link>
