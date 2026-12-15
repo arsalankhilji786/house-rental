@@ -516,10 +516,19 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .switch small { opacity: 0.85; }
 .discovery-bar .switch { width: 100%; }
 
-.search-layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1.35rem; align-items: start; }
-.filters { display: grid; gap: 0.9rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 8px 24px rgba(27, 49, 39, 0.05); }
+.search-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.35rem; align-items: start; }
+.search-layout > aside { min-width: 0; }
+.filters {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem;
+  padding: 1.1rem; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--surface); box-shadow: 0 8px 24px rgba(27, 49, 39, 0.05);
+}
+.filters .pair, .filters details { grid-column: span 2; }
 @media (min-width: 801px) {
-  .filters { position: sticky; top: 5.75rem; max-height: calc(100vh - 6.5rem); overflow-y: auto; }
+  .search-layout > aside {
+    position: sticky; top: 76px; z-index: 18; align-self: start;
+    padding-block: 0.25rem; background: var(--paper);
+  }
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: end; }
 .clear { justify-self: center; }
@@ -1032,19 +1041,16 @@ th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1p
 
 @media (max-width: 960px) {
   .discovery-bar { grid-template-columns: minmax(0, 1fr); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
   .rent-category { padding: 0.85rem; }
 }
 
-@media (min-width: 801px) {
-  .search-layout > aside { position: sticky; top: 92px; align-self: start; }
-  .filters {
-    max-height: calc(100vh - 108px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+@media (max-width: 800px) {
+  .search-layout > aside { position: static; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 560px) {
@@ -1063,6 +1069,8 @@ th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1p
   .browse-type-copy small { display: none; }
   .browse-types-hint { display: none; }
   .browse-types-kicker { display: none; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .filters .pair, .filters details { grid-column: auto; }
   .browse-types-heading h2 { font-size: 1.25rem; }
   .showcase-number, .showcase-label { display: none; }
   .showcase-slide h3 { margin-bottom: 0.3rem; font-size: 1.125rem; }

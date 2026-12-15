@@ -17,8 +17,14 @@ export function LoginForm({ next }: { next: string }) {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
           run(
-            () => api<{ role: UserRole }>("/api/auth/login", "POST", data),
-            ({ role }) => router.push(role === "admin" && next === "/dashboard" ? "/admin" : next),
+            () => api<{ role: UserRole; mustChangePassword: boolean }>("/api/auth/login", "POST", data),
+            ({ role, mustChangePassword }) => router.push(
+              mustChangePassword
+                ? "/change-password"
+                : role === "admin" && next === "/dashboard"
+                  ? "/admin"
+                  : next,
+            ),
           );
         }}
       >

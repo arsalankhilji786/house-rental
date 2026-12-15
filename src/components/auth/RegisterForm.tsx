@@ -27,8 +27,10 @@ export function RegisterForm({ initialRole, next }: { initialRole: Role; next: s
           const data = Object.fromEntries(new FormData(e.currentTarget));
           run(
             () => api("/api/auth/register", "POST", data),
-            // Owners and agents go straight to verification.
-            () => router.push(role === "tenant" ? next : "/dashboard/verification"),
+            () => {
+              const destination = role === "tenant" ? next : "/dashboard/verification";
+              router.push(destination);
+            },
           );
         }}
       >

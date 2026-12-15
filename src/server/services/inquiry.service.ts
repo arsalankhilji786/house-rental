@@ -26,10 +26,16 @@ export async function send(tenant: CurrentUser, input: z.infer<typeof inquirySch
   if (today >= 20) throw tooMany("You have reached today's inquiry limit.");
   if (open >= 1) throw conflict("You already asked about this home. Follow up in your messages.");
 
-  return db.inquiry.create({
+  const inquiry = await db.inquiry.create({
     data: { ...input, senderId: tenant.id, receiverId: property.listerId },
     select: { id: true },
   });
+  return {
+    id: inquiry.id,
+    recipientId: property.listerId,
+    propertyId: input.propertyId,
+    propertyTitle: property.title,
+  };
 }
 
 /** Tenants see what they sent; listers see what they received. */
@@ -61,7 +67,12 @@ export type InquiryView = Awaited<ReturnType<typeof list>>[number];
 async function findParticipating(user: CurrentUser, id: string) {
   const inquiry = await db.inquiry.findUnique({
     where: { id },
-    select: { senderId: true, receiverId: true, status: true },
+    select: {
+      senderId: true,
+      receiverId: true,
+      status: true,
+      property: { select: { id: true, title: true } },
+    },
   });
   if (!inquiry || ![inquiry.senderId, inquiry.receiverId].includes(user.id)) {
     throw notFound("Conversation not found.");
@@ -83,4 +94,9 @@ export async function reply(user: CurrentUser, id: string, message: string) {
     db.inquiryReply.create({ data: { inquiryId: id, authorId: user.id, message } }),
     db.inquiry.update({ where: { id }, data: { status } }),
   ]);
+  return {
+    recipientId: inquiry.receiverId === user.id ? inquiry.senderId : inquiry.receiverId,
+    propertyId: inquiry.property.id,
+    propertyTitle: inquiry.property.title,
+  };
 }

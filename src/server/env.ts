@@ -50,6 +50,9 @@ export const env = {
   get s3Bucket() { return required("S3_BUCKET"); },
   get s3Region() { return process.env.S3_REGION || "us-east-1"; },
   get s3Endpoint() { return process.env.S3_ENDPOINT || undefined; },
+  get pushVapidPublicKey() { return required("NEXT_PUBLIC_VAPID_PUBLIC_KEY"); },
+  get pushVapidPrivateKey() { return required("VAPID_PRIVATE_KEY"); },
+  get pushVapidSubject() { return required("VAPID_SUBJECT"); },
   get trustProxy() {
     const trust = process.env.TRUST_PROXY ?? "false";
     if (trust !== "true" && trust !== "false") {

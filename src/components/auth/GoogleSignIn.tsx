@@ -17,7 +17,7 @@ const ROLES = [
 type Role = (typeof ROLES)[number]["value"];
 type GoogleResponse =
   | { needsProfile: true; email: string; fullName: string }
-  | { needsProfile: false; role: UserRole; created: boolean };
+  | { needsProfile: false; role: UserRole; created: boolean; mustChangePassword: boolean };
 
 declare global {
   interface Window {
@@ -65,7 +65,9 @@ export function GoogleSignIn({
 
   const finishSignIn = (response: Extract<GoogleResponse, { needsProfile: false }>) => {
     pendingCredential.current = "";
-    if (response.role === "admin") {
+    if (response.mustChangePassword) {
+      router.push("/change-password");
+    } else if (response.role === "admin") {
       router.push("/admin");
     } else if (response.created && response.role !== "tenant") {
       router.push("/dashboard/verification");

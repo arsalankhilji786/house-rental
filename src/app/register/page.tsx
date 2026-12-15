@@ -13,7 +13,9 @@ export default async function RegisterPage({ searchParams }: {
   searchParams: Promise<{ role?: string; next?: string }>;
 }) {
   const query = await searchParams;
-  if (await getCurrentUser()) redirect("/dashboard");
+  const user = await getCurrentUser();
+  if (user?.mustChangePassword) redirect("/change-password");
+  if (user) redirect("/dashboard");
   const role = query.role === "home_owner" || query.role === "agent" ? query.role : "tenant";
   return (
     <div className="narrow">

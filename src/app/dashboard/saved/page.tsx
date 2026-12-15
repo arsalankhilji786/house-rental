@@ -36,7 +36,7 @@ export default async function SavedRentalsPage() {
         <h2>Search alerts</h2>
         <p className="muted">New matches appear here when you return. Email alerts are not enabled yet.</p>
         {!searches.length ? (
-          <p className="card empty">No saved searches yet. Apply filters on <Link href="/">the rental search</Link> and save one.</p>
+          <p className="card empty">No saved searches yet. Apply filters on <Link href="/explore">the rental search</Link> and save one.</p>
         ) : (
           <ul className="plain saved-search-list">
             {searches.map((item) => (

@@ -2,6 +2,7 @@ import { DOCUMENT_LABELS, ROLE_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import type { Applicant } from "@/server/services/verification.service";
 import { ActionButton } from "../ActionButton";
+import { AdminTemporaryPasswordButton } from "./AdminTemporaryPasswordButton";
 import { StatusPill } from "../ui";
 import { ViewDocumentButton } from "../verification/ViewDocumentButton";
 import { ReviewActions } from "./ReviewActions";
@@ -23,15 +24,18 @@ export function ApplicantCard({ applicant: a, currentAdminId }: { applicant: App
             : <span className="muted">Verification not required</span>}
           {a.accountStatus === "suspended" && <StatusPill status="suspended" />}
           {a.id !== currentAdminId && (
-            <ActionButton
-              url={`/api/admin/users/${a.id}`}
-              method="PATCH"
-              body={{ accountStatus: a.accountStatus === "active" ? "suspended" : "active" }}
-              confirm={a.accountStatus === "active" ? "Suspend this account and hide its listings?" : undefined}
-              variant={a.accountStatus === "active" ? "danger" : "secondary"}
-            >
-              {a.accountStatus === "active" ? "Disable account" : "Enable account"}
-            </ActionButton>
+            <>
+              <ActionButton
+                url={`/api/admin/users/${a.id}`}
+                method="PATCH"
+                body={{ accountStatus: a.accountStatus === "active" ? "suspended" : "active" }}
+                confirm={a.accountStatus === "active" ? "Suspend this account and hide its listings?" : undefined}
+                variant={a.accountStatus === "active" ? "danger" : "secondary"}
+              >
+                {a.accountStatus === "active" ? "Disable account" : "Enable account"}
+              </ActionButton>
+              <AdminTemporaryPasswordButton userId={a.id} email={a.email} />
+            </>
           )}
         </div>
       </header>

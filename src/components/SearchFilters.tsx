@@ -3,7 +3,11 @@ import { AMENITIES, CITIES, PROPERTY_TYPES } from "@/lib/constants";
 import type { SearchFilters as Filters } from "@/server/validation/schemas";
 
 /** Builds a search URL from the current filters plus some changes. */
-export function searchHref(filters: Filters, changes: Partial<Record<keyof Filters, unknown>>) {
+export function searchHref(
+  filters: Filters,
+  changes: Partial<Record<keyof Filters, unknown>>,
+  basePath = "/",
+) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...filters, page: 1, ...changes })) {
     if (Array.isArray(value)) value.forEach((v) => query.append(key, String(v)));
@@ -13,10 +17,10 @@ export function searchHref(filters: Filters, changes: Partial<Record<keyof Filte
     }
   }
   const text = query.toString();
-  return text ? `/?${text}` : "/";
+  return text ? `${basePath}?${text}` : basePath;
 }
 
-export function ListerSwitch({ filters }: { filters: Filters }) {
+export function ListerSwitch({ filters, basePath = "/" }: { filters: Filters; basePath?: string }) {
   const options = [
     { value: undefined, label: "All Listings", note: "Owners and agents" },
     { value: "owner" as const, label: "Direct Owners Only", note: "No brokers" },
@@ -26,7 +30,7 @@ export function ListerSwitch({ filters }: { filters: Filters }) {
       {options.map((o) => (
         <Link
           key={o.label}
-          href={`${searchHref(filters, { lister: o.value })}#rental-results`}
+          href={`${searchHref(filters, { lister: o.value }, basePath)}#rental-results`}
           aria-current={filters.lister === o.value ? "true" : undefined}
           className={o.value ? "switch-owner" : undefined}
         >
@@ -39,10 +43,10 @@ export function ListerSwitch({ filters }: { filters: Filters }) {
 }
 
 /** A plain GET form: works without JavaScript and every search has a shareable URL. */
-export function SearchFilters({ filters }: { filters: Filters }) {
+export function SearchFilters({ filters, basePath = "/" }: { filters: Filters; basePath?: string }) {
   return (
     // The key resets the inputs when the URL changes.
-    <form id="search-filters" className="filters" action="/#rental-results" method="get" key={JSON.stringify(filters)}>
+    <form id="search-filters" className="filters" action={`${basePath}#rental-results`} method="get" key={JSON.stringify(filters)}>
       {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
       <label className="field">
         <span className="field-label">City</span>
@@ -100,7 +104,12 @@ export function SearchFilters({ filters }: { filters: Filters }) {
         </select>
       </label>
       <button className="button">Show rentals</button>
-      <Link href={filters.lister ? "/?lister=owner#rental-results" : "/#rental-results"} className="clear">Clear filters</Link>
+      <Link
+        href={`${basePath}${filters.lister ? "?lister=owner" : ""}#rental-results`}
+        className="clear"
+      >
+        Clear filters
+      </Link>
     </form>
   );
 }

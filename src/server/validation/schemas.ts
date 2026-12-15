@@ -67,6 +67,43 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password.").max(200),
 });
 
+export const forcedPasswordChangeSchema = z
+  .object({
+    password,
+    confirmPassword: z.string().min(1, "Confirm your new password.").max(200),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
+
+const pushEndpoint = z.string()
+  .url()
+  .max(2048)
+  .refine((value) => {
+    const host = new URL(value).hostname.toLowerCase();
+    return value.startsWith("https://") && (
+      host === "fcm.googleapis.com" ||
+      host === "updates.push.services.mozilla.com" ||
+      host === "push.services.mozilla.com" ||
+      host === "notify.windows.com" ||
+      host.endsWith(".notify.windows.com") ||
+      host === "push.apple.com" ||
+      host.endsWith(".push.apple.com")
+    );
+  }, "This browser push service is not supported.");
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: pushEndpoint,
+  expirationTime: z.number().nullable().optional(),
+  keys: z.object({
+    p256dh: z.string().regex(/^[A-Za-z0-9_-]{16,256}$/, "Invalid push subscription key."),
+    auth: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/, "Invalid push subscription key."),
+  }),
+});
+
+export const removePushSubscriptionSchema = z.object({ endpoint: pushEndpoint });
+
 export const documentSchema = z.object({
   documentType: z.enum(keys(DOCUMENT_LABELS) as [DocumentType, ...DocumentType[]], {
     error: "Choose a document type.",

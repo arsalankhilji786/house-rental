@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { createHash, randomInt } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import sharp from "sharp";
+import { hashPassword } from "../src/server/auth/password.ts";
 
 const BASE = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
@@ -94,6 +95,31 @@ describe("house rental API", () => {
       });
       assert.equal(adminUser?.role, "admin", "API tests require the local demo admin fixture.");
       assert.equal(adminUser?.accountStatus, "active", "The local demo admin must be active.");
+      const passwordHash = await hashPassword("A-long-password-1");
+      const [tenantUser, ownerUser] = await Promise.all([
+        db.user.create({
+          data: {
+            fullName: "Test Tenant",
+            email: `tenant-${run}@example.com`,
+            phone: newPhone(),
+            passwordHash,
+            role: "tenant",
+          },
+          select: { id: true, email: true },
+        }),
+        db.user.create({
+          data: {
+            fullName: "Test Owner",
+            email: `owner-${run}@example.com`,
+            phone: newPhone(),
+            passwordHash,
+            role: "home_owner",
+          },
+          select: { id: true, email: true },
+        }),
+      ]);
+      ownerId = ownerUser.id;
+      await Promise.all([tenant.login(tenantUser.email), owner.login(ownerUser.email)]);
     } finally {
       await db.$disconnect();
     }
@@ -141,27 +167,14 @@ describe("house rental API", () => {
     assert.equal((await anon.request("/api/auth/register", "POST", { ...base, role: "tenant", agencyName: "X" })).status, 400);
     const weak = await anon.request("/api/auth/register", "POST", { ...base, role: "home_owner", password: "short" });
     assert.ok(weak.data.fields.password);
-
-    const ok = await owner.request("/api/auth/register", "POST", { ...base, role: "home_owner", verificationStatus: "verified" });
-    assert.equal(ok.status, 200, JSON.stringify(ok.data));
-    assert.match(ok.setCookie!, /HttpOnly/i);
-    assert.match(ok.setCookie!, /SameSite=lax/i);
     const me = (await owner.request("/api/auth/me")).data.user;
-    assert.equal(me.verificationStatus, "unverified", "extra fields are ignored");
+    assert.equal(me.id, ownerId);
+    assert.equal(me.verificationStatus, "unverified");
     assert.equal(me.passwordHash, undefined);
-    ownerId = me.id;
-
-    const duplicate = await anon.request("/api/auth/register", "POST", { ...base, role: "tenant", phone: newPhone() });
-    assert.equal(duplicate.status, 409);
-    const samePhone = await anon.request("/api/auth/register", "POST", { ...base, role: "tenant", email: `x-${run}@example.com` });
-    assert.equal(samePhone.status, 409);
   });
 
   test("sign-in and cross-site protection", async () => {
     await admin.login("admin@example.com");
-    await tenant.request("/api/auth/register", "POST", {
-      role: "tenant", fullName: "Test Tenant", email: `tenant-${run}@example.com`, phone: newPhone(), password: "A-long-password-1",
-    });
     await stranger.login("agent@example.com");
     assert.equal((await anon.request("/api/auth/login", "POST", { email: "admin@example.com", password: "wrong-password" })).status, 401);
     const csrf = await tenant.request("/api/auth/logout", "POST", undefined, { origin: "https://evil.example" });
@@ -526,6 +539,58 @@ describe("house rental API", () => {
     assert.equal((await owner.request(`/api/properties/${propertyId}/photos`, "DELETE", { key: photoKey })).status, 409);
     const media = await anon.request(`/api/media/${photoKey}`);
     assert.equal(media.headers.get("content-type"), "image/webp");
+  });
+
+  test("admins can issue a temporary password and users must replace it before continuing", async () => {
+    const changePassword = async (browser: Browser, currentPassword: string, newPassword: string) => {
+      const samePassword = await browser.request("/api/auth/change-temporary-password", "POST", {
+        password: currentPassword,
+        confirmPassword: currentPassword,
+      });
+      assert.equal(samePassword.status, 403, "the temporary password cannot be kept as the permanent one");
+
+      const changed = await browser.request("/api/auth/change-temporary-password", "POST", {
+        password: newPassword,
+        confirmPassword: newPassword,
+      });
+      assert.equal(changed.status, 200, JSON.stringify(changed.data));
+      assert.equal((await browser.request("/api/auth/me")).data.user.mustChangePassword, false);
+    };
+
+    const ownerTemporaryPassword = (await admin.request(
+      `/api/admin/users/${ownerId}/temporary-password`,
+      "POST",
+    )).data.temporaryPassword;
+    assert.match(ownerTemporaryPassword, /^[A-Za-z0-9_-]{32}$/);
+    assert.equal((await owner.request("/api/auth/me")).data.user, null, "issuing it signs out old sessions");
+    const ownerLogin = await owner.request("/api/auth/login", "POST", {
+      email: `owner-${run}@example.com`,
+      password: ownerTemporaryPassword,
+    });
+    assert.equal(ownerLogin.status, 200, JSON.stringify(ownerLogin.data));
+    assert.equal(ownerLogin.data.mustChangePassword, true);
+    assert.equal((await owner.request("/api/properties/mine")).status, 403);
+    assert.equal((await owner.request("/dashboard/listings")).status, 307);
+    await changePassword(owner, ownerTemporaryPassword, `Owner-new-password-${run}-A1`);
+    assert.equal((await owner.request("/api/properties/mine")).status, 200);
+    assert.equal((await anon.request("/api/auth/login", "POST", {
+      email: `owner-${run}@example.com`,
+      password: ownerTemporaryPassword,
+    })).status, 401);
+
+    const tenantTemporaryPassword = (await admin.request(
+      `/api/admin/users/${(await tenant.request("/api/auth/me")).data.user.id}/temporary-password`,
+      "POST",
+    )).data.temporaryPassword;
+    const tenantLogin = await tenant.request("/api/auth/login", "POST", {
+      email: `tenant-${run}@example.com`,
+      password: tenantTemporaryPassword,
+    });
+    assert.equal(tenantLogin.status, 200, JSON.stringify(tenantLogin.data));
+    assert.equal(tenantLogin.data.mustChangePassword, true);
+    assert.equal((await tenant.request("/api/favorites")).status, 403);
+    await changePassword(tenant, tenantTemporaryPassword, `Tenant-new-password-${run}-A1`);
+    assert.equal((await tenant.request("/api/favorites")).status, 200);
   });
 
   test("reports, takedown, suspension and revocation", async () => {

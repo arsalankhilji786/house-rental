@@ -88,7 +88,7 @@ export async function requestViewing(tenant: CurrentUser, slotId: string, messag
         startAt: { gt: new Date() },
         property: { availabilityStatus: "available" },
       },
-      select: { id: true, property: { select: { title: true } } },
+      select: { id: true, property: { select: { id: true, title: true, listerId: true } } },
     });
     if (!slot) throw conflict("That viewing time is no longer available.");
     if (isSampleListing(slot.property.title)) {
@@ -101,10 +101,16 @@ export async function requestViewing(tenant: CurrentUser, slotId: string, messag
     });
     if (!claimed.count) throw conflict("That viewing time was just requested by someone else.");
 
-    return tx.viewingRequest.create({
+    const request = await tx.viewingRequest.create({
       data: { slotId: slot.id, tenantId: tenant.id, message },
       select: { id: true },
     });
+    return {
+      id: request.id,
+      recipientId: slot.property.listerId,
+      propertyId: slot.property.id,
+      propertyTitle: slot.property.title,
+    };
   });
 }
 
@@ -113,9 +119,14 @@ export async function respondToViewing(user: CurrentUser, requestId: string, dec
     where: { id: requestId, slot: { property: { listerId: user.id } } },
     select: {
       id: true,
+      tenantId: true,
       status: true,
       slotId: true,
-      slot: { select: { property: { select: { availabilityStatus: true } } } },
+      slot: {
+        select: {
+          property: { select: { id: true, title: true, availabilityStatus: true } },
+        },
+      },
     },
   });
   if (!request) throw notFound("Viewing request not found.");
@@ -135,6 +146,11 @@ export async function respondToViewing(user: CurrentUser, requestId: string, dec
       data: { status: decision === "confirm" ? "booked" : "available" },
     });
   });
+  return {
+    recipientId: request.tenantId,
+    propertyId: request.slot.property.id,
+    propertyTitle: request.slot.property.title,
+  };
 }
 
 export async function listTenantViewings(user: CurrentUser) {

@@ -14,7 +14,7 @@ export default async function InquiriesPage() {
       {inquiries.length === 0 && (
         <p className="card empty">
           {user.role === "tenant"
-            ? <>You have not messaged anyone yet. <Link href="/">Find a home</Link>.</>
+            ? <>You have not messaged anyone yet. <Link href="/explore">Find a home</Link>.</>
             : "No inquiries yet. They appear here when a tenant messages you about a live listing."}
         </p>
       )}

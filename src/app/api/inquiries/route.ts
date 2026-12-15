@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { requireUser } from "@/server/auth/guards";
 import { readJson, route } from "@/server/http";
 import { list, send } from "@/server/services/inquiry.service";
+import { sendPushNotification } from "@/server/services/push.service";
 import { inquirySchema } from "@/server/validation/schemas";
 
 export const GET = route(async () => {
@@ -10,5 +12,12 @@ export const GET = route(async () => {
 
 export const POST = route(async (req) => {
   const user = await requireUser("tenant");
-  return send(user, await readJson(req, inquirySchema));
+  const inquiry = await send(user, await readJson(req, inquirySchema));
+  after(() => sendPushNotification(inquiry.recipientId, {
+    kind: "inquiry",
+    title: "New rental inquiry",
+    body: `Someone sent a message about ${inquiry.propertyTitle}.`,
+    url: "/dashboard/inquiries",
+  }));
+  return { id: inquiry.id };
 });

@@ -13,7 +13,7 @@ export default async function ViewingsPage() {
     <div className="page">
       <h1>My viewing requests</h1>
       {!requests.length ? (
-        <p className="card empty">No viewing requests yet. <Link href="/">Find a property</Link> and choose an available time.</p>
+        <p className="card empty">No viewing requests yet. <Link href="/explore">Find a property</Link> and choose an available time.</p>
       ) : (
         <ul className="plain viewing-request-list">
           {requests.map((request) => (

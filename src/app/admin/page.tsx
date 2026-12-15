@@ -1,4 +1,5 @@
 import { ApplicantCard } from "@/components/admin/ApplicantCard";
+import { PushNotificationSettings } from "@/components/notifications/PushNotificationSettings";
 import { requirePageUser } from "@/server/auth/guards";
 import { getReviewQueue } from "@/server/services/verification.service";
 
@@ -11,6 +12,7 @@ export default async function ReviewQueuePage() {
   return (
     <>
       <h1>Documents waiting for review</h1>
+      <PushNotificationSettings />
       <p className="note">
         Before approving, check that the name on each document matches the CNIC and the account,
         that ownership proof shows the property address, and that bills are recent.

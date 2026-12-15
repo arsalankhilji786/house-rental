@@ -17,6 +17,7 @@
     "db:seed:samples": "tsx prisma/seed-sample-listings.ts --confirm-production",
     "db:reset": "prisma migrate reset --force && prisma generate && tsx prisma/seed.ts",
     "test:env": "tsx --test tests/env.test.ts",
+    "test:auth-code": "tsx --test tests/auth-code.test.ts",
     "test:google-auth": "tsx --test tests/google-auth.test.ts",
     "test:request-body": "tsx --test tests/request-body.test.ts",
     "test:property": "tsx --test tests/property-schema.test.ts",
@@ -43,6 +44,7 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -51,6 +53,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "~5.9"

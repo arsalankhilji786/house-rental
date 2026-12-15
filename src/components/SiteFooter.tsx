@@ -12,8 +12,8 @@ export function SiteFooter() {
         <nav className="footer-column" aria-label="Explore">
           <h2>Explore</h2>
           <ul>
-            <li><Link href="/">Browse all homes</Link></li>
-            <li><Link href="/?lister=owner">Browse direct-owner listings</Link></li>
+            <li><Link href="/explore">Browse all homes</Link></li>
+            <li><Link href="/explore?lister=owner">Browse direct-owner listings</Link></li>
           </ul>
         </nav>
 

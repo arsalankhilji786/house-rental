@@ -15,7 +15,13 @@ const googleClient = new OAuth2Client();
 type GoogleSignup = z.infer<typeof googleSignupSchema>;
 type GoogleAuthResult =
   | { needsProfile: true; email: string; fullName: string }
-  | { needsProfile: false; userId: string; role: UserRole; created: boolean };
+  | {
+      needsProfile: false;
+      userId: string;
+      role: UserRole;
+      created: boolean;
+      mustChangePassword: boolean;
+    };
 
 export async function authenticateWithGoogle(
   credential: string,
@@ -48,7 +54,7 @@ export async function authenticateWithGoogle(
     await rateLimit(`google-auth-email:${email}`, 10, 60 * 60 * 1000);
     const existing = await db.user.findUnique({
       where: { googleSubject: payload.sub },
-      select: { id: true, role: true, accountStatus: true, isSystem: true },
+      select: { id: true, role: true, accountStatus: true, isSystem: true, mustChangePassword: true },
     });
 
     let user = existing;
@@ -56,7 +62,14 @@ export async function authenticateWithGoogle(
     if (!user) {
       const emailUser = await db.user.findUnique({
         where: { email },
-        select: { id: true, role: true, accountStatus: true, isSystem: true, googleSubject: true },
+        select: {
+          id: true,
+          role: true,
+          accountStatus: true,
+          isSystem: true,
+          googleSubject: true,
+          mustChangePassword: true,
+        },
       });
 
       if (emailUser) {
@@ -71,7 +84,7 @@ export async function authenticateWithGoogle(
         user = await db.user.update({
           where: { id: emailUser.id },
           data: { googleSubject: payload.sub },
-          select: { id: true, role: true, accountStatus: true, isSystem: true },
+          select: { id: true, role: true, accountStatus: true, isSystem: true, mustChangePassword: true },
         });
       } else if (profile) {
         user = await db.user.create({
@@ -81,7 +94,7 @@ export async function authenticateWithGoogle(
             googleSubject: payload.sub,
             passwordHash: await hashPassword(randomBytes(32).toString("base64url")),
           },
-          select: { id: true, role: true, accountStatus: true, isSystem: true },
+          select: { id: true, role: true, accountStatus: true, isSystem: true, mustChangePassword: true },
         });
         created = true;
       } else {
@@ -102,9 +115,14 @@ export async function authenticateWithGoogle(
       outcome = "suspended";
       throw forbidden("This account is suspended. Contact support.");
     }
-
     outcome = created ? "created" : "success";
-    return { needsProfile: false, userId: user.id, role: user.role, created };
+    return {
+      needsProfile: false,
+      userId: user.id,
+      role: user.role,
+      created,
+      mustChangePassword: user.mustChangePassword,
+    };
   } finally {
     metric("auth.google", 1, { outcome });
     metric("auth.google.duration_ms", performance.now() - startedAt, { outcome });

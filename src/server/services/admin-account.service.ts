@@ -1,9 +1,11 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
+import { metric } from "@vercel/functions";
 import type { z } from "zod";
 import type { CurrentUser } from "../auth/session";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { db } from "../db";
-import { badRequest, conflict, forbidden } from "../errors";
+import { badRequest, conflict, forbidden, notFound } from "../errors";
 import type {
   adminAccountCreateSchema,
   adminPasswordChangeSchema,
@@ -99,4 +101,53 @@ export async function changeAdminPassword(
     });
   });
   return { ok: true };
+}
+
+export async function generateUserTemporaryPassword(admin: CurrentUser, userId: string) {
+  const startedAt = performance.now();
+  let outcome = "error";
+  try {
+    await getActiveAdmin(admin.id);
+    if (admin.id === userId) throw badRequest("Use your own account settings to change your password.");
+
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: {
+        passwordHash: true,
+        accountStatus: true,
+        isSystem: true,
+      },
+    });
+    if (!user || user.isSystem) throw notFound("User not found.");
+    if (user.accountStatus !== "active") throw conflict("Enable the account before generating a temporary password.");
+
+    const temporaryPassword = randomBytes(24).toString("base64url");
+    const passwordHash = await hashPassword(temporaryPassword);
+    const now = new Date();
+    await db.$transaction(async (tx) => {
+      const updated = await tx.user.updateMany({
+        where: {
+          id: userId,
+          passwordHash: user.passwordHash,
+          accountStatus: "active",
+          isSystem: false,
+        },
+        data: {
+          passwordHash,
+          mustChangePassword: true,
+          temporaryPasswordExpiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+        },
+      });
+      if (updated.count !== 1) {
+        throw conflict("The user account changed. Refresh and try again.");
+      }
+      await tx.session.deleteMany({ where: { userId } });
+    });
+
+    outcome = "generated";
+    return { temporaryPassword };
+  } finally {
+    metric("auth.admin_temporary_password", 1, { outcome });
+    metric("auth.admin_temporary_password.duration_ms", performance.now() - startedAt, { outcome });
+  }
 }

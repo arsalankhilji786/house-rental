@@ -171,8 +171,11 @@ model User {
   agencyName         String?            @map("agency_name") @db.VarChar(160)
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  mustChangePassword         Boolean   @default(false) @map("must_change_password")
+  temporaryPasswordExpiresAt DateTime? @map("temporary_password_expires_at") @db.Timestamptz(3)
 
   sessions          Session[]
+  pushSubscriptions PushSubscription[]
   documents         VerificationDocument[] @relation("DocumentOwner")
   reviewedDocs      VerificationDocument[] @relation("DocumentReviewer")
   locationReviews   Property[]             @relation("PropertyLocationReviewer")
@@ -190,6 +193,20 @@ model User {
 
   @@index([role, verificationStatus])
   @@map("users")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique @db.Text
+  p256dh    String   @db.VarChar(256)
+  auth      String   @db.VarChar(128)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 model Session {

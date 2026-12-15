@@ -11,7 +11,9 @@ export const metadata = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNextPath((await searchParams).next);
-  if (await getCurrentUser()) redirect(next);
+  const user = await getCurrentUser();
+  if (user?.mustChangePassword) redirect("/change-password");
+  if (user) redirect(next);
   return (
     <div className="narrow">
       <h1>Sign in</h1>

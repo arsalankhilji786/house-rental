@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const properties = await getSitemapProperties();
   return [
     { url: new URL("/", env.appUrl).toString() },
+    { url: new URL("/explore", env.appUrl).toString() },
     ...properties.map((property) => ({
       url: new URL(`/properties/${property.id}`, env.appUrl).toString(),
       lastModified: property.updatedAt,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { VerificationTracker } from "@/components/verification/VerificationTracker";
+import { PushNotificationSettings } from "@/components/notifications/PushNotificationSettings";
 import { isListerRole, ROLE_LABELS } from "@/lib/constants";
 import { requirePageUser } from "@/server/auth/guards";
 import { db } from "@/server/db";
@@ -24,6 +25,7 @@ export default async function DashboardPage() {
     <div className="page">
       <h1>{user.fullName}</h1>
       <p className="muted">{ROLE_LABELS[user.role]}{user.agencyName ? `, ${user.agencyName}` : ""}</p>
+      <PushNotificationSettings />
 
       {overview ? (
         <>
@@ -39,7 +41,7 @@ export default async function DashboardPage() {
         <div className="card">
           <p>Search for homes, then message the owner or agent from the listing page.</p>
           <p className="row-start">
-            <Link href="/" className="button">Find a home</Link>
+            <Link href="/explore" className="button">Find a home</Link>
             <Link href="/dashboard/inquiries" className="button button-secondary">My messages</Link>
             <Link href="/dashboard/saved" className="button button-secondary">Saved rentals</Link>
             <Link href="/dashboard/viewings" className="button button-secondary">My viewings</Link>

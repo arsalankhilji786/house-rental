@@ -19,5 +19,9 @@ export const POST = route(async (req) => {
   if (result.needsProfile) return result;
 
   await createSession(result.userId);
-  return { role: result.role, created: result.created };
+  return {
+    role: result.role,
+    created: result.created,
+    mustChangePassword: result.mustChangePassword,
+  };
 });

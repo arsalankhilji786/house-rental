@@ -12,5 +12,5 @@ export const POST = route(async (req) => {
   const user = await authenticate(input);
   await destroySession(); // never reuse a session across sign-ins
   await createSession(user.id);
-  return { role: user.role };
+  return { role: user.role, mustChangePassword: user.mustChangePassword };
 });

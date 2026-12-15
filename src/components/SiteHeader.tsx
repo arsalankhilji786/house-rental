@@ -14,12 +14,12 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
       <Link href="/" className="brand">House Rentals</Link>
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
-          <Link href="/" className="header-explore-link">Explore properties</Link>
+          <Link href="/explore" className="header-explore-link">Explore properties</Link>
           <RentMenu />
           <HeaderDropdown label="Rental tools">
-            <Link href="/?view=map#rental-results">Map view</Link>
-            <Link href="/#rental-results">Compare</Link>
-            <Link href="/#rental-results">Cost estimates</Link>
+            <Link href="/explore?view=map#rental-results">Map view</Link>
+            <Link href="/explore#rental-results">Compare</Link>
+            <Link href="/explore#rental-results">Cost estimates</Link>
             {user?.role === "tenant" && <Link href="/dashboard/saved">Saved rentals</Link>}
             {user?.role === "tenant" && <Link href="/dashboard/viewings">Viewings</Link>}
           </HeaderDropdown>
