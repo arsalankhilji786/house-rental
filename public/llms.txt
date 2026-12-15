@@ -1,0 +1,15 @@
+# House Rentals
+
+> Find rental homes and other properties across Pakistan.
+
+House Rentals is a property rental discovery platform for Pakistan. People can browse available homes, apartments, plots, shops, and offices; compare monthly rent, deposit, and advance; and review listing, lister, and location verification details.
+
+## Browse
+
+- [Explore available properties](/explore): Search by city, neighborhood, property type, rent, and amenities.
+- [Sitemap](/sitemap.xml): Homepage, property search, and current available property listings.
+
+## Notes
+
+- Listing details and availability can change. Confirm rent, terms, and availability with the lister.
+- Sample previews are not real rental offers.
