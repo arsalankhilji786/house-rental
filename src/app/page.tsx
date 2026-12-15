@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
@@ -89,7 +90,18 @@ export default async function HomePage({ searchParams }: {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
       />
       <section className="intro">
-        {heroImage && <img className="intro-photo" src={mediaUrl(heroImage)} alt="" fetchPriority="high" />}
+        {heroImage && (
+          <Image
+            className="intro-photo"
+            src={mediaUrl(heroImage)}
+            alt=""
+            fill
+            sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 900px) 728px, (max-width: 1328px) calc(100vw - 3rem), 1232px"
+            quality={55}
+            loading="eager"
+            fetchPriority="high"
+          />
+        )}
         <div className="intro-copy">
           <span className="eyebrow">A safer way to rent</span>
           <h1>Find a Place You’ll Love to Call Home.</h1>

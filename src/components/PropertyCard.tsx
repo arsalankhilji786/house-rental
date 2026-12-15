@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PROPERTY_TYPES } from "@/lib/constants";
 import { formatDate, formatNumber, formatPKR, mediaUrl } from "@/lib/format";
@@ -11,7 +12,16 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
     <article className={`card listing listing-${p.listerType}`}>
       <div className="photo">
         {p.images[0]
-          ? <img src={mediaUrl(p.images[0])} alt="" loading="lazy" />
+          ? (
+            <Image
+              src={mediaUrl(p.images[0])}
+              alt=""
+              fill
+              sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 800px) 728px, (max-width: 879px) calc((100vw - 4.25rem) / 2), (max-width: 1163px) calc((100vw - 5.5rem) / 3), (max-width: 1328px) calc((100vw - 6.75rem) / 4), 293px"
+              quality={70}
+              loading="lazy"
+            />
+          )
           : p.isSample
             ? <img src="/sample-preview.svg" alt="" loading="lazy" />
             : <span>No photo yet</span>}

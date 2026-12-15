@@ -1,5 +1,4 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -8,8 +7,23 @@ import { MobileAppNavigation } from "@/components/MobileAppNavigation";
 import { RentalToolsProvider } from "@/components/RentalToolsProvider";
 import { getCurrentUser } from "@/server/auth/session";
 import { HelpChat } from "@/components/HelpChat";
-import "leaflet/dist/leaflet.css";
 import "./globals.css";
+
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
+const plusJakarta = localFont({
+  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  variable: "--font-plus-jakarta",
+  weight: "200 800",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -32,7 +46,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
   return (
-    <html lang="en-PK" data-scroll-behavior="smooth">
+    <html lang="en-PK" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <body>
         <SiteHeader user={user} />
         <RentalToolsProvider role={user?.role ?? null}>
