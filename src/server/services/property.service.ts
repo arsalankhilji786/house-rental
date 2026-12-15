@@ -142,7 +142,12 @@ export const listMine = (listerId: string) =>
 /** Loads a listing the user is allowed to change. */
 export async function getOwned(user: CurrentUser, id: string) {
   const property = await db.property.findUnique({ where: { id } });
-  if (!property || property.listerId !== user.id) throw notFound("Listing not found.");
+  if (
+    !property ||
+    (user.role !== "admin" && (!isListerRole(user.role) || property.listerId !== user.id))
+  ) {
+    throw notFound("Listing not found.");
+  }
   return property;
 }
 
@@ -164,6 +169,12 @@ export async function create(user: CurrentUser, input: PropertyInput) {
 }
 
 export async function update(user: CurrentUser, id: string, input: PropertyInput) {
+  await getOwned(user, id);
+  return db.property.update({ where: { id }, data: input, select: { id: true } });
+}
+
+export async function updateAsAdmin(user: CurrentUser, id: string, input: PropertyInput) {
+  if (user.role !== "admin") throw forbidden("Only admins can edit any listing.");
   await getOwned(user, id);
   return db.property.update({ where: { id }, data: input, select: { id: true } });
 }

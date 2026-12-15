@@ -8,7 +8,15 @@ import { ErrorNote, Field } from "../ui";
 import { useAction } from "../use-action";
 
 /** Creates a listing, or edits one when `id` is given. */
-export function PropertyForm({ id, initial }: { id?: string; initial?: PropertyInput }) {
+export function PropertyForm({
+  id,
+  initial,
+  updateUrl,
+}: {
+  id?: string;
+  initial?: PropertyInput;
+  updateUrl?: string;
+}) {
   const { run, busy, error, fields, router } = useAction();
   const [saved, setSaved] = useState(false);
   const [hasRoomCounts, setHasRoomCounts] = useState(usesRoomCounts(initial?.propertyType ?? "house"));
@@ -35,7 +43,11 @@ export function PropertyForm({ id, initial }: { id?: string; initial?: PropertyI
           longitude: coordinate("longitude"),
         };
         run(
-          () => api<{ id: string }>(id ? `/api/properties/${id}` : "/api/properties", id ? "PATCH" : "POST", body),
+          () => api<{ id: string }>(
+            id ? updateUrl ?? `/api/properties/${id}` : "/api/properties",
+            id ? "PATCH" : "POST",
+            body,
+          ),
           (result) => (id ? setSaved(true) : router.push(`/dashboard/listings/${result.id}`)),
         );
       }}

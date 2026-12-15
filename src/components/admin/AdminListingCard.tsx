@@ -91,8 +91,11 @@ export function AdminListingCard({ property: p }: { property: AdminListing }) {
         )}
       </section>
 
-      {p.blockedReason && (
-        <div className="row-end">
+      <div className="row-end">
+        <Link className="button button-small button-secondary" href={`/admin/listings/${p.id}/edit`}>
+          Edit listing
+        </Link>
+        {p.blockedReason && (
           <ActionButton
             url={`/api/admin/properties/${p.id}`}
             method="PATCH"
@@ -101,8 +104,8 @@ export function AdminListingCard({ property: p }: { property: AdminListing }) {
           >
             Lift takedown
           </ActionButton>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

@@ -21,7 +21,7 @@ export function HeaderDropdown({ label, children }: { label: string; children: R
   };
 
   const supportsDesktopHover = () =>
-    window.matchMedia("(hover: hover) and (min-width: 1201px)").matches;
+    window.matchMedia("(hover: hover) and (min-width: 1400px)").matches;
 
   useEffect(() => {
     if (!open) return;

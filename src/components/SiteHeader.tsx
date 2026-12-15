@@ -14,8 +14,8 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
       <Link href="/" className="brand">House Rentals</Link>
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
+          <Link href="/" className="header-explore-link">Explore properties</Link>
           <RentMenu />
-          <Link href="/">Explore properties</Link>
           <HeaderDropdown label="Rental tools">
             <Link href="/?view=map#rental-results">Map view</Link>
             <Link href="/#rental-results">Compare</Link>

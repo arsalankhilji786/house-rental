@@ -29,11 +29,11 @@ export default function RentalMap({ points }: { points: PropertyMapPoint[] }) {
         const location = [point.location.lat, point.location.lng] as [number, number];
         bounds.extend(location);
         const marker = L.circleMarker(location, {
-          radius: 8,
-          color: "#105b3d",
-          weight: 2,
-          fillColor: "#42a876",
-          fillOpacity: 0.9,
+          radius: 9,
+          color: "#D5B99B",
+          weight: 3,
+          fillColor: "#632D3D",
+          fillOpacity: 0.95,
         }).addTo(map);
         const link = document.createElement("a");
         link.href = `/properties/${point.id}`;

@@ -34,7 +34,7 @@ type RentalMenuGroup = {
 const RENTAL_MENU_GROUPS = [
   {
     id: "homes",
-    navLabel: "Homes for Rent",
+    navLabel: "Homes",
     title: "Homes for Rent",
     featuredType: "house",
     items: [
@@ -49,7 +49,7 @@ const RENTAL_MENU_GROUPS = [
   },
   {
     id: "plots",
-    navLabel: "Plots for Rent",
+    navLabel: "Plots",
     title: "Plots for Rent",
     featuredType: "residential_plot",
     items: [
@@ -61,7 +61,7 @@ const RENTAL_MENU_GROUPS = [
   },
   {
     id: "commercial",
-    navLabel: "Commercial Properties for Rent",
+    navLabel: "Commercial",
     title: "Commercial Properties for Rent",
     featuredType: "office",
     items: [
@@ -182,7 +182,7 @@ export function RentMenu() {
   };
 
   const supportsDesktopHover = () =>
-    window.matchMedia("(hover: hover) and (min-width: 1201px)").matches;
+    window.matchMedia("(hover: hover) and (min-width: 1400px)").matches;
 
   return (
     <div
@@ -215,12 +215,12 @@ export function RentMenu() {
               if (supportsDesktopHover()) showMenu(group.id);
             }}
             onFocus={() => {
-              if (window.matchMedia("(min-width: 1201px)").matches) showMenu(group.id);
+              if (window.matchMedia("(min-width: 1400px)").matches) showMenu(group.id);
             }}
           >
             <button type="button" className="rent-trigger" aria-expanded={isOpen} aria-controls={panelId}
               onClick={() => {
-                if (window.matchMedia("(max-width: 1200px)").matches) {
+                if (window.matchMedia("(max-width: 1399px)").matches) {
                   setOpenGroup((current) => current === group.id ? null : group.id);
                 } else {
                   showMenu(group.id);

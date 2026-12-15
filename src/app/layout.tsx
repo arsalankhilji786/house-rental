@@ -1,6 +1,5 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";

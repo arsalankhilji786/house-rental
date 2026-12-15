@@ -291,6 +291,23 @@ describe("house rental API", () => {
     assert.equal(photo.status, 200, JSON.stringify(photo.data));
     photoKey = photo.data.key;
 
+    assert.equal(
+      (await tenant.request(`/api/admin/properties/${propertyId}/edit`, "PATCH", listing)).status,
+      403,
+    );
+    const adminEdit = await admin.request(`/api/admin/properties/${propertyId}/edit`, "PATCH", {
+      ...listing,
+      title: `Admin updated home ${run} with parking`,
+      monthlyRent: 56000,
+    });
+    assert.equal(adminEdit.status, 200, JSON.stringify(adminEdit.data));
+    const extraPhoto = await admin.request(`/api/properties/${propertyId}/photos`, "POST", upload({}));
+    assert.equal(extraPhoto.status, 200, JSON.stringify(extraPhoto.data));
+    assert.equal(
+      (await admin.request(`/api/properties/${propertyId}/photos`, "DELETE", { key: extraPhoto.data.key })).status,
+      200,
+    );
+
     const publish = await owner.request(`/api/properties/${propertyId}/availability`, "PATCH", { availabilityStatus: "available" });
     assert.equal(publish.status, 403);
     assert.equal((await anon.request(`/api/properties/${propertyId}`)).status, 404, "drafts are private");
@@ -545,6 +562,8 @@ describe("house rental API", () => {
       assert.equal((await admin.request(path)).status, 200, path);
       assert.equal((await tenant.request(path)).status, 307, path);
     }
+    assert.equal((await admin.request(`/admin/listings/${propertyId}/edit`)).status, 200);
+    assert.equal((await tenant.request(`/admin/listings/${propertyId}/edit`)).status, 307);
     assert.equal((await tenant.request("/dashboard")).status, 200);
     assert.equal((await tenant.request("/dashboard/inquiries")).status, 200);
     assert.equal((await stranger.request("/dashboard/verification")).status, 200);

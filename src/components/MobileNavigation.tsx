@@ -18,7 +18,7 @@ export function MobileNavigation({ children }: { children: ReactNode }) {
       if (event.key === "Escape") setIsOpen(false);
     };
     const closeOnDesktopResize = () => {
-      if (window.matchMedia("(min-width: 1201px)").matches) setIsOpen(false);
+      if (window.matchMedia("(min-width: 1400px)").matches) setIsOpen(false);
     };
 
     document.addEventListener("pointerdown", closeOnOutsidePointer);
