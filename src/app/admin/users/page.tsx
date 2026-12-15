@@ -30,7 +30,7 @@ export default async function UsersPage({ searchParams }: {
         <button className="button button-small">Search</button>
       </form>
       <div className="card table-wrap">
-        <table>
+        <table className="admin-users-table">
           <thead>
             <tr><th>Name</th><th>Role</th><th>Verification</th><th>Account</th><th>Listings</th><th>Actions</th></tr>
           </thead>

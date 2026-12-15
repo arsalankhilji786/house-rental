@@ -1812,3 +1812,18 @@ th, td { border-bottom-color: var(--line); }
   .map-property-list { max-height: 24rem; }
   .map-no-coordinates { min-height: 13rem; }
 }
+
+@media (max-width: 800px) {
+  main :is(h1, h2, h3) { text-wrap: balance; overflow-wrap: anywhere; }
+  main :is(p, a, li, span, dt, dd, td, th, code) { overflow-wrap: anywhere; }
+  main :is(.page, .card, .row, .row-start, .row-end, .stack) { min-width: 0; }
+  main .row > *, main .row-start > *, main .row-end > * { min-width: 0; }
+  main :is(button, .button) {
+    min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+    white-space: normal; text-align: center;
+  }
+  .mobile-app-nav-item > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .admin-users-table { min-width: 48rem; }
+  .map-property-title { overflow: visible; text-overflow: clip; white-space: normal; }
+}
