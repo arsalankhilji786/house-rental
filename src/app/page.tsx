@@ -7,6 +7,7 @@ import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
 import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
 import { CITIES } from "@/lib/constants";
+import { mediaUrl } from "@/lib/format";
 import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
@@ -70,6 +71,7 @@ export default async function HomePage({ searchParams }: {
   );
   const resultPage = hasSearchFilters ? filters.page : 1;
   const { items, total, page, pages, mapPoints, mapTruncated } = await search({ ...filters, page: resultPage });
+  const heroImage = items.find((property) => property.images[0])?.images[0];
   const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -87,12 +89,13 @@ export default async function HomePage({ searchParams }: {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
       />
       <section className="intro">
+        {heroImage && <img className="intro-photo" src={mediaUrl(heroImage)} alt="" fetchPriority="high" />}
         <div className="intro-copy">
           <span className="eyebrow">A safer way to rent</span>
-          <h1>Find a place to rent in Pakistan.</h1>
+          <h1>Find a Place You’ll Love to Call Home.</h1>
           <p>
-            Browse houses, apartments, plots, shops and offices in Karachi, Lahore, Islamabad and other cities.
-            Compare rent, deposit and advance, and review lister and location verification details.
+            Find a home that feels right. Explore rentals across Pakistan with clear pricing, thoughtful details,
+            and verification information you can trust.
           </p>
           <div className="hero-proof-ribbon">
             <div className="hero-proof-safety">
@@ -270,6 +273,49 @@ export default async function HomePage({ searchParams }: {
             <path d="M229 211c6-17 14-23 25-23s19 6 25 23" fill="#8CC6A8" />
           </svg>
         </div>
+      </section>
+
+      <section className="trust-section" aria-labelledby="trust-title">
+        <div className="section-heading">
+          <span className="section-kicker">A more considered way to rent</span>
+          <h2 id="trust-title">Confidence in every step.</h2>
+          <p>Helpful details and practical tools make finding your next place feel simpler.</p>
+        </div>
+        <div className="trust-grid">
+          <article className="trust-card">
+            <span className="trust-card-number">01</span>
+            <h3>Clear verification details</h3>
+            <p>See when a lister profile or property location has completed its review.</p>
+          </article>
+          <article className="trust-card">
+            <span className="trust-card-number">02</span>
+            <h3>Rental costs up front</h3>
+            <p>Compare monthly rent, deposit, and advance before reaching out.</p>
+          </article>
+          <article className="trust-card">
+            <span className="trust-card-number">03</span>
+            <h3>Direct conversations</h3>
+            <p>Message owners and agents from the listing when you are ready.</p>
+          </article>
+          <article className="trust-card">
+            <span className="trust-card-number">04</span>
+            <h3>View on your terms</h3>
+            <p>Use viewing requests to coordinate a visit with the lister.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="how-it-works" aria-labelledby="how-title">
+        <div className="how-copy">
+          <span className="section-kicker">From search to viewing</span>
+          <h2 id="how-title">Your next home, made easier.</h2>
+          <p>Take it one thoughtful step at a time, with the information you need along the way.</p>
+        </div>
+        <ol className="how-steps">
+          <li><span>1</span><div><h3>Search</h3><p>Choose a city, neighborhood, and property type.</p></div></li>
+          <li><span>2</span><div><h3>Explore</h3><p>Compare costs, amenities, and verification details.</p></div></li>
+          <li><span>3</span><div><h3>Connect</h3><p>Contact the lister or request a viewing.</p></div></li>
+        </ol>
       </section>
     </>
   );

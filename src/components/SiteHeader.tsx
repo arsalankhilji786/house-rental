@@ -15,7 +15,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
           <RentMenu />
-          <Link href="/">All rentals</Link>
+          <Link href="/">Explore properties</Link>
           <HeaderDropdown label="Rental tools">
             <Link href="/?view=map#rental-results">Map view</Link>
             <Link href="/#rental-results">Compare</Link>
@@ -27,7 +27,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
         <div className="header-actions">
           {canCreateListing && (
             <Link href={addListingHref} className="button button-small header-add-listing">
-              Add listing
+              List your property
             </Link>
           )}
           {user ? (
@@ -46,7 +46,10 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
               </ActionButton>
             </HeaderDropdown>
           ) : (
-            <Link href="/login" className="header-login">Log in</Link>
+            <>
+              <Link href="/login" className="header-login">Log in</Link>
+              <Link href="/register" className="header-register">Register</Link>
+            </>
           )}
         </div>
       </MobileNavigation>

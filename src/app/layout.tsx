@@ -1,4 +1,5 @@
 import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/manrope";
 import "@fontsource-variable/source-sans-3";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
