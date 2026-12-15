@@ -22,10 +22,10 @@ export function AdminTemporaryPasswordButton({ userId, email }: { userId: string
   }
 
   return (
-    <span className="action">
+    <span className="action admin-temporary-password-action">
       <button
         type="button"
-        className="button button-small button-secondary"
+        className="button button-small button-secondary password-reset-button"
         disabled={busy}
         onClick={() => {
           if (!window.confirm(
@@ -43,11 +43,11 @@ export function AdminTemporaryPasswordButton({ userId, email }: { userId: string
         {busy ? "Generating…" : temporaryPassword ? "Generate another temporary password" : "Generate temporary password"}
       </button>
       {temporaryPassword && (
-        <div className="note note-good" role="status">
+        <div className="note note-good admin-temporary-password-note" role="status">
           <strong>Share this one-time password securely with {email}.</strong>
           <p><code>{temporaryPassword}</code></p>
           <p>The user must change it after signing in. It expires in 24 hours and will not be shown again after leaving this page.</p>
-          <button type="button" className="button button-small button-quiet" onClick={copyPassword}>
+          <button type="button" className="button button-small button-secondary password-copy-button" onClick={copyPassword}>
             {copied ? "Copied" : "Copy password"}
           </button>
           {copyError && <span className="field-error" role="alert">{copyError}</span>}

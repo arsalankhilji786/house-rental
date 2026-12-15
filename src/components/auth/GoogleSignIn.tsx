@@ -195,7 +195,7 @@ export function GoogleSignIn({
           )}
           <ErrorNote message={error || scriptError} />
           <button className="button" disabled={busy}>{busy ? "Creating account…" : "Continue"}</button>
-          <button className="button button-quiet" type="button" onClick={() => {
+          <button className="button button-secondary google-account-switch" type="button" onClick={() => {
             pendingCredential.current = "";
             setPendingProfile(null);
           }}>

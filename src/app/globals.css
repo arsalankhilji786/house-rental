@@ -267,7 +267,10 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .auth-divider { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.9rem; }
 .auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
 .google-signin { margin-top: 1rem; }
-.google-signin-button { min-height: 44px; }
+.google-signin-button {
+  display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center;
+}
+.google-signin-button iframe { max-width: 100%; }
 .note-good { background: var(--good-bg); color: var(--good); }
 .note-bad { background: var(--bad-bg); color: var(--bad); }
 .checks { display: grid; gap: 0.35rem; padding-top: 0.5rem; }
@@ -1288,8 +1291,15 @@ a { color: var(--accent); }
 }
 .button-secondary:hover, a.button-secondary:hover { background: var(--warm-ivory); }
 .button-quiet { color: var(--accent); }
-.button-danger { border-color: #E8BFC1; color: #C94C55; }
-.button-danger:hover { background: #F8E8E9; }
+.button-danger {
+  border-color: #A23541; background: #A23541; color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(162, 53, 65, 0.18);
+}
+.button-danger:hover { border-color: #842631; background: #842631; color: #FFFFFF; }
+.button:disabled {
+  opacity: 1; border-color: var(--line); background: var(--warm-ivory);
+  color: var(--accent-dark); box-shadow: none; transform: none;
+}
 .button-whatsapp, a.button-whatsapp { border-color: var(--accent-dark); background: var(--accent-dark); }
 .button-whatsapp:hover { background: #351823; }
 .button-secondary:not(:disabled):hover,
@@ -1307,10 +1317,8 @@ a.button-secondary:not(:disabled):hover {
   box-shadow: none;
 }
 .button-danger:not(:disabled):hover {
-  border-color: #E8BFC1;
-  background: #F8E8E9;
-  color: #C94C55;
-  box-shadow: none;
+  border-color: #842631; background: #842631; color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(132, 38, 49, 0.2);
 }
 .button-whatsapp:not(:disabled):hover,
 a.button-whatsapp:not(:disabled):hover {
@@ -1329,6 +1337,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .note { background: var(--warm-ivory); }
 .note-good { background: #E8F2ED; color: #348568; }
 .note-bad { background: #F8E8E9; color: #C94C55; }
+.admin-temporary-password-action { align-items: flex-start; max-width: 100%; }
+.password-reset-button { max-width: 100%; text-align: center; white-space: normal; }
+.password-copy-button, .google-account-switch { min-height: 2.6rem; font-weight: 700; }
+.google-account-switch { width: 100%; }
+.admin-temporary-password-note {
+  max-width: min(100%, 34rem); border: 1px solid #C4DDCE; color: #28684F;
+}
+.admin-temporary-password-note strong { color: #205B43; }
+.admin-temporary-password-note code {
+  display: inline-block; padding: 0.35rem 0.6rem; border: 1px solid var(--line);
+  border-radius: 8px; background: white; color: var(--ink);
+  font-size: 1rem; font-weight: 750; letter-spacing: 0.04em; user-select: all;
+}
+.admin-temporary-password-note .field-error { color: #9A2934; }
 .pill-muted, .badge-none { background: #F0EAF0; color: #8B718B; }
 .pill-wait { background: #F7EEDC; color: #92651D; }
 .pill-good, .badge-location { background: #E8F2ED; color: #348568; }
