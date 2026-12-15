@@ -87,6 +87,7 @@ main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; paddin
 .rent-menu-item:focus-within > .rent-trigger { background: #f0f4f1; }
 .site-header nav.primary-nav { flex: 1 1 auto; gap: 0.2rem; margin-right: auto; margin-left: 0.5rem; }
 .header-actions { display: flex; flex: none; flex-wrap: nowrap; gap: 0.25rem; align-items: center; }
+.header-auth-links { display: contents; }
 .header-account-menu { display: flex; flex: none; align-items: center; }
 .site-header .header-actions > a:not(.button) { padding: 0.5rem 0.7rem; border-radius: 10px; }
 .site-header .header-actions > a:not(.button):hover { background: #f0f4f1; }
@@ -1068,6 +1069,28 @@ th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1p
     opacity: 1; visibility: visible; pointer-events: auto; transition: none;
   }
   .mobile-navigation-panel .header-dropdown-open > .header-dropdown-panel { display: grid; }
+  .mobile-navigation-panel .header-actions .header-add-listing {
+    grid-column: 1 / -1; width: 100%; justify-content: center;
+  }
+  .mobile-navigation-panel .header-auth-links {
+    display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem; min-width: 0;
+  }
+  .mobile-navigation-panel .header-auth-links > a {
+    display: flex; width: 100%; min-width: 0; min-height: 2.75rem;
+    align-items: center; justify-content: center; padding: 0.5rem 0.4rem;
+    border: 1px solid var(--line); border-radius: 10px; background: white;
+    color: var(--accent-dark); font-size: 0.9rem; white-space: nowrap;
+  }
+  .mobile-navigation-panel .header-auth-links > .header-login:hover {
+    background: var(--warm-ivory);
+  }
+  .mobile-navigation-panel .header-auth-links > .header-register {
+    border-color: var(--accent); background: var(--accent); color: white;
+  }
+  .mobile-navigation-panel .header-auth-links > .header-register:hover {
+    background: var(--accent-dark); color: white;
+  }
   .header-dropdown-account .header-dropdown-trigger {
     width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0;
     border: 1px solid var(--line); border-radius: 50%; background: #FFFCF9;

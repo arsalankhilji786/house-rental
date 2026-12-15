@@ -32,10 +32,10 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
               </Link>
             )}
             {!user && (
-              <>
+              <div className="header-auth-links">
                 <Link href="/login" className="header-login">Log in</Link>
                 <Link href="/register" className="header-register">Register</Link>
-              </>
+              </div>
             )}
           </div>
         )}
