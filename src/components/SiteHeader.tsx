@@ -24,35 +24,40 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
             {user?.role === "tenant" && <Link href="/dashboard/viewings">Viewings</Link>}
           </HeaderDropdown>
         </nav>
-        <div className="header-actions">
-          {canCreateListing && (
-            <Link href={addListingHref} className="button button-small header-add-listing">
-              List your property
-            </Link>
-          )}
-          {user ? (
-            <HeaderDropdown label="Account">
-              {user.role === "admin" ? (
-                <Link href="/admin">Admin</Link>
-              ) : (
-                <>
-                  <Link href="/dashboard">Dashboard</Link>
-                  {isListerRole(user.role) && <Link href="/dashboard/listings">My listings</Link>}
-                  <Link href="/dashboard/inquiries">Messages</Link>
-                </>
-              )}
-              <ActionButton url="/api/auth/logout" method="POST" redirectTo="/" variant="quiet">
-                Sign out
-              </ActionButton>
-            </HeaderDropdown>
-          ) : (
-            <>
-              <Link href="/login" className="header-login">Log in</Link>
-              <Link href="/register" className="header-register">Register</Link>
-            </>
-          )}
-        </div>
+        {(canCreateListing || !user) && (
+          <div className="header-actions">
+            {canCreateListing && (
+              <Link href={addListingHref} className="button button-small header-add-listing">
+                List your property
+              </Link>
+            )}
+            {!user && (
+              <>
+                <Link href="/login" className="header-login">Log in</Link>
+                <Link href="/register" className="header-register">Register</Link>
+              </>
+            )}
+          </div>
+        )}
       </MobileNavigation>
+      {user && (
+        <div className="header-account-menu">
+          <HeaderDropdown label="Account" accountIcon>
+            {user.role === "admin" ? (
+              <Link href="/admin">Admin</Link>
+            ) : (
+              <>
+                <Link href="/dashboard">Dashboard</Link>
+                {isListerRole(user.role) && <Link href="/dashboard/listings">My listings</Link>}
+                <Link href="/dashboard/inquiries">Messages</Link>
+              </>
+            )}
+            <ActionButton url="/api/auth/logout" method="POST" redirectTo="/" variant="quiet">
+              Sign out
+            </ActionButton>
+          </HeaderDropdown>
+        </div>
+      )}
     </header>
   );
 }

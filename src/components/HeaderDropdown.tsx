@@ -5,10 +5,19 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 
-export function HeaderDropdown({ label, children }: { label: string; children: ReactNode }) {
+export function HeaderDropdown({
+  label,
+  children,
+  accountIcon = false,
+}: {
+  label: string;
+  children: ReactNode;
+  accountIcon?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -60,6 +69,12 @@ export function HeaderDropdown({ label, children }: { label: string; children: R
     }
   };
 
+  const closeAfterSelection = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest("a, button")) {
+      setOpen(false);
+    }
+  };
+
   const toggleFromClick = () => {
     if (supportsDesktopHover()) {
       cancelClose();
@@ -71,7 +86,7 @@ export function HeaderDropdown({ label, children }: { label: string; children: R
 
   return (
     <div
-      className={`header-dropdown${open ? " header-dropdown-open" : ""}`}
+      className={`header-dropdown${open ? " header-dropdown-open" : ""}${accountIcon ? " header-dropdown-account" : ""}`}
       ref={rootRef}
       onMouseEnter={() => {
         if (supportsDesktopHover()) {
@@ -91,10 +106,32 @@ export function HeaderDropdown({ label, children }: { label: string; children: R
       onBlur={closeWhenFocusLeaves}
     >
       <button ref={triggerRef} type="button" className="header-dropdown-trigger"
+        aria-label={accountIcon ? label : undefined}
         aria-expanded={open} aria-controls={panelId} onClick={toggleFromClick}>
-        {label} <span aria-hidden="true">⌄</span>
+        {accountIcon && (
+          <svg
+            className="header-dropdown-account-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 21a7 7 0 0 1 14 0" />
+          </svg>
+        )}
+        <span className="header-dropdown-account-label">{label}</span>
+        <span className="header-dropdown-chevron" aria-hidden="true">⌄</span>
       </button>
-      <div id={panelId} className="header-dropdown-panel" aria-hidden={!open}>
+      <div
+        id={panelId}
+        className="header-dropdown-panel"
+        aria-hidden={!open}
+        onClick={closeAfterSelection}
+      >
         {children}
       </div>
     </div>
