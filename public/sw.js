@@ -6,7 +6,7 @@ self.addEventListener("push", (event) => {
     message = {};
   }
 
-  const title = typeof message.title === "string" ? message.title : "House Rentals";
+  const title = typeof message.title === "string" ? message.title : "Basjao";
   const body = typeof message.body === "string" ? message.body : "You have a new update.";
   const url = typeof message.url === "string" ? message.url : "/dashboard";
 

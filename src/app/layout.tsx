@@ -27,19 +27,20 @@ const plusJakarta = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
-  title: { default: "Property for Rent in Pakistan", template: "%s | House Rentals" },
-  description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
+  applicationName: "Basjao",
+  title: { default: "Property for Rent in Pakistan", template: "%s | Basjao" },
+  description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent and upfront costs, and review listing details on Basjao.",
   openGraph: {
-    title: "House Rentals | Property for Rent in Pakistan",
-    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
-    siteName: "House Rentals",
+    title: "Basjao | Property for Rent in Pakistan",
+    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent and upfront costs, and review listing details on Basjao.",
+    siteName: "Basjao",
     type: "website",
     locale: "en_PK",
   },
   twitter: {
     card: "summary_large_image",
-    title: "House Rentals | Property for Rent in Pakistan",
-    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent, deposit and advance, and review lister and location verification details.",
+    title: "Basjao | Property for Rent in Pakistan",
+    description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent and upfront costs, and review listing details on Basjao.",
   },
 };
 

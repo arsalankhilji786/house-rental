@@ -80,7 +80,7 @@ export function PropertyForm({
         </Field>
       </div>
       <Field label="Street address" error={fields.address}
-        hint="Only you and House Rentals admins can see the exact address and map pin.">
+        hint="Only you and Basjao admins can see the exact address and map pin.">
         <input name="address" required maxLength={300} defaultValue={initial?.address} />
       </Field>
       <div className="grid-3">

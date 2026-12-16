@@ -158,7 +158,7 @@ export function HelpChatPanel({ initiallyOpen = false }: { initiallyOpen?: boole
           aria-labelledby="help-chat-title" hidden={!open}>
           <header className={styles.header}>
             <div>
-              <span className={styles.kicker}>House Rentals guide</span>
+              <span className={styles.kicker}>Basjao guide</span>
               <h2 id="help-chat-title">How can I help?</h2>
             </div>
             <div className={styles.headerActions}>

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 
 export const alt =
-  "House Rentals | Find a place you'll love to call home in Pakistan"
+  "Basjao | Find rental homes and property across Pakistan"
 export const size = {
   width: 1200,
   height: 630,
@@ -76,7 +76,7 @@ export default function Image() {
                 fontWeight: 700,
               }}
             >
-              H
+              B
             </div>
             <div
               style={{
@@ -89,8 +89,7 @@ export default function Image() {
                 lineHeight: 1.15,
               }}
             >
-              <span>HOUSE</span>
-              <span>RENTALS</span>
+              <span>BASJAO</span>
             </div>
           </div>
 
@@ -160,7 +159,7 @@ export default function Image() {
                 background: '#D5B99B',
               }}
             />
-            PREMIUM RENTAL HOMES
+            RENTAL PROPERTY IN PAKISTAN
           </div>
 
           <div

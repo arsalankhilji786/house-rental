@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: p.title,
       description,
       url,
-      siteName: "House Rentals",
+      siteName: "Basjao",
       type: "website",
       ...(image ? { images: [{ url: image, alt: p.title }] } : {}),
     },
@@ -239,7 +239,7 @@ export default async function PropertyPage({ params }: Props) {
         )}
         <div className="lister">
           {p.isSample ? (
-            <p>House Rentals sample preview; there is no real lister.</p>
+            <p>Basjao sample preview; there is no real lister.</p>
           ) : (
             <>
               <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />

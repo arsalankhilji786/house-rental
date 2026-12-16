@@ -1,8 +1,8 @@
-# House Rentals
+# Basjao
 
 > Find rental homes and other properties across Pakistan.
 
-House Rentals is a property rental discovery platform for Pakistan. People can browse available homes, apartments, plots, shops, and offices; compare monthly rent, deposit, and advance; and review listing, lister, and location verification details.
+Basjao is a property rental discovery platform for Pakistan. People can browse available homes, apartments, plots, shops, and offices; compare monthly rent, deposit, and advance; and review listing, lister, and location verification details.
 
 ## Browse
 

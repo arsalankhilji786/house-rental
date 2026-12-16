@@ -5,7 +5,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <Link href="/" className="brand">House Rentals</Link>
+          <Link href="/" className="brand">Basjao</Link>
           <p>Find a home or shop with confidence, from reviewed owners and real estate agents.</p>
         </div>
 
@@ -34,7 +34,7 @@ export function SiteFooter() {
       </div>
 
       <div className="site-footer-bottom">
-        <span>&copy; {new Date().getFullYear()} House Rentals</span>
+        <span>&copy; {new Date().getFullYear()} Basjao</span>
         <span>Homes, listings, and people you can check with confidence.</span>
       </div>
     </footer>

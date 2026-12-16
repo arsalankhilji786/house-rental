@@ -13,9 +13,9 @@ import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 
-const homeTitle = "Property for Rent in Pakistan";
+const homeTitle = "Rental Homes and Property for Rent in Pakistan";
 const homeDescription =
-  "Search houses, apartments, plots, shops and offices for rent in Karachi, Lahore, Islamabad and other Pakistani cities. Compare rent, deposit and advance, and review lister and location verification details.";
+  "Find houses, apartments, plots, shops and offices for rent in Karachi, Lahore, Islamabad and cities across Pakistan with Basjao. Compare rent, deposit and advance, and review listing and location verification details.";
 
 export async function generateMetadata({
   searchParams,
@@ -25,20 +25,20 @@ export async function generateMetadata({
   const params = await searchParams;
   const hasSearchFilters = Object.keys(params).some((key) => key !== "view" && key !== "page");
   return {
-    title: { absolute: `${homeTitle} | House Rentals` },
+    title: { absolute: `${homeTitle} | Basjao` },
     description: homeDescription,
     alternates: { canonical: "/" },
     robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: `${homeTitle} | House Rentals`,
+      title: `${homeTitle} | Basjao`,
       description: homeDescription,
       url: "/",
-      siteName: "House Rentals",
+      siteName: "Basjao",
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${homeTitle} | House Rentals`,
+      title: `${homeTitle} | Basjao`,
       description: homeDescription,
     },
   };
@@ -87,10 +87,15 @@ export default async function HomePage({ searchParams }: {
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "House Rentals",
+    name: "Basjao",
     url: env.appUrl.toString(),
     description: homeDescription,
     inLanguage: "en-PK",
+    publisher: {
+      "@type": "Organization",
+      name: "Basjao",
+      url: env.appUrl.toString(),
+    },
   };
 
   return (

@@ -11,7 +11,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
   const addListingHref = user ? "/dashboard/listings/new" : "/register?role=home_owner";
   return (
     <header className="site-header">
-      <Link href="/" className="brand">House Rentals</Link>
+      <Link href="/" className="brand">Basjao</Link>
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
           <Link href="/explore" className="header-explore-link">Explore properties</Link>
