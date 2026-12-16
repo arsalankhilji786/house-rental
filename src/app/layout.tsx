@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileAppNavigation } from "@/components/MobileAppNavigation";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteFooter />
         <MobileAppNavigation role={user?.role ?? null} />
         <HelpChat />
+        <SpeedInsights />
       </body>
     </html>
   );
