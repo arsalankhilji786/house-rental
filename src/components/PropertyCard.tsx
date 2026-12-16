@@ -15,7 +15,7 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
           ? (
             <Image
               src={mediaUrl(p.images[0])}
-              alt=""
+              alt={`${p.propertyType === "house" ? "House" : PROPERTY_TYPES[p.propertyType]} for rent in ${p.area}, ${p.city}`}
               fill
               sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 800px) 728px, (max-width: 879px) calc((100vw - 4.25rem) / 2), (max-width: 1163px) calc((100vw - 5.5rem) / 3), (max-width: 1328px) calc((100vw - 6.75rem) / 4), 293px"
               quality={70}

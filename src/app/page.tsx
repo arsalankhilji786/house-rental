@@ -7,7 +7,7 @@ import { SavedSearchButton } from "@/components/RentalToolsProvider";
 import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
 import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
-import { CITIES } from "@/lib/constants";
+import { CITIES, PROPERTY_TYPES } from "@/lib/constants";
 import { mediaUrl } from "@/lib/format";
 import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
@@ -17,23 +17,32 @@ const homeTitle = "Property for Rent in Pakistan";
 const homeDescription =
   "Search houses, apartments, plots, shops and offices for rent in Karachi, Lahore, Islamabad and other Pakistani cities. Compare rent, deposit and advance, and review lister and location verification details.";
 
-export const metadata: Metadata = {
-  title: { absolute: `${homeTitle} | House Rentals` },
-  description: homeDescription,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: `${homeTitle} | House Rentals`,
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasSearchFilters = Object.keys(params).some((key) => key !== "view" && key !== "page");
+  return {
+    title: { absolute: `${homeTitle} | House Rentals` },
     description: homeDescription,
-    url: "/",
-    siteName: "House Rentals",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${homeTitle} | House Rentals`,
-    description: homeDescription,
-  },
-};
+    alternates: { canonical: "/" },
+    robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: {
+      title: `${homeTitle} | House Rentals`,
+      description: homeDescription,
+      url: "/",
+      siteName: "House Rentals",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${homeTitle} | House Rentals`,
+      description: homeDescription,
+    },
+  };
+}
 
 const QUICK_PROPERTY_TYPES = [
   { type: "house", label: "Houses", description: "Room to settle in" },
@@ -72,7 +81,8 @@ export default async function HomePage({ searchParams }: {
   );
   const resultPage = hasSearchFilters ? filters.page : 1;
   const { items, total, page, pages, mapPoints, mapTruncated } = await search({ ...filters, page: resultPage });
-  const heroImage = items.find((property) => property.images[0])?.images[0];
+  const heroProperty = items.find((property) => property.images[0]);
+  const heroImage = heroProperty?.images[0];
   const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -90,11 +100,11 @@ export default async function HomePage({ searchParams }: {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
       />
       <section className="intro">
-        {heroImage && (
+        {heroImage && heroProperty && (
           <Image
             className="intro-photo"
             src={mediaUrl(heroImage)}
-            alt=""
+            alt={`${PROPERTY_TYPES[heroProperty.propertyType]} for rent in ${heroProperty.area}, ${heroProperty.city}`}
             fill
             sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 900px) 728px, (max-width: 1328px) calc(100vw - 3rem), 1232px"
             quality={55}

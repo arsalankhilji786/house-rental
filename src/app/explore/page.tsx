@@ -8,11 +8,20 @@ import { MapListToggle } from "@/components/property/MapListToggle";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 
-export const metadata: Metadata = {
-  title: "Explore rental properties",
-  description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities.",
-  alternates: { canonical: "/explore" },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasSearchFilters = Object.keys(params).some((key) => key !== "view" && key !== "page");
+  return {
+    title: "Explore rental properties",
+    description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities.",
+    alternates: { canonical: "/explore" },
+    robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
+  };
+}
 
 export default async function ExplorePage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import { env } from "@/server/env";
 import { db } from "@/server/db";
+import { mediaUrl } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ const getSitemapProperties = unstable_cache(
       availabilityStatus: "available",
       NOT: { title: { startsWith: "Sample - " } },
     },
-    select: { id: true, updatedAt: true },
+    select: { id: true, updatedAt: true, images: true },
     orderBy: { updatedAt: "desc" },
     take: MAX_SITEMAP_LISTINGS,
   }),
@@ -24,11 +25,14 @@ const getSitemapProperties = unstable_cache(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const properties = await getSitemapProperties();
   return [
-    { url: new URL("/", env.appUrl).toString() },
-    { url: new URL("/explore", env.appUrl).toString() },
+    { url: new URL("/", env.appUrl).toString(), changeFrequency: "daily", priority: 1 },
+    { url: new URL("/explore", env.appUrl).toString(), changeFrequency: "daily", priority: 0.8 },
     ...properties.map((property) => ({
       url: new URL(`/properties/${property.id}`, env.appUrl).toString(),
       lastModified: property.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+      images: property.images.map((key) => new URL(mediaUrl(key), env.appUrl).toString()),
     })),
   ];
 }

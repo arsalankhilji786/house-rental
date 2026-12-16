@@ -76,9 +76,68 @@ export default async function PropertyPage({ params }: Props) {
   const shareText = `${p.title} · ${formatPKR(p.monthlyRent)} per month · ${p.area}, ${p.city}${p.isSample ? " · Sample preview only" : ""}\n${shareUrl}`;
   const canContact = p.availabilityStatus === "available" && !p.isSample
     && user?.id !== p.listerId && (!user || user.role === "tenant");
+  const schemaType = p.propertyType === "house"
+    ? "House"
+    : p.propertyType === "apartment"
+      ? "Apartment"
+      : "Accommodation";
+  const listingJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${shareUrl}#webpage`,
+        url: shareUrl,
+        name: p.title,
+        description: p.description,
+        inLanguage: "en-PK",
+        isPartOf: { "@id": `${env.appUrl.toString()}#website` },
+      },
+      {
+        "@type": ["BreadcrumbList"],
+        "@id": `${shareUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: env.appUrl.toString() },
+          { "@type": "ListItem", position: 2, name: "Explore rentals", item: new URL("/explore", env.appUrl).toString() },
+          { "@type": "ListItem", position: 3, name: p.title, item: shareUrl },
+        ],
+      },
+      {
+        "@type": schemaType,
+        "@id": `${shareUrl}#property`,
+        name: p.title,
+        description: p.description,
+        url: shareUrl,
+        ...(p.images[0] ? { image: p.images.map((key) => new URL(mediaUrl(key), env.appUrl).toString()) } : {}),
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: p.area,
+          addressRegion: p.city,
+          addressCountry: "PK",
+        },
+        numberOfRooms: p.bedrooms > 0 ? p.bedrooms : undefined,
+        floorSize: p.areaSqFt > 0
+          ? { "@type": "QuantitativeValue", value: p.areaSqFt, unitText: "SQFT" }
+          : undefined,
+        offers: p.availabilityStatus === "available" && !p.isSample
+          ? {
+              "@type": "Offer",
+              priceCurrency: "PKR",
+              price: p.monthlyRent,
+              availability: "https://schema.org/InStock",
+              url: shareUrl,
+            }
+          : undefined,
+      },
+    ],
+  };
 
   return (
     <div className="detail">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd).replace(/</g, "\\u003c") }}
+      />
       <div>
         {p.availabilityStatus !== "available" && (
           <p className="note">
@@ -107,7 +166,13 @@ export default async function PropertyPage({ params }: Props) {
                 : <span>No photos yet</span>}
             </div>
           )}
-          {p.images.map((key, i) => <img key={key} src={mediaUrl(key)} alt={`Photo ${i + 1} of ${p.title}`} />)}
+          {p.images.map((key, i) => (
+            <img
+              key={key}
+              src={mediaUrl(key)}
+              alt={`${PROPERTY_TYPES[p.propertyType]} for rent in ${p.area}, ${p.city} — photo ${i + 1}: ${p.title}`}
+            />
+          ))}
         </div>
         <h1>{p.title}</h1>
         <p className="muted">{p.area}, {p.city}</p>
