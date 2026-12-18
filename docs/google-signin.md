@@ -6,7 +6,7 @@ Google sign-in is optional. Email/password registration and login remain availab
 2. Add these authorized JavaScript origins:
    - `http://localhost:3000` for local development
    - `http://127.0.0.1:3000` when opening the local app by IP address
-   - `https://house-rental-puce.vercel.app` for production
+   - `https://basjao.com` for production
 3. Add `NEXT_PUBLIC_GOOGLE_CLIENT_ID` as a public Config variable in Vercel Production. Configure Preview or Development separately only if you want Google sign-in in those environments.
 4. Apply the database migration to the Production database, then deploy the app.
 

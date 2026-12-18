@@ -3,7 +3,7 @@ import { isPropertyType, type PropertyType } from "../src/lib/constants.ts";
 import { hashPassword } from "../src/server/auth/password.ts";
 import { createPrisma } from "../src/server/prisma.ts";
 
-const PRODUCTION_URL = "https://house-rental-puce.vercel.app";
+const PRODUCTION_URL = "https://basjao.com";
 const LOCAL_SAMPLE_API_URL = "http://127.0.0.1:3000";
 const SAMPLE_EMAIL = "sample-listings@house-rental.invalid";
 const SAMPLE_USER_ID = "00000000-0000-4000-8000-000000000001";

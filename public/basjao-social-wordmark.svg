@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="400" viewBox="0 0 1400 400">
+  <path d="M200 45 45 178h39v166h232V178h39L200 45Z" fill="#FAF5EF"/>
+  <path d="m45 178 155-133 155 133" fill="none" stroke="#D5B99B" stroke-linecap="round" stroke-linejoin="round" stroke-width="25"/>
+  <path d="M146 344V245a54 54 0 0 1 108 0v99" fill="#632D3D"/>
+  <text x="200" y="284" fill="#D5B99B" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="700" text-anchor="middle">B</text>
+  <text x="435" y="268" fill="#632D3D" font-family="Arial, Helvetica, sans-serif" font-size="160" font-weight="700" letter-spacing="1">Basjao</text>
+</svg>

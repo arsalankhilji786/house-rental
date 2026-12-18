@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { isListerRole } from "@/lib/constants";
 import type { CurrentUser } from "@/server/auth/session";
@@ -11,7 +12,15 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
   const addListingHref = user ? "/dashboard/listings/new" : "/register?role=home_owner";
   return (
     <header className="site-header">
-      <Link href="/" className="brand">Basjao</Link>
+      <Link href="/" className="brand brand-header" aria-label="Basjao home">
+        <Image
+          src="/basjao-website-logo.jpg"
+          alt=""
+          width={280}
+          height={100}
+          sizes="(max-width: 768px) 120px, 152px"
+        />
+      </Link>
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
           <Link href="/explore" className="header-explore-link">Explore properties</Link>

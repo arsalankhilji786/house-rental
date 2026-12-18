@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { searchHref } from "../src/components/SearchFilters.tsx";
+import { searchHref } from "../src/lib/search-url.ts";
 import { searchSchema } from "../src/server/validation/schemas.ts";
 
 const filters = searchSchema.parse({});

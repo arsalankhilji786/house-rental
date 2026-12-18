@@ -1,24 +1,12 @@
-import Link from "next/link";
-import { AMENITIES, CITIES, PROPERTY_TYPES } from "@/lib/constants";
-import type { SearchFilters as Filters } from "@/server/validation/schemas";
+"use client";
 
-/** Builds a search URL from the current filters plus some changes. */
-export function searchHref(
-  filters: Filters,
-  changes: Partial<Record<keyof Filters, unknown>>,
-  basePath = "/",
-) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries({ ...filters, page: 1, ...changes })) {
-    if (Array.isArray(value)) value.forEach((v) => query.append(key, String(v)));
-    else if (value !== undefined && value !== "" && !(key === "page" && value === 1)
-      && !(key === "sort" && value === "newest")) {
-      query.set(key, String(value));
-    }
-  }
-  const text = query.toString();
-  return text ? `${basePath}?${text}` : basePath;
-}
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
+import { AMENITIES, CITIES, PROPERTY_TYPES } from "@/lib/constants";
+import { searchHref } from "@/lib/search-url";
+import type { SearchFilters as Filters } from "@/server/validation/schemas";
+import { SearchResultLink } from "@/components/SearchResultLink";
 
 export function ListerSwitch({ filters, basePath = "/" }: { filters: Filters; basePath?: string }) {
   const options = [
@@ -28,15 +16,15 @@ export function ListerSwitch({ filters, basePath = "/" }: { filters: Filters; ba
   return (
     <nav className="switch" aria-label="Who is listing">
       {options.map((o) => (
-        <Link
+        <SearchResultLink
           key={o.label}
-          href={`${searchHref(filters, { lister: o.value }, basePath)}#rental-results`}
+          href={searchHref(filters, { lister: o.value }, basePath)}
           aria-current={filters.lister === o.value ? "true" : undefined}
           className={o.value ? "switch-owner" : undefined}
         >
           <strong>{o.label}</strong>
           <small>{o.note}</small>
-        </Link>
+        </SearchResultLink>
       ))}
     </nav>
   );
@@ -44,9 +32,73 @@ export function ListerSwitch({ filters, basePath = "/" }: { filters: Filters; ba
 
 /** A plain GET form: works without JavaScript and every search has a shareable URL. */
 export function SearchFilters({ filters, basePath = "/" }: { filters: Filters; basePath?: string }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [areaDraft, setAreaDraft] = useState(filters.area ?? "");
+  const [minRentDraft, setMinRentDraft] = useState(filters.minRent?.toString() ?? "");
+  const [maxRentDraft, setMaxRentDraft] = useState(filters.maxRent?.toString() ?? "");
+
+  useEffect(() => setAreaDraft(filters.area ?? ""), [filters.area]);
+  useEffect(() => setMinRentDraft(filters.minRent?.toString() ?? ""), [filters.minRent]);
+  useEffect(() => setMaxRentDraft(filters.maxRent?.toString() ?? ""), [filters.maxRent]);
+
+  function navigateToFilters(form: HTMLFormElement, includeDraftText: boolean) {
+    const formData = new FormData(form);
+    const value = (name: string) => {
+      const field = formData.get(name);
+      return typeof field === "string" ? field : "";
+    };
+    const cityValue = value("city");
+    const bedroomValue = value("bedrooms");
+    const typeValue = value("type");
+    const sortValue = value("sort");
+    const minRentValue = includeDraftText ? value("minRent") : "";
+    const maxRentValue = includeDraftText ? value("maxRent") : "";
+    const amenities = formData.getAll("amenities")
+      .filter((item): item is string => typeof item === "string") as Filters["amenities"];
+
+    const nextFilters: Filters = {
+      ...filters,
+      city: cityValue ? cityValue as Filters["city"] : undefined,
+      area: includeDraftText ? value("area") || undefined : filters.area,
+      minRent: minRentValue ? Number(minRentValue) : includeDraftText ? undefined : filters.minRent,
+      maxRent: maxRentValue ? Number(maxRentValue) : includeDraftText ? undefined : filters.maxRent,
+      bedrooms: bedroomValue ? Number(bedroomValue) : undefined,
+      type: typeValue ? typeValue as Filters["type"] : undefined,
+      amenities,
+      sort: sortValue === "price_asc" || sortValue === "price_desc" ? sortValue : "newest",
+      page: 1,
+    };
+    const href = `${searchHref(nextFilters, {}, basePath)}#rental-results`;
+    startTransition(() => router.push(href));
+  }
+
+  function handleChange(event: ChangeEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (
+      target instanceof HTMLSelectElement
+      || (target instanceof HTMLInputElement && target.type === "checkbox")
+    ) {
+      navigateToFilters(event.currentTarget, false);
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    navigateToFilters(event.currentTarget, true);
+  }
+
   return (
-    // The key resets the inputs when the URL changes.
-    <form id="search-filters" className="filters" action={`${basePath}#rental-results`} method="get" key={JSON.stringify(filters)}>
+    <form
+      id="search-filters"
+      className="filters"
+      action={`${basePath}#rental-results`}
+      method="get"
+      key={JSON.stringify(filters)}
+      aria-busy={isPending}
+      onChange={handleChange}
+      onSubmit={handleSubmit}
+    >
       {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
       <label className="field filter-city">
         <span className="field-label">City</span>
@@ -57,16 +109,19 @@ export function SearchFilters({ filters, basePath = "/" }: { filters: Filters; b
       </label>
       <label className="field filter-area">
         <span className="field-label">Area</span>
-        <input name="area" defaultValue={filters.area ?? ""} placeholder="e.g. Gulshan" />
+        <input name="area" value={areaDraft} onChange={(event) => setAreaDraft(event.target.value)}
+          placeholder="e.g. Gulshan" />
       </label>
       <div className="pair filter-rent">
         <label className="field">
           <span className="field-label">Min (Rs)</span>
-          <input name="minRent" type="number" min={0} step={1000} defaultValue={filters.minRent ?? ""} />
+          <input name="minRent" type="number" min={0} step={1000} value={minRentDraft}
+            onChange={(event) => setMinRentDraft(event.target.value)} placeholder="e.g. 50,000" />
         </label>
         <label className="field">
           <span className="field-label">Max (Rs)</span>
-          <input name="maxRent" type="number" min={0} step={1000} defaultValue={filters.maxRent ?? ""} />
+          <input name="maxRent" type="number" min={0} step={1000} value={maxRentDraft}
+            onChange={(event) => setMaxRentDraft(event.target.value)} placeholder="e.g. 150,000" />
         </label>
       </div>
       <label className="field filter-bedrooms">
@@ -110,13 +165,22 @@ export function SearchFilters({ filters, basePath = "/" }: { filters: Filters; b
           <option value="price_desc">High to low</option>
         </select>
       </label>
-      <button className="button filter-submit">Show rentals</button>
-      <Link
-        href={`${basePath}${filters.lister ? "?lister=owner" : ""}#rental-results`}
-        className="clear filter-clear"
-      >
-        Reset
-      </Link>
+      <div className="filter-actions">
+        <button className="button filter-submit" disabled={isPending} aria-live="polite">
+          {isPending ? "Updating…" : "Show rentals"}
+        </button>
+        <Link
+          href={`${basePath}${filters.lister ? "?lister=owner" : ""}#rental-results`}
+          className="clear filter-clear"
+          onClick={() => {
+            setAreaDraft("");
+            setMinRentDraft("");
+            setMaxRentDraft("");
+          }}
+        >
+          Reset
+        </Link>
+      </div>
     </form>
   );
 }

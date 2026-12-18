@@ -5,10 +5,12 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
 import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
-import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
+import { SearchResultLink } from "@/components/SearchResultLink";
+import { ListerSwitch, SearchFilters } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
 import { CITIES, PROPERTY_TYPES } from "@/lib/constants";
 import { mediaUrl } from "@/lib/format";
+import { searchHref } from "@/lib/search-url";
 import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
@@ -186,10 +188,10 @@ export default async function HomePage({ searchParams }: {
         <nav className="city-shortcuts" aria-label="Browse popular cities">
           <span className="city-shortcuts-title">Cities</span>
           {CITIES.slice(0, 5).map((city) => (
-            <Link key={city} href={`${searchHref(filters, { city, area: undefined })}#rental-results`}
+            <SearchResultLink key={city} href={searchHref(filters, { city, area: undefined })}
               aria-current={filters.city === city ? "true" : undefined}>
               {city}
-            </Link>
+            </SearchResultLink>
           ))}
         </nav>
         <ListerSwitch filters={filters} />
@@ -205,7 +207,7 @@ export default async function HomePage({ searchParams }: {
         </div>
         <div className="browse-type-grid">
           {QUICK_PROPERTY_TYPES.map(({ type, label, description }) => (
-            <Link key={type} href={`${searchHref(filters, { type })}#rental-results`}
+            <SearchResultLink key={type} href={searchHref(filters, { type })}
               className="browse-type-card" aria-current={filters.type === type ? "true" : undefined}>
               <span className="browse-type-icon"><PropertyTypeIcon type={type} /></span>
               <span className="browse-type-copy">
@@ -213,7 +215,7 @@ export default async function HomePage({ searchParams }: {
                 <small>{description}</small>
               </span>
               <span className="browse-type-arrow" aria-hidden="true">→</span>
-            </Link>
+            </SearchResultLink>
           ))}
         </div>
       </section>
@@ -226,7 +228,7 @@ export default async function HomePage({ searchParams }: {
           </label>
           <SearchFilters filters={filters} />
         </aside>
-        <section id="rental-results" aria-label="Results">
+        <section key={currentQuery} id="rental-results" aria-label="Results">
           <div className="results-heading">
             <div>
               <h2 className="result-count">

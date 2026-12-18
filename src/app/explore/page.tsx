@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
-import { ListerSwitch, SearchFilters, searchHref } from "@/components/SearchFilters";
+import { ListerSwitch, SearchFilters } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
+import { searchHref } from "@/lib/search-url";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 
@@ -56,7 +57,7 @@ export default async function ExplorePage({ searchParams }: {
 
         <ListerSwitch filters={filters} basePath="/explore" />
 
-        <section id="rental-results" aria-label="Rental properties">
+        <section key={currentQuery} id="rental-results" aria-label="Rental properties">
           <div className="results-heading">
             <div>
               <h2 className="result-count">
