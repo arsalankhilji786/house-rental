@@ -48,6 +48,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: listingTitle,
     description,
+    keywords: [
+      `${propertyType.toLowerCase()} for rent ${p.city}`,
+      `rent in ${p.area} ${p.city}`,
+      `${p.city} rental property`,
+      `affordable rent ${p.city}`,
+      "Basjao property",
+      "rental listing Pakistan",
+      "verified rental",
+    ],
     alternates: { canonical: url },
     openGraph: {
       title: p.title,

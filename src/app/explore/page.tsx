@@ -18,9 +18,36 @@ export async function generateMetadata({
   const hasSearchFilters = Object.keys(params).some((key) => key !== "view" && key !== "page");
   return {
     title: "Explore rental properties",
-    description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities.",
+    description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities across Pakistan on Basjao.",
+    keywords: [
+      "explore rental properties Pakistan",
+      "browse houses for rent",
+      "search apartments Karachi",
+      "filter rentals by city",
+      "cheap houses for rent Lahore",
+      "room for rent near me",
+      "shop for rent Islamabad",
+      "rental listings with map",
+      "compare rental prices",
+      "verified property listings Pakistan",
+      "Basjao explore",
+    ],
     alternates: { canonical: "/explore" },
     robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: {
+      title: "Explore Rental Properties | Basjao",
+      description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities across Pakistan.",
+      url: "/explore",
+      siteName: "Basjao",
+      type: "website",
+      images: [{ url: "/basjao-social-icon.jpg", width: 1200, height: 630, alt: "Explore rental properties on Basjao" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Explore Rental Properties | Basjao",
+      description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities across Pakistan.",
+      images: [{ url: "/basjao-social-icon.jpg", alt: "Explore rental properties on Basjao" }],
+    },
   };
 }
 

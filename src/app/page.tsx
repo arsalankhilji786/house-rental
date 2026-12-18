@@ -29,6 +29,23 @@ export async function generateMetadata({
   return {
     title: { absolute: `${homeTitle} | Basjao` },
     description: homeDescription,
+    keywords: [
+      "rental homes Pakistan",
+      "house for rent Karachi",
+      "apartment for rent Lahore",
+      "flat for rent Islamabad",
+      "room for rent Rawalpindi",
+      "shop for rent Pakistan",
+      "office space for rent",
+      "affordable rent Pakistan",
+      "ghar kiraye par Pakistan",
+      "makan kiraya Karachi",
+      "property search Pakistan",
+      "verified rentals Pakistan",
+      "compare rent prices Pakistan",
+      "Basjao rental",
+      "find rental property",
+    ],
     alternates: { canonical: "/" },
     robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
@@ -37,11 +54,13 @@ export async function generateMetadata({
       url: "/",
       siteName: "Basjao",
       type: "website",
+      images: [{ url: "/basjao-social-icon.jpg", width: 1200, height: 630, alt: homeTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${homeTitle} | Basjao`,
       description: homeDescription,
+      images: [{ url: "/basjao-social-icon.jpg", alt: homeTitle }],
     },
   };
 }
