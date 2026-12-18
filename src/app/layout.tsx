@@ -7,6 +7,8 @@ import { MobileAppNavigation } from "@/components/MobileAppNavigation";
 import { RentalToolsProvider } from "@/components/RentalToolsProvider";
 import { getCurrentUser } from "@/server/auth/session";
 import { HelpChat } from "@/components/HelpChat";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const inter = localFont({
@@ -94,6 +96,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteFooter />
         <MobileAppNavigation role={user?.role ?? null} />
         <HelpChat />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

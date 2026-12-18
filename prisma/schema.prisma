@@ -320,6 +320,7 @@ model Property {
   @@index([availabilityStatus, city, monthlyRent])
   @@index([availabilityStatus, listerType, createdAt])
   @@index([availabilityStatus, bedrooms])
+  @@index([availabilityStatus, propertyType, createdAt])
   @@index([area(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([amenities], type: Gin)
   @@map("properties")

@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { requireUser } from "@/server/auth/guards";
 import { clientIp, readJson, route } from "@/server/http";
 import { rateLimit } from "@/server/rate-limit";
@@ -13,7 +14,10 @@ export const GET = route(async (req) => {
     ...Object.fromEntries(query),
     amenities: query.getAll("amenities"),
   });
-  return search(filters);
+  const results = await search(filters);
+  return NextResponse.json(results, {
+    headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+  });
 });
 
 export const POST = route(async (req) => {

@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { isListerRole, MAX_IMAGES_PER_PROPERTY } from "@/lib/constants";
 import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
@@ -67,7 +68,7 @@ const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInp
   price_desc: [{ monthlyRent: "desc" }, { id: "asc" }],
 };
 
-export async function search(filters: SearchFilters) {
+async function searchUncached(filters: SearchFilters) {
   const where = buildSearchWhere(filters);
   const [items, total, rawMapPoints] = await Promise.all([
     db.property.findMany({
@@ -102,6 +103,16 @@ export async function search(filters: SearchFilters) {
     items: items.map(addTrustStatus), total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     mapPoints, mapTruncated: total > mapPoints.length,
   };
+}
+
+export async function search(filters: SearchFilters) {
+  const cacheKey = JSON.stringify(filters);
+  const cachedSearch = unstable_cache(
+    () => searchUncached(filters),
+    ["property-search", cacheKey],
+    { revalidate: 60 },
+  );
+  return cachedSearch();
 }
 
 /** Detail view. Drafts are visible only to their lister and admins. */
