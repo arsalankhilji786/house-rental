@@ -7,7 +7,9 @@ export default function ExploreLoading() {
         <p>Search rentals across Pakistan and refine by location, budget, property type, and amenities.</p>
       </header>
       <div className="narrow" style={{ display: "flex", justifyContent: "center", padding: "3rem 1rem" }}>
-        <div className="loading-spinner" aria-label="Loading properties" />
+        <div className="loading-spinner" aria-label="Loading properties">
+          <img src="/basjao-social-icon.jpg" alt="" width={44} height={44} />
+        </div>
       </div>
     </section>
   );

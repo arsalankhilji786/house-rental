@@ -18,21 +18,26 @@ export const publicCard = {
   id: true, title: true, propertyType: true, city: true, area: true, monthlyRent: true,
   securityDeposit: true, advanceAmount: true, bedrooms: true, bathrooms: true,
   areaSqFt: true, images: true, listerType: true,
-  isVerifiedLister: true, locationVerified: true, isFeatured: true, createdAt: true, availabilityConfirmedAt: true,
-  lister: { select: { fullName: true, agencyName: true, hasPaidBadge: true } },
+  isVerifiedLister: true, locationVerified: true, createdAt: true, availabilityConfirmedAt: true,
+  lister: { select: { fullName: true, agencyName: true } },
 } satisfies Prisma.PropertySelect;
 
 type PropertyCardRecord = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
 export type PropertyCardData = PropertyCardRecord & {
   isSample: boolean;
   needsAvailabilityConfirmation: boolean;
+  isFeatured: boolean;
+  lister: PropertyCardRecord["lister"] & { hasPaidBadge: boolean };
 };
 
 export function addTrustStatus(property: PropertyCardRecord): PropertyCardData {
+  const raw = property as PropertyCardRecord & { isFeatured?: boolean; lister: PropertyCardRecord["lister"] & { hasPaidBadge?: boolean } };
   return {
     ...property,
     isSample: isSampleListing(property.title),
     needsAvailabilityConfirmation: needsAvailabilityConfirmation(property.availabilityConfirmedAt),
+    isFeatured: raw.isFeatured ?? false,
+    lister: { ...property.lister, hasPaidBadge: raw.lister.hasPaidBadge ?? false },
   };
 }
 
@@ -61,9 +66,9 @@ export function buildSearchWhere(f: SearchFilters): Prisma.PropertyWhereInput {
 }
 
 const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInput[]> = {
-  newest: [{ isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }],
-  price_asc: [{ isFeatured: "desc" }, { monthlyRent: "asc" }, { id: "asc" }],
-  price_desc: [{ isFeatured: "desc" }, { monthlyRent: "desc" }, { id: "asc" }],
+  newest: [{ createdAt: "desc" }, { id: "asc" }],
+  price_asc: [{ monthlyRent: "asc" }, { id: "asc" }],
+  price_desc: [{ monthlyRent: "desc" }, { id: "asc" }],
 };
 
 export async function search(filters: SearchFilters) {
@@ -266,24 +271,30 @@ export async function revealContact(viewer: CurrentUser, propertyId: string) {
   const seenBefore = recent.some((v) => v.propertyId === propertyId);
 
   if (viewer.role === "tenant" && !seenBefore) {
-    const activePlan = await db.tenantContactPlan.findFirst({
-      where: {
-        userId: viewer.id,
-        OR: [
-          { type: "monthly_unlimited", endDate: { gt: new Date() } },
-          { type: "per_view", remainingViews: { gt: 0 } },
-        ],
-      },
-    });
-
-    if (activePlan) {
-      if (activePlan.type === "per_view" && activePlan.remainingViews !== null) {
-        await db.tenantContactPlan.update({
-          where: { id: activePlan.id },
-          data: { remainingViews: activePlan.remainingViews - 1 },
-        });
+    let hasActivePlan = false;
+    try {
+      const activePlan = await db.tenantContactPlan.findFirst({
+        where: {
+          userId: viewer.id,
+          OR: [
+            { type: "monthly_unlimited", endDate: { gt: new Date() } },
+            { type: "per_view", remainingViews: { gt: 0 } },
+          ],
+        },
+      });
+      if (activePlan) {
+        hasActivePlan = true;
+        if (activePlan.type === "per_view" && activePlan.remainingViews !== null) {
+          await db.tenantContactPlan.update({
+            where: { id: activePlan.id },
+            data: { remainingViews: activePlan.remainingViews - 1 },
+          });
+        }
       }
-    } else if (recent.length >= FREE_DAILY_CONTACTS) {
+    } catch {
+      // tenant_contact_plans table may not exist until migration runs
+    }
+    if (!hasActivePlan && recent.length >= FREE_DAILY_CONTACTS) {
       throw tooMany("You have used your 3 free daily contacts. Upgrade to a contact plan for unlimited access.");
     }
   }
