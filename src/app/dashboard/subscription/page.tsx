@@ -9,17 +9,19 @@ export const metadata = { title: "Subscription plans" };
 export default async function SubscriptionPage() {
   const user = await requirePageUser("/dashboard/subscription", "home_owner", "agent");
 
-  const activeSub = await db.userSubscription.findFirst({
-    where: { userId: user.id, status: "active" },
-    include: { plan: { select: { name: true } } },
-    orderBy: { endDate: "desc" },
-  });
-
-  // Determine the current plan name from the active subscription
-  const currentPlan: SubscriptionPlanName | null =
-    activeSub && activeSub.plan.name in SUBSCRIPTION_PLANS
-      ? (activeSub.plan.name as SubscriptionPlanName)
-      : null;
+  let currentPlan: SubscriptionPlanName | null = null;
+  try {
+    const activeSub = await db.userSubscription.findFirst({
+      where: { userId: user.id, status: "active" },
+      include: { plan: { select: { name: true } } },
+      orderBy: { endDate: "desc" },
+    });
+    if (activeSub && activeSub.plan.name in SUBSCRIPTION_PLANS) {
+      currentPlan = activeSub.plan.name as SubscriptionPlanName;
+    }
+  } catch {
+    // subscription tables may not exist until migration runs
+  }
 
   return (
     <div className="page page-wide">

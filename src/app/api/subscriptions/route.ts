@@ -17,20 +17,23 @@ export const POST = route(async (req) => {
 
   const planInfo = SUBSCRIPTION_PLANS[body.plan];
 
-  // Find the SubscriptionPlan record by name
-  const dbPlan = await db.subscriptionPlan.findUnique({
-    where: { name: body.plan },
-  });
+  let dbPlan;
+  try {
+    dbPlan = await db.subscriptionPlan.findUnique({
+      where: { name: body.plan },
+    });
+  } catch {
+    throw badRequest("Subscriptions are not available yet. Database migration pending.");
+  }
   if (!dbPlan) throw badRequest("Subscription plan not found. Please contact support.");
 
-  // Check if user already has an active subscription to this plan
   const existing = await db.userSubscription.findFirst({
     where: { userId: user.id, planId: dbPlan.id, status: "active" },
   });
   if (existing) throw badRequest("You already have an active subscription to this plan.");
 
   const now = new Date();
-  const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days
+  const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   const [payment, subscription] = await db.$transaction(async (tx) => {
     const payment = await tx.payment.create({
