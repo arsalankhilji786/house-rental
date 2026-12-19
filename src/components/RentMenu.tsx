@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { PropertyType } from "@/lib/constants";
 
@@ -140,6 +141,7 @@ function CategoryIcon({ kind }: { kind: MenuIcon }) {
 }
 
 export function RentMenu() {
+  const router = useRouter();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +225,8 @@ export function RentMenu() {
                 if (window.matchMedia("(max-width: 1399px)").matches) {
                   setOpenGroup((current) => current === group.id ? null : group.id);
                 } else {
-                  showMenu(group.id);
+                  closeMenu();
+                  router.push(`/category/${group.featuredType}`);
                 }
               }}>
               {group.navLabel} <span className="rent-chevron" aria-hidden="true">⌄</span>
@@ -231,14 +234,14 @@ export function RentMenu() {
             <div className="rent-mega" id={panelId} aria-hidden={!isOpen}>
               <section className="rent-category">
                 <h2>
-                  <Link href={`/?type=${group.featuredType}#rental-results`} onClick={closeMenu}>
+                  <Link href={`/category/${group.featuredType}`} onClick={closeMenu}>
                     {group.title}<span aria-hidden="true">›</span>
                   </Link>
                 </h2>
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.type}>
-                      <Link href={`/?type=${item.type}#rental-results`} onClick={closeMenu}>
+                      <Link href={`/category/${item.type}`} onClick={closeMenu}>
                         <CategoryIcon kind={item.icon} />
                         <span>{item.label}</span>
                       </Link>
