@@ -1,17 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
-import { getCurrentUser } from "@/server/auth/session";
-import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "List Your Services",
-  robots: { index: false, follow: false },
+  title: "List Your Services on Basjao",
+  description: "Register as a home service provider on Basjao and reach thousands of tenants across Pakistan.",
 };
 
 export default async function ListServicesPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
 
   const categories = Object.entries(SERVICE_CATEGORIES);
 
@@ -53,7 +49,7 @@ export default async function ListServicesPage() {
             To list your services, please send us your details via WhatsApp or email. We&apos;ll get you set up within 24 hours.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <a href="https://wa.me/923000000000?text=Hi%2C%20I%20want%20to%20list%20my%20services%20on%20Basjao.%20My%20details%3A%0AName%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20" className="button" target="_blank" rel="noopener noreferrer" style={{ textAlign: "center" }}>
+            <a href="https://wa.me/923164436840?text=Hi%2C%20I%20want%20to%20list%20my%20services%20on%20Basjao.%20My%20details%3A%0AName%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20" className="button" target="_blank" rel="noopener noreferrer" style={{ textAlign: "center" }}>
               Register via WhatsApp
             </a>
             <a href="mailto:services@basjao.com?subject=Service%20Provider%20Registration&body=Name%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20" className="button button-secondary" style={{ textAlign: "center" }}>

@@ -136,6 +136,13 @@ export default function ServicesPage() {
           </Link>
         ))}
       </div>
+
+      <div style={{ textAlign: "center", marginTop: "2rem" }}>
+        <p style={{ marginBottom: "0.75rem", color: "var(--muted)" }}>Are you a service provider?</p>
+        <Link href="/dashboard/services" className="button">
+          List Your Services
+        </Link>
+      </div>
     </section>
   );
 }
