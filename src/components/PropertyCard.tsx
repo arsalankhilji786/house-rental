@@ -9,8 +9,9 @@ import { ListerBadge } from "./ListerBadge";
 
 export function PropertyCard({ property: p }: { property: PropertyCardData }) {
   return (
-    <article className={`card listing listing-${p.listerType}`}>
+    <article className={`card listing listing-${p.listerType}${p.isFeatured ? " listing-featured" : ""}`}>
       <div className="photo">
+        {p.isFeatured && <span className="badge-featured">&#9733; Featured</span>}
         {p.images[0]
           ? (
             <Image
@@ -29,7 +30,7 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
       <div className="listing-body">
         <div className="listing-trust">
           {!p.isSample ? (
-            <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} />
+            <ListerBadge type={p.listerType} verified={p.isVerifiedLister} agencyName={p.lister.agencyName} hasPaidBadge={p.lister.hasPaidBadge} />
           ) : null}
           {p.locationVerified && <LocationVerifiedBadge />}
           {p.isSample && <span className="badge badge-sample">Sample preview · not a real offer</span>}

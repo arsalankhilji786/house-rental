@@ -57,7 +57,18 @@ export function SiteFooter() {
           <ul>
             <li><Link href="/register?role=home_owner">List as a home owner</Link></li>
             <li><Link href="/register?role=agent">List as an agent</Link></li>
+            <li><Link href="/dashboard/subscription">Pricing &amp; Plans</Link></li>
             <li><Link href="/login">Sign in to your account</Link></li>
+          </ul>
+        </nav>
+
+        <nav className="footer-column" aria-label="Home services">
+          <h2>Home Services</h2>
+          <ul>
+            <li><Link href="/services">Browse all services</Link></li>
+            <li><Link href="/services/moving">Movers &amp; Packers</Link></li>
+            <li><Link href="/services/cleaning">Cleaning Services</Link></li>
+            <li><Link href="/services/painting">Painting</Link></li>
           </ul>
         </nav>
 

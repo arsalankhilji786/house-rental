@@ -158,3 +158,98 @@ export const isListerRole = (role: UserRole): role is ListerRole =>
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGES_PER_PROPERTY = 12;
+
+// ──────────────────── Subscription Plans ─────────────────────────
+
+export const SUBSCRIPTION_PLANS = {
+  free: {
+    name: "free",
+    displayName: "Free",
+    monthlyPricePkr: 0,
+    maxListings: 1,
+    featuredListingsPerMonth: 0,
+    analyticsAccess: false,
+    prioritySupport: false,
+    bulkUpload: false,
+    agentBranding: false,
+  },
+  silver: {
+    name: "silver",
+    displayName: "Silver",
+    monthlyPricePkr: 1500,
+    maxListings: 5,
+    featuredListingsPerMonth: 1,
+    analyticsAccess: false,
+    prioritySupport: true,
+    bulkUpload: false,
+    agentBranding: false,
+  },
+  gold: {
+    name: "gold",
+    displayName: "Gold",
+    monthlyPricePkr: 3500,
+    maxListings: 999,
+    featuredListingsPerMonth: 3,
+    analyticsAccess: true,
+    prioritySupport: true,
+    bulkUpload: false,
+    agentBranding: false,
+  },
+  agent_pro: {
+    name: "agent_pro",
+    displayName: "Agent Pro",
+    monthlyPricePkr: 5000,
+    maxListings: 999,
+    featuredListingsPerMonth: 5,
+    analyticsAccess: true,
+    prioritySupport: true,
+    bulkUpload: true,
+    agentBranding: true,
+  },
+} as const;
+
+export type SubscriptionPlanName = keyof typeof SUBSCRIPTION_PLANS;
+
+// ──────────────────── Promotion Packages ─────────────────────────
+
+export const PROMOTION_PACKAGES = {
+  basic_7d: { label: "Basic", days: 7, pricePkr: 500 },
+  standard_15d: { label: "Standard", days: 15, pricePkr: 900 },
+  premium_30d: { label: "Premium", days: 30, pricePkr: 1500 },
+} as const;
+
+export type PromotionPackageName = keyof typeof PROMOTION_PACKAGES;
+
+// ──────────────────── Contact Plans ──────────────────────────────
+
+export const CONTACT_PLANS = {
+  per_view: { label: "Per View", pricePkr: 50, views: 1 },
+  monthly_unlimited: { label: "Monthly Unlimited", pricePkr: 300, views: null },
+} as const;
+
+export const FREE_DAILY_CONTACTS = 3;
+
+// ──────────────────── Verification Badge ─────────────────────────
+
+export const VERIFICATION_BADGE_PRICE_PKR = 500;
+
+// ──────────────────── Payment Info ───────────────────────────────
+
+export const PAYMENT_METHODS = {
+  jazzcash: { label: "JazzCash", accountTitle: "Basjao", accountNumber: "0300-0000000" },
+  easypaisa: { label: "Easypaisa", accountTitle: "Basjao", accountNumber: "0345-0000000" },
+  bank_transfer: { label: "Bank Transfer", bankName: "HBL", accountTitle: "Basjao", accountNumber: "0000-0000000000" },
+} as const;
+
+// ──────────────────── Service Categories ─────────────────────────
+
+export const SERVICE_CATEGORIES = {
+  moving: { displayName: "Movers & Packers", icon: "truck" },
+  cleaning: { displayName: "Cleaning Services", icon: "sparkles" },
+  painting: { displayName: "Painting", icon: "paint" },
+  pest_control: { displayName: "Pest Control", icon: "bug" },
+  security: { displayName: "Security Systems", icon: "shield" },
+  plumbing: { displayName: "Plumbing", icon: "wrench" },
+  electrical: { displayName: "Electrical Work", icon: "bolt" },
+  furniture: { displayName: "Furniture", icon: "sofa" },
+} as const;

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250">
+  <rect width="300" height="250" rx="8" fill="#1a2744"/>
+  <text x="150" y="60" font-family="system-ui,sans-serif" font-size="40" fill="white" text-anchor="middle">🏦</text>
+  <text x="150" y="105" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="white" text-anchor="middle">EasyFinance</text>
+  <text x="150" y="135" font-family="system-ui,sans-serif" font-size="12" fill="#93b4d9" text-anchor="middle">Security deposit financing available</text>
+  <text x="150" y="155" font-family="system-ui,sans-serif" font-size="12" fill="#93b4d9" text-anchor="middle">Pay deposit in 3 easy installments</text>
+  <rect x="85" y="175" width="130" height="40" rx="20" fill="#2d5aa0"/>
+  <text x="150" y="200" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Apply Now →</text>
+</svg>

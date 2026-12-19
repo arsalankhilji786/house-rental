@@ -152,6 +152,64 @@ enum FlagStatus {
   @@map("flag_status")
 }
 
+enum PaymentType {
+  subscription
+  promotion
+  verification_badge
+  contact_plan
+
+  @@map("payment_type")
+}
+
+enum PaymentMethod {
+  jazzcash
+  easypaisa
+  bank_transfer
+  manual
+
+  @@map("payment_method")
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+
+  @@map("payment_status")
+}
+
+enum SubscriptionStatus {
+  active
+  cancelled
+  expired
+
+  @@map("subscription_status")
+}
+
+enum PromotionPackage {
+  basic_7d
+  standard_15d
+  premium_30d
+
+  @@map("promotion_package")
+}
+
+enum ContactPlanType {
+  per_view
+  monthly_unlimited
+
+  @@map("contact_plan_type")
+}
+
+enum ServiceInquiryStatus {
+  pending
+  contacted
+  completed
+
+  @@map("service_inquiry_status")
+}
+
 // ───────────────────────────── Models ────────────────────────────
 
 model User {
@@ -174,22 +232,30 @@ model User {
   mustChangePassword         Boolean   @default(false) @map("must_change_password")
   temporaryPasswordExpiresAt DateTime? @map("temporary_password_expires_at") @db.Timestamptz(3)
 
-  sessions          Session[]
-  pushSubscriptions PushSubscription[]
-  documents         VerificationDocument[] @relation("DocumentOwner")
-  reviewedDocs      VerificationDocument[] @relation("DocumentReviewer")
-  locationReviews   Property[]             @relation("PropertyLocationReviewer")
-  properties        Property[]
-  sentInquiries     Inquiry[]              @relation("InquirySender")
-  receivedInquiries Inquiry[]              @relation("InquiryReceiver")
-  replies           InquiryReply[]
-  flagsFiled        ListingFlag[]          @relation("FlagReporter")
-  flagsResolved     ListingFlag[]          @relation("FlagResolver")
-  contactViews      ContactView[]
-  documentViews     DocumentAccessLog[]
-  savedProperties   SavedProperty[]
-  savedSearches     SavedSearch[]
-  viewingRequests   ViewingRequest[]
+  hasPaidBadge       Boolean            @default(false) @map("has_paid_badge")
+
+  sessions            Session[]
+  pushSubscriptions   PushSubscription[]
+  documents           VerificationDocument[] @relation("DocumentOwner")
+  reviewedDocs        VerificationDocument[] @relation("DocumentReviewer")
+  locationReviews     Property[]             @relation("PropertyLocationReviewer")
+  properties          Property[]
+  sentInquiries       Inquiry[]              @relation("InquirySender")
+  receivedInquiries   Inquiry[]              @relation("InquiryReceiver")
+  replies             InquiryReply[]
+  flagsFiled          ListingFlag[]          @relation("FlagReporter")
+  flagsResolved       ListingFlag[]          @relation("FlagResolver")
+  contactViews        ContactView[]
+  documentViews       DocumentAccessLog[]
+  savedProperties     SavedProperty[]
+  savedSearches       SavedSearch[]
+  viewingRequests     ViewingRequest[]
+  subscriptions       UserSubscription[]
+  payments            Payment[]
+  promotedListings    PromotedListing[]
+  badgePurchases      VerificationBadgePurchase[]
+  contactPlans        TenantContactPlan[]
+  serviceInquiries    ServiceInquiry[]
 
   @@index([role, verificationStatus])
   @@map("users")
@@ -304,6 +370,8 @@ model Property {
   locationVerifiedById String?            @map("location_verified_by") @db.Uuid
   /// Set by an admin to take a listing down. Blocks re-publishing.
   blockedReason        String?            @map("blocked_reason") @db.VarChar(500)
+  isFeatured           Boolean            @default(false) @map("is_featured")
+  featuredUntil        DateTime?          @map("featured_until") @db.Timestamptz(3)
   createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -315,12 +383,15 @@ model Property {
   views                 ContactView[]
   savedBy               SavedProperty[]
   viewingSlots          ViewingSlot[]
+  promotions            PromotedListing[]
+  propertyViews         PropertyView[]
 
   @@index([listerId, createdAt])
   @@index([availabilityStatus, city, monthlyRent])
   @@index([availabilityStatus, listerType, createdAt])
   @@index([availabilityStatus, bedrooms])
   @@index([availabilityStatus, propertyType, createdAt])
+  @@index([availabilityStatus, isFeatured, createdAt])
   @@index([area(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([amenities], type: Gin)
   @@map("properties")
@@ -458,4 +529,193 @@ model ViewingRequest {
   @@index([tenantId, createdAt])
   @@index([slotId, status])
   @@map("viewing_requests")
+}
+
+// ──────────────────── Subscriptions & Payments ──────────────────
+
+model SubscriptionPlan {
+  id                      String   @id @default(uuid()) @db.Uuid
+  name                    String   @unique @db.VarChar(40)
+  displayName             String   @map("display_name") @db.VarChar(80)
+  monthlyPricePkr         Int      @map("monthly_price_pkr")
+  maxListings             Int      @map("max_listings")
+  featuredListingsPerMonth Int     @default(0) @map("featured_listings_per_month")
+  analyticsAccess         Boolean  @default(false) @map("analytics_access")
+  prioritySupport         Boolean  @default(false) @map("priority_support")
+  bulkUpload              Boolean  @default(false) @map("bulk_upload")
+  agentBranding           Boolean  @default(false) @map("agent_branding")
+  isActive                Boolean  @default(true) @map("is_active")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  subscriptions UserSubscription[]
+
+  @@map("subscription_plans")
+}
+
+model UserSubscription {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  planId    String             @map("plan_id") @db.Uuid
+  status    SubscriptionStatus @default(active)
+  startDate DateTime           @map("start_date") @db.Timestamptz(3)
+  endDate   DateTime           @map("end_date") @db.Timestamptz(3)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@index([planId])
+  @@index([endDate])
+  @@map("user_subscriptions")
+}
+
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  amount         Int
+  currency       String        @default("PKR") @db.VarChar(3)
+  type           PaymentType
+  referenceId    String?       @map("reference_id") @db.Uuid
+  method         PaymentMethod
+  status         PaymentStatus @default(pending)
+  transactionRef String?       @map("transaction_ref") @db.VarChar(200)
+  adminNote      String?       @map("admin_note") @db.VarChar(500)
+  reviewedAt     DateTime?     @map("reviewed_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([type, status])
+  @@map("payments")
+}
+
+// ──────────────────── Promoted Listings ──────────────────────────
+
+model PromotedListing {
+  id          String           @id @default(uuid()) @db.Uuid
+  propertyId  String           @map("property_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  packageType PromotionPackage @map("package_type")
+  pricePaid   Int              @map("price_paid")
+  startDate   DateTime         @map("start_date") @db.Timestamptz(3)
+  endDate     DateTime         @map("end_date") @db.Timestamptz(3)
+  isActive    Boolean          @default(true) @map("is_active")
+  paymentId   String?          @map("payment_id") @db.Uuid
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, isActive])
+  @@index([userId, createdAt])
+  @@index([endDate, isActive])
+  @@map("promoted_listings")
+}
+
+// ──────────────────── Verification Badge ─────────────────────────
+
+model VerificationBadgePurchase {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  pricePaid Int      @map("price_paid")
+  paymentId String?  @map("payment_id") @db.Uuid
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("verification_badge_purchases")
+}
+
+// ──────────────────── Tenant Contact Plans ───────────────────────
+
+model TenantContactPlan {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  type           ContactPlanType
+  remainingViews Int?            @map("remaining_views")
+  startDate      DateTime        @map("start_date") @db.Timestamptz(3)
+  endDate        DateTime?       @map("end_date") @db.Timestamptz(3)
+  paymentId      String?         @map("payment_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, endDate])
+  @@map("tenant_contact_plans")
+}
+
+// ──────────────────── Analytics ──────────────────────────────────
+
+model PropertyView {
+  id               BigInt   @id @default(autoincrement())
+  propertyId       String   @map("property_id") @db.Uuid
+  viewerSessionId  String   @map("viewer_session_id") @db.VarChar(64)
+  source           String?  @db.VarChar(40)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, createdAt])
+  @@index([viewerSessionId])
+  @@map("property_views")
+}
+
+// ──────────────────── Home Services Marketplace ──────────────────
+
+model ServiceCategory {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique @db.VarChar(40)
+  displayName String  @map("display_name") @db.VarChar(80)
+  icon        String  @db.VarChar(40)
+  isActive    Boolean @default(true) @map("is_active")
+
+  providers ServiceProvider[]
+
+  @@map("service_categories")
+}
+
+model ServiceProvider {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  name         String   @db.VarChar(120)
+  phone        String   @db.VarChar(16)
+  city         String   @db.VarChar(80)
+  categoryId   String   @map("category_id") @db.Uuid
+  description  String   @db.VarChar(2000)
+  coverImage   String?  @map("cover_image")
+  rating       Decimal  @default(0) @db.Decimal(2, 1)
+  reviewCount  Int      @default(0) @map("review_count")
+  isVerified   Boolean  @default(false) @map("is_verified")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  category  ServiceCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  inquiries ServiceInquiry[]
+
+  @@index([categoryId, city, isActive])
+  @@index([city, isActive])
+  @@map("service_providers")
+}
+
+model ServiceInquiry {
+  id         String               @id @default(uuid()) @db.Uuid
+  providerId String               @map("provider_id") @db.Uuid
+  tenantId   String               @map("tenant_id") @db.Uuid
+  propertyId String?              @map("property_id") @db.Uuid
+  message    String               @db.VarChar(2000)
+  status     ServiceInquiryStatus @default(pending)
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  provider ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  tenant   User            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("service_inquiries")
 }

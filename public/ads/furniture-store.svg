@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 90">
+  <rect width="728" height="90" rx="8" fill="#4a2c1a"/>
+  <rect x="16" y="16" width="58" height="58" rx="8" fill="#8b5e3c"/>
+  <text x="45" y="52" font-family="system-ui,sans-serif" font-size="28" fill="white" text-anchor="middle">🛋️</text>
+  <text x="90" y="38" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="white">HomeStyle Furniture</text>
+  <text x="90" y="60" font-family="system-ui,sans-serif" font-size="13" fill="#d4b896">Affordable furniture for your new home · Sofas, Beds, Tables &amp; More</text>
+  <rect x="590" y="25" width="120" height="40" rx="20" fill="#c4873a"/>
+  <text x="650" y="50" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Shop Now →</text>
+</svg>

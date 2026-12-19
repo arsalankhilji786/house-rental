@@ -294,6 +294,16 @@ export default async function PropertyPage({ params }: Props) {
         )}
         </div>
 
+        <div className="stack" style={{ padding: "0.75rem 0" }}>
+          <strong>Home Services</strong>
+          <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
+            Need help moving, cleaning, or setting up?
+          </p>
+          <Link href="/services" style={{ fontSize: "0.9rem" }}>
+            Browse services &rarr;
+          </Link>
+        </div>
+
         <p className="note">Visit the property and check original papers before paying any deposit.</p>
         {user && user.id !== p.listerId && p.availabilityStatus === "available" && !p.isSample && (
           <ReportListing propertyId={p.id} />

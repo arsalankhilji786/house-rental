@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/AdSlot";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
@@ -159,6 +160,7 @@ export default async function CategoryPage({
                   />
                 )
               )}
+              <AdSlot position="infeed" index={0} />
               {hasExtraFilters && results.pages > 1 && (
                 <nav className="pager" aria-label="Property result pages">
                   {results.page > 1 && (

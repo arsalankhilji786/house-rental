@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 90">
+  <rect width="728" height="90" rx="8" fill="#1a1a2e"/>
+  <rect x="16" y="16" width="58" height="58" rx="8" fill="#3a3a6e"/>
+  <text x="45" y="52" font-family="system-ui,sans-serif" font-size="28" fill="white" text-anchor="middle">📹</text>
+  <text x="90" y="38" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="white">GuardTech Security Systems</text>
+  <text x="90" y="60" font-family="system-ui,sans-serif" font-size="13" fill="#9393c9">CCTV, Smart Locks &amp; Alarm Systems · Installation from Rs 5,000</text>
+  <rect x="590" y="25" width="120" height="40" rx="20" fill="#4a4a8e"/>
+  <text x="650" y="50" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Get Quote →</text>
+</svg>

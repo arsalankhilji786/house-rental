@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
-import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
 import { RentalToolsShowcase } from "@/components/RentalToolsShowcase";
 import { SearchResultLink } from "@/components/SearchResultLink";
 import { ListerSwitch, SearchFilters } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
+import { AdSlot } from "@/components/AdSlot";
 import { CITIES, PROPERTY_TYPES } from "@/lib/constants";
 import { mediaUrl } from "@/lib/format";
 import { searchHref } from "@/lib/search-url";
@@ -267,19 +267,17 @@ export default async function HomePage({ searchParams }: {
                   No rentals match these filters. Try a wider rent range or <Link href="/#rental-results">clear all filters</Link>.
                 </p>
               ) : (
-                hasSearchFilters ? (
+                <>
                   <div className="grid-cards">
                     {items.map((p) => <PropertyCard key={p.id} property={p} />)}
                   </div>
-                ) : (
-                  <LoadMoreListings
-                    initialItems={items}
-                    initialPage={page}
-                    initialPages={pages}
-                    query={currentQuery}
-                    total={total}
-                  />
-                )
+                  <AdSlot position="infeed" index={0} />
+                  {!hasSearchFilters && total > items.length && (
+                    <div className="load-more">
+                      <Link href="/explore" className="button">Load more rentals</Link>
+                    </div>
+                  )}
+                </>
               )}
               {hasSearchFilters && pages > 1 && (
                 <nav className="pager" aria-label="Pages">

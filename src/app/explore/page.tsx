@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/AdSlot";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
@@ -128,6 +129,7 @@ export default async function ExplorePage({ searchParams }: {
                   />
                 )
               )}
+              <AdSlot position="infeed" index={1} />
               {hasSearchFilters && results.pages > 1 && (
                 <nav className="pager" aria-label="Property result pages">
                   {results.page > 1 && (

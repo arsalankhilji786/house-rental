@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 90">
+  <rect width="728" height="90" rx="8" fill="#3a1a44"/>
+  <rect x="16" y="16" width="58" height="58" rx="8" fill="#7b3f9e"/>
+  <text x="45" y="52" font-family="system-ui,sans-serif" font-size="28" fill="white" text-anchor="middle">🖌️</text>
+  <text x="90" y="38" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="white">ColorMaster Paint Services</text>
+  <text x="90" y="60" font-family="system-ui,sans-serif" font-size="13" fill="#c9a3e0">Fresh coat for your new home · Interior &amp; Exterior · Free color consultation</text>
+  <rect x="590" y="25" width="120" height="40" rx="20" fill="#7b3f9e"/>
+  <text x="650" y="50" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="white" text-anchor="middle">Get Quote →</text>
+</svg>
