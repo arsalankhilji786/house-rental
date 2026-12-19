@@ -10,7 +10,7 @@ import { storage } from "../storage";
 import { processPhoto } from "../storage/files";
 import type { PropertyInput, SearchFilters } from "../validation/schemas";
 
-export const PAGE_SIZE = 6;
+export const PAGE_SIZE = 8;
 const DAILY_CONTACT_LIMIT = 30;
 
 /** Safe for anonymous visitors: no street address, coordinates, phone or email. */
@@ -37,7 +37,6 @@ export function addTrustStatus(property: PropertyCardRecord): PropertyCardData {
 }
 
 const MAP_POINT_LIMIT = 100;
-const approximateCoordinate = (value: number) => Math.round(value * 20) / 20;
 
 export type PropertyMapPoint = {
   id: string;
@@ -94,8 +93,8 @@ export async function search(filters: SearchFilters) {
     location: property.latitude === null || property.longitude === null
       ? null
       : {
-          lat: approximateCoordinate(Number(property.latitude)),
-          lng: approximateCoordinate(Number(property.longitude)),
+          lat: Number(property.latitude),
+          lng: Number(property.longitude),
         },
   }));
   return {

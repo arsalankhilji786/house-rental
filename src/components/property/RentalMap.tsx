@@ -64,9 +64,9 @@ export default function RentalMap({ points }: { points: PropertyMapPoint[] }) {
   return (
     <div className="rental-map-wrap">
       {error && <p className="note" role="status">{error}</p>}
-      <div ref={container} className="rental-map" aria-label="Approximate rental areas map" />
+      <div ref={container} className="rental-map" aria-label="Rental locations map" />
       <p className="map-disclaimer">
-        Pins are approximate area markers, not exact addresses. Map tiles © OpenStreetMap contributors.
+        Map tiles © OpenStreetMap contributors.
       </p>
     </div>
   );
