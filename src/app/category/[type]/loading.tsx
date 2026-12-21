@@ -8,7 +8,7 @@ export default function CategoryLoading() {
       </header>
       <div className="narrow" style={{ display: "flex", justifyContent: "center", padding: "3rem 1rem" }}>
         <div className="loading-spinner" aria-label="Loading properties">
-          <img src="/basjao-social-icon.jpg" alt="" width={44} height={44} />
+          <img src="/_next/image?url=%2Fbasjao-social-icon.jpg&w=96&q=75" alt="" width={44} height={44} />
         </div>
       </div>
     </section>

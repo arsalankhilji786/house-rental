@@ -343,7 +343,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ad-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 0.5rem; }
 .ad-slot-label {
   position: absolute; top: 0.3rem; right: 0.5rem;
-  font-size: 0.6rem; color: #9a8e7f; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 0.6rem; color: #554a3e; background: rgba(255,255,255,0.85); padding: 0.1rem 0.35rem; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
 }
 .ad-leaderboard { max-width: 728px; height: 90px; margin-inline: auto; }
 .ad-sidebar { max-width: 300px; min-height: 250px; }
