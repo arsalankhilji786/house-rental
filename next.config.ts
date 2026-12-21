@@ -11,6 +11,9 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    inlineCss: true,
+  },
   images: { formats: ["image/avif", "image/webp"], qualities: [55, 70, 75] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
