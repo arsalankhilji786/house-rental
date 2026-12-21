@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { isListerRole } from "@/lib/constants";
 import type { CurrentUser } from "@/server/auth/session";
+import type { Locale } from "@/lib/i18n";
 import { ActionButton } from "./ActionButton";
 import { HeaderDropdown } from "./HeaderDropdown";
+import { LanguageToggle } from "./LanguageToggle";
 import { MobileNavigation } from "./MobileNavigation";
 import { RentMenu } from "./RentMenu";
 
-export function SiteHeader({ user }: { user: CurrentUser | null }) {
+export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale: Locale }) {
   const canCreateListing = !user || isListerRole(user.role);
   const addListingHref = user ? "/dashboard/listings/new" : "/register?role=home_owner";
   return (
@@ -26,6 +28,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
           <Link href="/explore" className="header-explore-link">Explore properties</Link>
           <RentMenu />
           <Link href="/services" className="header-services-link">Services</Link>
+          <Link href="/blog" className="header-blog-link">Blog</Link>
           <HeaderDropdown label="Rental tools">
             <Link href="/explore?view=map#rental-results">Map view</Link>
             <Link href="/explore#rental-results">Compare</Link>
@@ -50,6 +53,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
           </div>
         )}
       </MobileNavigation>
+      <LanguageToggle locale={locale} />
       {user && (
         <div className="header-account-menu">
           <HeaderDropdown label="Account" accountIcon>

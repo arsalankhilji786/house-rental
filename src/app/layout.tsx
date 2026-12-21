@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import { HelpChat } from "@/components/HelpChat";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getLocale, isRtl } from "@/lib/i18n";
 import "./globals.css";
 
 const inter = localFont({
@@ -85,11 +86,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const user = await getCurrentUser();
+  const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
+  const rtl = isRtl(locale);
   return (
-    <html lang="en-PK" data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
+    <html lang={locale === "ur" ? "ur-PK" : "en-PK"} dir={rtl ? "rtl" : "ltr"} data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <body>
-        <SiteHeader user={user} />
+        <SiteHeader user={user} locale={locale} />
         <RentalToolsProvider role={user?.role ?? null}>
           <main>{children}</main>
         </RentalToolsProvider>

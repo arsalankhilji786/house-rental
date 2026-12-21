@@ -4,6 +4,7 @@ import { env } from "@/server/env";
 import { db } from "@/server/db";
 import { mediaUrl } from "@/lib/format";
 import { PROPERTY_TYPES, SERVICE_CATEGORIES } from "@/lib/constants";
+import { BLOG_POSTS } from "@/lib/blog-posts";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(SERVICE_CATEGORIES).map((cat) => ({
       url: new URL(`/services/${cat}`, env.appUrl).toString(),
       changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
+    { url: new URL("/blog", env.appUrl).toString(), changeFrequency: "weekly" as const, priority: 0.6 },
+    ...BLOG_POSTS.map((post) => ({
+      url: new URL(`/blog/${post.slug}`, env.appUrl).toString(),
+      changeFrequency: "monthly" as const,
       priority: 0.5,
     })),
     ...properties.map((property) => ({

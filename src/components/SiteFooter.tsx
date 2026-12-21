@@ -49,6 +49,7 @@ export function SiteFooter() {
           <ul>
             <li><Link href="/explore">Browse all homes</Link></li>
             <li><Link href="/explore?lister=owner">Browse direct-owner listings</Link></li>
+            <li><Link href="/blog">Rental guides &amp; tips</Link></li>
           </ul>
         </nav>
 
