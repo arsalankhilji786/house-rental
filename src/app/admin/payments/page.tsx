@@ -20,15 +20,10 @@ function PaymentStatusPill({ status }: { status: string }) {
 export default async function PaymentsPage() {
   await requirePageUser("/admin/payments", "admin");
 
-  let payments: { id: string; amount: number; type: string; method: string; transactionRef: string | null; status: string; createdAt: Date; user: { fullName: string; email: string } }[] = [];
-  try {
-    payments = await db.payment.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { user: { select: { fullName: true, email: true } } },
-    });
-  } catch {
-    // payment table may not exist until migration runs
-  }
+  const payments = await db.payment.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { user: { select: { fullName: true, email: true } } },
+  });
 
   return (
     <>

@@ -18,15 +18,10 @@ export default async function PromoteListingPage({ params }: { params: Promise<{
   });
   if (!property) notFound();
 
-  let activePromotion: { id: string; packageType: string; endDate: Date } | null = null;
-  try {
-    activePromotion = await db.promotedListing.findFirst({
-      where: { propertyId: property.id, isActive: true, endDate: { gt: new Date() } },
-      select: { id: true, packageType: true, endDate: true },
-    });
-  } catch {
-    // promoted_listings table may not exist until migration runs
-  }
+  const activePromotion = await db.promotedListing.findFirst({
+    where: { propertyId: property.id, isActive: true, endDate: { gt: new Date() } },
+    select: { id: true, packageType: true, endDate: true },
+  });
 
   return (
     <div className="page">

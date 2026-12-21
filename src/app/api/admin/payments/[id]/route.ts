@@ -14,12 +14,7 @@ export const PATCH = route<{ id: string }>(async (req, { id }) => {
   const paymentId = uuid(id);
   const { status } = await readJson(req, statusSchema);
 
-  let payment;
-  try {
-    payment = await db.payment.findUnique({ where: { id: paymentId } });
-  } catch {
-    throw notFound();
-  }
+  const payment = await db.payment.findUnique({ where: { id: paymentId } });
   if (!payment) throw notFound();
   if (payment.status !== "pending") throw notFound();
 

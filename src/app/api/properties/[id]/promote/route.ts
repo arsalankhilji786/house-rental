@@ -39,37 +39,33 @@ export const POST = route<{ id: string }>(async (req, { id }) => {
   const now = new Date();
   const endDate = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 
-  try {
-    const [payment, promotion] = await db.$transaction(async (tx) => {
-      const payment = await tx.payment.create({
-        data: {
-          userId: user.id,
-          amount: price,
-          type: "promotion",
-          method: body.paymentMethod,
-          status: "pending",
-          transactionRef: body.transactionRef,
-        },
-      });
-
-      const promotion = await tx.promotedListing.create({
-        data: {
-          propertyId,
-          userId: user.id,
-          packageType: body.packageType,
-          pricePaid: price,
-          startDate: now,
-          endDate,
-          isActive: false,
-          paymentId: payment.id,
-        },
-      });
-
-      return [payment, promotion];
+  const [payment, promotion] = await db.$transaction(async (tx) => {
+    const payment = await tx.payment.create({
+      data: {
+        userId: user.id,
+        amount: price,
+        type: "promotion",
+        method: body.paymentMethod,
+        status: "pending",
+        transactionRef: body.transactionRef,
+      },
     });
 
-    return { ok: true, paymentId: payment.id, promotionId: promotion.id };
-  } catch {
-    throw badRequest("Promotions are not available yet. Database migration pending.");
-  }
+    const promotion = await tx.promotedListing.create({
+      data: {
+        propertyId,
+        userId: user.id,
+        packageType: body.packageType,
+        pricePaid: price,
+        startDate: now,
+        endDate,
+        isActive: false,
+        paymentId: payment.id,
+      },
+    });
+
+    return [payment, promotion];
+  });
+
+  return { ok: true, paymentId: payment.id, promotionId: promotion.id };
 });

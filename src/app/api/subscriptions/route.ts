@@ -17,14 +17,9 @@ export const POST = route(async (req) => {
 
   const planInfo = SUBSCRIPTION_PLANS[body.plan];
 
-  let dbPlan;
-  try {
-    dbPlan = await db.subscriptionPlan.findUnique({
-      where: { name: body.plan },
-    });
-  } catch {
-    throw badRequest("Subscriptions are not available yet. Database migration pending.");
-  }
+  const dbPlan = await db.subscriptionPlan.findUnique({
+    where: { name: body.plan },
+  });
   if (!dbPlan) throw badRequest("Subscription plan not found. Please contact support.");
 
   const existing = await db.userSubscription.findFirst({

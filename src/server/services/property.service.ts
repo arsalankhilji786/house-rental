@@ -19,25 +19,21 @@ export const publicCard = {
   securityDeposit: true, advanceAmount: true, bedrooms: true, bathrooms: true,
   areaSqFt: true, images: true, listerType: true,
   isVerifiedLister: true, locationVerified: true, createdAt: true, availabilityConfirmedAt: true,
-  lister: { select: { fullName: true, agencyName: true } },
+  isFeatured: true,
+  lister: { select: { fullName: true, agencyName: true, hasPaidBadge: true } },
 } satisfies Prisma.PropertySelect;
 
 type PropertyCardRecord = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
 export type PropertyCardData = PropertyCardRecord & {
   isSample: boolean;
   needsAvailabilityConfirmation: boolean;
-  isFeatured: boolean;
-  lister: PropertyCardRecord["lister"] & { hasPaidBadge: boolean };
 };
 
 export function addTrustStatus(property: PropertyCardRecord): PropertyCardData {
-  const raw = property as PropertyCardRecord & { isFeatured?: boolean; lister: PropertyCardRecord["lister"] & { hasPaidBadge?: boolean } };
   return {
     ...property,
     isSample: isSampleListing(property.title),
     needsAvailabilityConfirmation: needsAvailabilityConfirmation(property.availabilityConfirmedAt),
-    isFeatured: raw.isFeatured ?? false,
-    lister: { ...property.lister, hasPaidBadge: raw.lister.hasPaidBadge ?? false },
   };
 }
 
@@ -66,9 +62,9 @@ export function buildSearchWhere(f: SearchFilters): Prisma.PropertyWhereInput {
 }
 
 const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInput[]> = {
-  newest: [{ createdAt: "desc" }, { id: "asc" }],
-  price_asc: [{ monthlyRent: "asc" }, { id: "asc" }],
-  price_desc: [{ monthlyRent: "desc" }, { id: "asc" }],
+  newest: [{ isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+  price_asc: [{ isFeatured: "desc" }, { monthlyRent: "asc" }, { id: "asc" }],
+  price_desc: [{ isFeatured: "desc" }, { monthlyRent: "desc" }, { id: "asc" }],
 };
 
 export async function search(filters: SearchFilters) {

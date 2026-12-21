@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <Link href="/admin/flags">Reported listings</Link>
         <Link href="/admin/users">Users</Link>
         <Link href="/admin/payments">Payments</Link>
+        <Link href="/admin/services">Services</Link>
         <Link href="/admin/account">My account</Link>
       </nav>
       {children}
