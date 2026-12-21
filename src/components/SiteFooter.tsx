@@ -1,18 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
-export function SiteFooter() {
+export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
+  const s = t(locale);
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
           <Link href="/" className="brand brand-footer" aria-label="Basjao home">
             <Image src="/basjao-social-icon.jpg" alt="" width={256} height={256} sizes="40px" />
-            <span>Basjao</span>
+            <span>{s.footer.copyright}</span>
           </Link>
-          <p>Find a home or shop with confidence, from reviewed owners and real estate agents.</p>
+          <p>{s.footer.tagline}</p>
           <nav className="footer-social" aria-label="Follow Basjao">
-            <h2>Follow us</h2>
+            <h2>{s.footer.followUs}</h2>
             <ul className="footer-social-links">
               <li>
                 <a href="https://www.facebook.com/profile.php?id=61597823692941"
@@ -44,45 +47,45 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <nav className="footer-column" aria-label="Explore">
-          <h2>Explore</h2>
+        <nav className="footer-column" aria-label={s.footer.exploreSection}>
+          <h2>{s.footer.exploreSection}</h2>
           <ul>
-            <li><Link href="/explore">Browse all homes</Link></li>
-            <li><Link href="/explore?lister=owner">Browse direct-owner listings</Link></li>
-            <li><Link href="/blog">Rental guides &amp; tips</Link></li>
+            <li><Link href="/explore">{s.footer.browseAll}</Link></li>
+            <li><Link href="/explore?lister=owner">{s.footer.directOwner}</Link></li>
+            <li><Link href="/blog">{s.blog.title}</Link></li>
           </ul>
         </nav>
 
-        <nav className="footer-column" aria-label="For listers">
-          <h2>For listers</h2>
+        <nav className="footer-column" aria-label={s.footer.forListers}>
+          <h2>{s.footer.forListers}</h2>
           <ul>
-            <li><Link href="/register?role=home_owner">List as a home owner</Link></li>
-            <li><Link href="/register?role=agent">List as an agent</Link></li>
-            <li><Link href="/dashboard/subscription">Pricing &amp; Plans</Link></li>
-            <li><Link href="/login">Sign in to your account</Link></li>
+            <li><Link href="/register?role=home_owner">{s.footer.listAsOwner}</Link></li>
+            <li><Link href="/register?role=agent">{s.footer.listAsAgent}</Link></li>
+            <li><Link href="/dashboard/subscription">{s.footer.pricingPlans}</Link></li>
+            <li><Link href="/login">{s.footer.signIn}</Link></li>
           </ul>
         </nav>
 
-        <nav className="footer-column" aria-label="Home services">
-          <h2>Home Services</h2>
+        <nav className="footer-column" aria-label={s.footer.homeServices}>
+          <h2>{s.footer.homeServices}</h2>
           <ul>
-            <li><Link href="/services">Browse all services</Link></li>
-            <li><Link href="/services/moving">Movers &amp; Packers</Link></li>
-            <li><Link href="/services/cleaning">Cleaning Services</Link></li>
-            <li><Link href="/services/painting">Painting</Link></li>
+            <li><Link href="/services">{s.footer.browseServices}</Link></li>
+            <li><Link href="/services/moving">{s.footer.movers}</Link></li>
+            <li><Link href="/services/cleaning">{s.footer.cleaning}</Link></li>
+            <li><Link href="/services/painting">{s.footer.painting}</Link></li>
           </ul>
         </nav>
 
         <div className="footer-column">
-          <h2>Trust and safety</h2>
-          <p>Profile verification checks account documents. A location badge appears only after proof for that listing is reviewed.</p>
-          <p>Exact addresses and map pins stay private. Always inspect the home and original papers before paying a deposit.</p>
+          <h2>{s.footer.trustSafety}</h2>
+          <p>{s.footer.trustDesc}</p>
+          <p>{s.footer.inspectWarning}</p>
         </div>
       </div>
 
       <div className="site-footer-bottom">
-        <span>&copy; {new Date().getFullYear()} Basjao</span>
-        <span>Homes, listings, and people you can check with confidence.</span>
+        <span>&copy; {new Date().getFullYear()} {s.footer.copyright}</span>
+        <span>{s.footer.motto}</span>
       </div>
     </footer>
   );

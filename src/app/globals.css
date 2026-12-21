@@ -1958,13 +1958,6 @@ th, td { border-bottom-color: var(--line); }
 }
 .language-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
-/* RTL support */
-html[dir="rtl"] { direction: rtl; }
-html[dir="rtl"] .site-header { flex-direction: row-reverse; }
-html[dir="rtl"] .primary-nav { flex-direction: row-reverse; }
-html[dir="rtl"] .header-actions { flex-direction: row-reverse; }
-html[dir="rtl"] .mobile-app-nav { flex-direction: row-reverse; }
+/* RTL support — browser dir="rtl" handles text flow; only override specific padding/margins */
 html[dir="rtl"] .blog-article-body ul { padding-left: 0; padding-right: 1.5rem; }
 html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
-html[dir="rtl"] .footer-social-links { flex-direction: row-reverse; }
-html[dir="rtl"] .site-footer-inner { direction: rtl; }

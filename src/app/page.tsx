@@ -11,6 +11,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { CITIES, PROPERTY_TYPES } from "@/lib/constants";
 import { mediaUrl } from "@/lib/format";
 import { searchHref } from "@/lib/search-url";
+import { getLocale, t } from "@/lib/i18n";
 import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
@@ -94,6 +95,8 @@ export default async function HomePage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const locale = await getLocale();
+  const s = t(locale);
   const filters = searchSchema.parse(params);
   const initialView = params.view === "map" ? "map" : "list";
   const hasSearchFilters = Boolean(
@@ -139,11 +142,10 @@ export default async function HomePage({ searchParams }: {
           />
         )}
         <div className="intro-copy">
-          <span className="eyebrow">A safer way to rent</span>
-          <h1>Find a Place You’ll Love to Call Home.</h1>
+          <span className="eyebrow">{s.home.heroTitle}</span>
+          <h1>{s.home.heroSubtitle}</h1>
           <p>
-            Find a home that feels right. Explore rentals across Pakistan with clear pricing, thoughtful details,
-            and verification information you can trust.
+            {s.home.verifiedOwnersDesc}
           </p>
           <div className="hero-proof-ribbon">
             <div className="hero-proof-safety">

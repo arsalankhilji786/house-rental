@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isListerRole, type UserRole } from "@/lib/constants";
+import { en } from "@/lib/translations/en";
+import { ur } from "@/lib/translations/ur";
+
+const translations = { en, ur } as const;
 
 type NavigationItemId = "home" | "saved" | "list" | "personal" | "account" | "properties" | "reports" | "users" | "services";
 type NavigationItem = { id: NavigationItemId; label: string; href: string };
@@ -28,8 +32,9 @@ function NavigationIcon({ name }: { name: NavigationItemId }) {
   );
 }
 
-export function MobileAppNavigation({ role }: { role: UserRole | null }) {
+export function MobileAppNavigation({ role, locale = "en" }: { role: UserRole | null; locale?: "en" | "ur" }) {
   const pathname = usePathname();
+  const s = translations[locale];
 
   const items: NavigationItem[] = role === "admin"
     ? [
@@ -37,31 +42,31 @@ export function MobileAppNavigation({ role }: { role: UserRole | null }) {
         { id: "properties", label: "Listings", href: "/admin/listings" },
         { id: "reports", label: "Reports", href: "/admin/flags" },
         { id: "users", label: "Users", href: "/admin/users" },
-        { id: "account", label: "Account", href: "/admin/account" },
+        { id: "account", label: s.common.account, href: "/admin/account" },
       ]
     : [
-        { id: "home", label: "Home", href: "/" },
+        { id: "home", label: s.common.home, href: "/" },
         ...(!role || role === "tenant"
           ? [{
               id: "saved",
-              label: "Saved Properties",
+              label: locale === "ur" ? "محفوظ" : "Saved Properties",
               href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
             } satisfies NavigationItem]
           : []),
         {
           id: "list",
-          label: "List",
+          label: locale === "ur" ? "لسٹ" : "List",
           href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
         },
         ...(role !== "tenant"
           ? [{
               id: "personal",
-              label: "My Listings",
+              label: s.common.myListings,
               href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
             } satisfies NavigationItem]
           : []),
-        { id: "services", label: "Services", href: "/services" },
-        { id: "account", label: "Account", href: role ? "/dashboard" : "/login" },
+        { id: "services", label: s.common.services, href: "/services" },
+        { id: "account", label: s.common.account, href: role ? "/dashboard" : "/login" },
       ];
 
   const activeItem: NavigationItemId | null = role === "admin"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isListerRole } from "@/lib/constants";
 import type { CurrentUser } from "@/server/auth/session";
 import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { ActionButton } from "./ActionButton";
 import { HeaderDropdown } from "./HeaderDropdown";
 import { LanguageToggle } from "./LanguageToggle";
@@ -12,6 +13,7 @@ import { RentMenu } from "./RentMenu";
 export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale: Locale }) {
   const canCreateListing = !user || isListerRole(user.role);
   const addListingHref = user ? "/dashboard/listings/new" : "/register?role=home_owner";
+  const s = t(locale);
   return (
     <header className="site-header">
       <Link href="/" className="brand brand-header" aria-label="Basjao home">
@@ -25,29 +27,29 @@ export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale:
       </Link>
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
-          <Link href="/explore" className="header-explore-link">Explore properties</Link>
+          <Link href="/explore" className="header-explore-link">{s.common.explore}</Link>
           <RentMenu />
-          <Link href="/services" className="header-services-link">Services</Link>
-          <Link href="/blog" className="header-blog-link">Blog</Link>
-          <HeaderDropdown label="Rental tools">
-            <Link href="/explore?view=map#rental-results">Map view</Link>
-            <Link href="/explore#rental-results">Compare</Link>
-            <Link href="/explore#rental-results">Cost estimates</Link>
-            {user?.role === "tenant" && <Link href="/dashboard/saved">Saved rentals</Link>}
-            {user?.role === "tenant" && <Link href="/dashboard/viewings">Viewings</Link>}
+          <HeaderDropdown label={s.common.rentalTools}>
+            <Link href="/services">{s.common.services}</Link>
+            <Link href="/blog">{s.common.blog}</Link>
+            <Link href="/explore?view=map#rental-results">{s.common.mapView}</Link>
+            <Link href="/explore#rental-results">{s.common.compare}</Link>
+            <Link href="/explore#rental-results">{s.common.costEstimates}</Link>
+            {user?.role === "tenant" && <Link href="/dashboard/saved">{s.common.savedRentals}</Link>}
+            {user?.role === "tenant" && <Link href="/dashboard/viewings">{s.common.viewings}</Link>}
           </HeaderDropdown>
         </nav>
         {(canCreateListing || !user) && (
           <div className="header-actions">
             {canCreateListing && (
               <Link href={addListingHref} className="button button-small header-add-listing">
-                List your property
+                {s.common.listProperty}
               </Link>
             )}
             {!user && (
               <div className="header-auth-links">
-                <Link href="/login" className="header-login">Log in</Link>
-                <Link href="/register" className="header-register">Register</Link>
+                <Link href="/login" className="header-login">{s.common.login}</Link>
+                <Link href="/register" className="header-register">{s.common.register}</Link>
               </div>
             )}
           </div>
@@ -56,18 +58,18 @@ export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale:
       <LanguageToggle locale={locale} />
       {user && (
         <div className="header-account-menu">
-          <HeaderDropdown label="Account" accountIcon>
+          <HeaderDropdown label={s.common.account} accountIcon>
             {user.role === "admin" ? (
-              <Link href="/admin">Admin</Link>
+              <Link href="/admin">{s.common.admin}</Link>
             ) : (
               <>
-                <Link href="/dashboard">Dashboard</Link>
-                {isListerRole(user.role) && <Link href="/dashboard/listings">My listings</Link>}
-                <Link href="/dashboard/inquiries">Messages</Link>
+                <Link href="/dashboard">{s.common.dashboard}</Link>
+                {isListerRole(user.role) && <Link href="/dashboard/listings">{s.common.myListings}</Link>}
+                <Link href="/dashboard/inquiries">{s.common.messages}</Link>
               </>
             )}
             <ActionButton url="/api/auth/logout" method="POST" redirectTo="/" variant="quiet">
-              Sign out
+              {s.common.signOut}
             </ActionButton>
           </HeaderDropdown>
         </div>

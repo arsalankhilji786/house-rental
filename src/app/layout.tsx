@@ -95,8 +95,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <RentalToolsProvider role={user?.role ?? null}>
           <main>{children}</main>
         </RentalToolsProvider>
-        <SiteFooter />
-        <MobileAppNavigation role={user?.role ?? null} />
+        <SiteFooter locale={locale} />
+        <MobileAppNavigation role={user?.role ?? null} locale={locale} />
         <HelpChat />
         <Analytics />
         <SpeedInsights />
