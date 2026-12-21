@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isListerRole, type UserRole } from "@/lib/constants";
 
-type NavigationItemId = "home" | "saved" | "list" | "personal" | "account" | "properties" | "reports" | "users";
+type NavigationItemId = "home" | "saved" | "list" | "personal" | "account" | "properties" | "reports" | "users" | "services";
 type NavigationItem = { id: NavigationItemId; label: string; href: string };
 
 function NavigationIcon({ name }: { name: NavigationItemId }) {
@@ -17,6 +17,7 @@ function NavigationIcon({ name }: { name: NavigationItemId }) {
     properties: <><path d="M3 21h18M5 21V7l7-4 7 4v14" /><path d="M9 10h.01M14 10h.01M9 14h.01M14 14h.01M10 21v-4h4v4" /></>,
     reports: <><path d="M6 21V4" /><path d="M6 4h12l-2.5 4L18 12H6" /></>,
     users: <><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" /><circle cx="9.5" cy="7" r="4" /><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+    services: <><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" /></>,
   };
 
   return (
@@ -59,6 +60,7 @@ export function MobileAppNavigation({ role }: { role: UserRole | null }) {
               href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
             } satisfies NavigationItem]
           : []),
+        { id: "services", label: "Services", href: "/services" },
         { id: "account", label: "Account", href: role ? "/dashboard" : "/login" },
       ];
 
@@ -82,9 +84,11 @@ export function MobileAppNavigation({ role }: { role: UserRole | null }) {
           ? "list"
           : pathname.startsWith("/dashboard/listings")
             ? "personal"
-            : pathname.startsWith("/dashboard") || pathname === "/login"
-              ? "account"
-              : null;
+            : pathname.startsWith("/services")
+              ? "services"
+              : pathname.startsWith("/dashboard") || pathname === "/login"
+                ? "account"
+                : null;
 
   return (
     <nav className={`mobile-app-nav mobile-app-nav-${items.length}`} aria-label="Mobile app navigation">

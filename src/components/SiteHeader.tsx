@@ -25,6 +25,7 @@ export function SiteHeader({ user }: { user: CurrentUser | null }) {
         <nav className="primary-nav" aria-label="Browse rentals and tools">
           <Link href="/explore" className="header-explore-link">Explore properties</Link>
           <RentMenu />
+          <Link href="/services" className="header-services-link">Services</Link>
           <HeaderDropdown label="Rental tools">
             <Link href="/explore?view=map#rental-results">Map view</Link>
             <Link href="/explore#rental-results">Compare</Link>
