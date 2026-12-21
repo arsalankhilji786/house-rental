@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { env } from "@/server/env";
 import { db } from "@/server/db";
 import { mediaUrl } from "@/lib/format";
-import { PROPERTY_TYPES } from "@/lib/constants";
+import { PROPERTY_TYPES, SERVICE_CATEGORIES } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +32,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: new URL(`/category/${type}`, env.appUrl).toString(),
       changeFrequency: "daily" as const,
       priority: 0.7,
+    })),
+    { url: new URL("/services", env.appUrl).toString(), changeFrequency: "weekly" as const, priority: 0.6 },
+    ...Object.keys(SERVICE_CATEGORIES).map((cat) => ({
+      url: new URL(`/services/${cat}`, env.appUrl).toString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
     })),
     ...properties.map((property) => ({
       url: new URL(`/properties/${property.id}`, env.appUrl).toString(),
