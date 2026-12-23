@@ -58,6 +58,7 @@ export default async function ListingsPage() {
               )}
               {p.availabilityStatus === "available" && (
                 <>
+                  <Link href={`/dashboard/listings/${p.id}/promote`} className="button button-small">Promote</Link>
                   <ActionButton url={`/api/properties/${p.id}/availability`} method="PATCH"
                     body={{ availabilityStatus: "rented" }} variant="secondary">Mark rented</ActionButton>
                   <ActionButton url={`/api/properties/${p.id}/availability`} method="PATCH"

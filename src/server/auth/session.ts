@@ -20,6 +20,7 @@ const sessionUser = {
   isSystem: true,
   agencyName: true,
   mustChangePassword: true,
+  hasPaidBadge: true,
 } as const;
 
 export async function createSession(userId: string) {

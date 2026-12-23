@@ -30,6 +30,7 @@ export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale:
           <Link href="/explore" className="header-explore-link">{s.common.explore}</Link>
           <RentMenu />
           <HeaderDropdown label={s.common.rentalTools}>
+            <Link href="/pricing">Pricing</Link>
             <Link href="/services">{s.common.services}</Link>
             <Link href="/blog">{s.common.blog}</Link>
             <Link href="/explore?view=map#rental-results">{s.common.mapView}</Link>

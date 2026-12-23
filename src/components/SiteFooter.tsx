@@ -61,7 +61,7 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
           <ul>
             <li><Link href="/register?role=home_owner">{s.footer.listAsOwner}</Link></li>
             <li><Link href="/register?role=agent">{s.footer.listAsAgent}</Link></li>
-            <li><Link href="/dashboard/subscription">{s.footer.pricingPlans}</Link></li>
+            <li><Link href="/pricing">{s.footer.pricingPlans}</Link></li>
             <li><Link href="/login">{s.footer.signIn}</Link></li>
           </ul>
         </nav>

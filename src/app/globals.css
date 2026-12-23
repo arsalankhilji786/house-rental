@@ -951,6 +951,13 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .dashboard-action-icon { font-size: 1.5rem; line-height: 1; }
 .dashboard-action-title { font-weight: var(--font-weight-title); font-size: 0.95rem; }
 .dashboard-action-desc { font-size: 0.8rem; color: var(--muted); }
+
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.pricing-grid-3 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pricing-card { display: flex; flex-direction: column; align-items: start; gap: 0.5rem; }
+.pricing-price { font-size: 1.5rem; font-weight: var(--font-weight-heading); font-family: var(--font-heading); color: var(--accent); margin: 0.25rem 0; }
+.pricing-features { margin: 0; padding-left: 1.2rem; font-size: var(--text-sm); flex: 1 0 auto; }
+.pricing-features li { margin-bottom: 0.25rem; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }

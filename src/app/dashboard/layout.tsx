@@ -24,10 +24,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           { href: "/dashboard/listings", label: "Listings" },
           { href: "/dashboard/analytics", label: "Analytics" },
           { href: "/dashboard/subscription", label: "Subscription" },
+          { href: "/dashboard/badge", label: "Badge" },
         ]
       : [
           { href: "/dashboard/saved", label: "Saved" },
           { href: "/dashboard/viewings", label: "Viewings" },
+          { href: "/dashboard/contact-plans", label: "Contact Plans" },
         ]),
     { href: "/dashboard/inquiries", label: "Messages", badge: unread },
     { href: "/dashboard/verification", label: "Verification" },
