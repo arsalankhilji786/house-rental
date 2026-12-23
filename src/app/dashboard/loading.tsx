@@ -1,8 +1,19 @@
 export default function DashboardLoading() {
   return (
-    <div className="narrow" style={{ display: "flex", justifyContent: "center", padding: "4rem 1rem" }}>
-      <div className="loading-spinner" aria-label="Loading dashboard">
-        <img src="/_next/image?url=%2Fbasjao-social-icon.jpg&w=96&q=75" alt="" width={44} height={44} />
+    <div className="dashboard-shell">
+      <div className="dashboard-loading-skeleton">
+        <div className="dashboard-loading-banner" />
+        <div className="dashboard-loading-stats">
+          <div className="dashboard-loading-card" />
+          <div className="dashboard-loading-card" />
+          <div className="dashboard-loading-card" />
+        </div>
+        <div className="dashboard-loading-actions">
+          <div className="dashboard-loading-card dashboard-loading-card-wide" />
+          <div className="dashboard-loading-card dashboard-loading-card-wide" />
+          <div className="dashboard-loading-card dashboard-loading-card-wide" />
+          <div className="dashboard-loading-card dashboard-loading-card-wide" />
+        </div>
       </div>
     </div>
   );
