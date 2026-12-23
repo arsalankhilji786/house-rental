@@ -365,7 +365,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 
 /* Blog */
-.blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+.blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+@media (max-width: 900px) { .blog-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .blog-grid { grid-template-columns: 1fr; } }
 .blog-card {
   padding: 0; display: flex; flex-direction: column; gap: 0; height: 100%;
   text-decoration: none; color: var(--ink); transition: box-shadow 0.15s; overflow: hidden;
