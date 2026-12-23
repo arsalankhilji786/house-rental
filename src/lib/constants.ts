@@ -236,9 +236,9 @@ export const VERIFICATION_BADGE_PRICE_PKR = 500;
 // ──────────────────── Payment Info ───────────────────────────────
 
 export const PAYMENT_METHODS = {
-  jazzcash: { label: "JazzCash", accountTitle: "Basjao", accountNumber: "0305-2370701" },
-  easypaisa: { label: "Easypaisa", accountTitle: "Basjao", accountNumber: "0305-2370701" },
-  bank_transfer: { label: "Bank Transfer", bankName: "Meezan Bank", accountTitle: "Basjao", accountNumber: "1022-0106280072" },
+  jazzcash: { label: "JazzCash", accountTitle: "Arsalan Khilji", accountNumber: "0305-2370701" },
+  easypaisa: { label: "Easypaisa", accountTitle: "Arsalan Khilji", accountNumber: "0305-2370701" },
+  bank_transfer: { label: "Bank Transfer", bankName: "Meezan Bank", accountTitle: "Arsalan Khilji", accountNumber: "1022-0106280072" },
 } as const;
 
 // ──────────────────── Service Categories ─────────────────────────
