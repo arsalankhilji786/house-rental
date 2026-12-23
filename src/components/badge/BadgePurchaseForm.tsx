@@ -16,18 +16,38 @@ export function BadgePurchaseForm({ hasBadge }: { hasBadge: boolean }) {
 
   if (hasBadge) {
     return (
-      <div className="card note note-good">
-        <h3>You have the Verified Badge</h3>
-        <p>Your premium verified badge is active and visible on your profile and listings.</p>
+      <div className="badge-hero">
+        <div className="badge-hero-icon">&#10003;</div>
+        <h2>Verified Badge Active</h2>
+        <p className="badge-hero-sub">Your premium badge is visible on your profile and all listings.</p>
+        <div className="badge-features">
+          <div className="badge-feature">
+            <span className="badge-feature-icon">&#10003;</span>
+            <p>Badge visible on profile</p>
+          </div>
+          <div className="badge-feature">
+            <span className="badge-feature-icon">&#10003;</span>
+            <p>Shown on all listings</p>
+          </div>
+          <div className="badge-feature">
+            <span className="badge-feature-icon">&#10003;</span>
+            <p>Increased tenant trust</p>
+          </div>
+          <div className="badge-feature">
+            <span className="badge-feature-icon">&#10003;</span>
+            <p>Higher search visibility</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (submitted) {
     return (
-      <div className="card note note-good">
-        <h3>Payment submitted</h3>
-        <p>Your payment is being reviewed. Your badge will appear once an admin confirms the payment.</p>
+      <div className="badge-hero">
+        <div className="badge-hero-icon">&#9203;</div>
+        <h2>Payment Under Review</h2>
+        <p className="badge-hero-sub">Your badge will appear once an admin confirms the payment. This usually takes a few hours.</p>
       </div>
     );
   }
@@ -45,21 +65,30 @@ export function BadgePurchaseForm({ hasBadge }: { hasBadge: boolean }) {
 
   return (
     <div className="stack">
-      <div className="card stack" style={{ maxWidth: "480px" }}>
-        <div style={{ textAlign: "center", padding: "1rem 0" }}>
-          <span style={{ fontSize: "2.5rem" }}>&#10003;</span>
-          <h3 style={{ margin: "0.5rem 0 0.25rem" }}>Premium Verified Badge</h3>
-          <p style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--accent)" }}>
-            {formatPKR(VERIFICATION_BADGE_PRICE_PKR)}
-          </p>
-          <p className="muted" style={{ fontSize: "var(--text-sm)" }}>One-time payment</p>
+      <div className="badge-hero">
+        <div className="badge-hero-icon">&#10003;</div>
+        <h2>Premium Verified Badge</h2>
+        <p className="badge-hero-price">{formatPKR(VERIFICATION_BADGE_PRICE_PKR)}</p>
+        <p className="badge-hero-sub">One-time payment — lifetime badge</p>
+      </div>
+
+      <div className="badge-features">
+        <div className="badge-feature">
+          <span className="badge-feature-icon">&#10003;</span>
+          <p><strong>Profile Badge</strong> — Verified checkmark on your profile</p>
         </div>
-        <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "var(--text-sm)" }}>
-          <li>Verified badge on your profile</li>
-          <li>Badge shown on all your listings</li>
-          <li>Increased trust with tenants</li>
-          <li>Higher visibility in search results</li>
-        </ul>
+        <div className="badge-feature">
+          <span className="badge-feature-icon">&#10003;</span>
+          <p><strong>Listing Badge</strong> — Shown on all your property listings</p>
+        </div>
+        <div className="badge-feature">
+          <span className="badge-feature-icon">&#10003;</span>
+          <p><strong>Tenant Trust</strong> — Tenants prefer verified listers</p>
+        </div>
+        <div className="badge-feature">
+          <span className="badge-feature-icon">&#10003;</span>
+          <p><strong>Search Boost</strong> — Higher visibility in search results</p>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="card stack">
@@ -99,7 +128,7 @@ export function BadgePurchaseForm({ hasBadge }: { hasBadge: boolean }) {
 
         {error && <p className="field-error" role="alert">{error}</p>}
         <button type="submit" className="button" disabled={busy}>
-          {busy ? "Submitting..." : "Purchase Badge"}
+          {busy ? "Submitting..." : "Get Verified Badge"}
         </button>
       </form>
     </div>

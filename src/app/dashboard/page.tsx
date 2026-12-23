@@ -17,8 +17,8 @@ export default async function DashboardPage() {
     db.property.count({ where: { listerId: user.id, availabilityStatus: "available" } }),
     db.property.count({ where: { listerId: user.id, availabilityStatus: "hidden" } }),
     db.inquiry.count({ where: { receiverId: user.id, status: "unread" } }),
-    !lister ? db.favorite.count({ where: { userId: user.id } }) : 0,
-    !lister ? db.viewingRequest.count({ where: { requesterId: user.id, status: "pending" } }) : 0,
+    !lister ? db.savedProperty.count({ where: { userId: user.id } }) : 0,
+    !lister ? db.viewingRequest.count({ where: { tenantId: user.id, status: "pending" } }) : 0,
   ]);
 
   const initials = user.fullName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
