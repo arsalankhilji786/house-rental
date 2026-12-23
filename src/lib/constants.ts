@@ -236,8 +236,8 @@ export const VERIFICATION_BADGE_PRICE_PKR = 500;
 // ──────────────────── Payment Info ───────────────────────────────
 
 export const PAYMENT_METHODS = {
-  jazzcash: { label: "JazzCash", accountTitle: "Basjao", accountNumber: "0300-0000000" },
-  easypaisa: { label: "Easypaisa", accountTitle: "Basjao", accountNumber: "0345-0000000" },
+  jazzcash: { label: "JazzCash", accountTitle: "Basjao", accountNumber: "0305-2370701" },
+  easypaisa: { label: "Easypaisa", accountTitle: "Basjao", accountNumber: "0305-2370701" },
   bank_transfer: { label: "Bank Transfer", bankName: "HBL", accountTitle: "Basjao", accountNumber: "0000-0000000000" },
 } as const;
 
