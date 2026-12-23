@@ -1,11 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
 export const metadata: Metadata = {
   title: "Rental Guides & Tips — Basjao Blog",
   description:
-    "Practical rental guides for Pakistan — city-wise rent ranges, tenant rights, landlord tips, and how to find the perfect property in Lahore, Karachi, and Islamabad.",
+    "Practical rental guides for Pakistan — city-wise rent ranges, tenant rights, landlord tips, home services, and how to find the perfect property in Lahore, Karachi, and Islamabad.",
   keywords: [
     "rental guide Pakistan",
     "rent in Lahore",
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
     "rent in Islamabad",
     "tenant rights Pakistan",
     "landlord tips Pakistan",
+    "home services Pakistan",
+    "movers and packers Pakistan",
     "Basjao blog",
   ],
 };
@@ -21,6 +24,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   guide: "City Guide",
   tips: "Tips",
   legal: "Legal",
+  services: "Services",
 };
 
 export default function BlogPage() {
@@ -42,20 +46,31 @@ export default function BlogPage() {
             href={`/blog/${post.slug}`}
             className="card blog-card"
           >
-            <span className="blog-card-category">
-              {CATEGORY_LABELS[post.category] ?? post.category}
-            </span>
-            <h2 className="blog-card-title">{post.title}</h2>
-            <p className="blog-card-excerpt">{post.excerpt}</p>
-            <div className="blog-card-meta">
-              <time dateTime={post.date}>
-                {new Date(post.date).toLocaleDateString("en-PK", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
-              <span>{post.readingTime} min read</span>
+            {post.coverImage && (
+              <Image
+                src={post.coverImage}
+                alt={post.title}
+                width={600}
+                height={340}
+                className="blog-card-image"
+              />
+            )}
+            <div className="blog-card-body">
+              <span className="blog-card-category">
+                {CATEGORY_LABELS[post.category] ?? post.category}
+              </span>
+              <h2 className="blog-card-title">{post.title}</h2>
+              <p className="blog-card-excerpt">{post.excerpt}</p>
+              <div className="blog-card-meta">
+                <time dateTime={post.date}>
+                  {new Date(post.date).toLocaleDateString("en-PK", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </time>
+                <span>{post.readingTime} min read</span>
+              </div>
             </div>
           </Link>
         ))}

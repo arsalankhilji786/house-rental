@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BLOG_POSTS, getBlogPost, getRelatedPosts } from "@/lib/blog-posts";
@@ -22,7 +23,12 @@ export async function generateMetadata(
       "rental guide Pakistan",
       "Basjao",
     ],
-    openGraph: { title: post.title, description: post.excerpt, type: "article" },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: "article",
+      ...(post.coverImage && { images: [{ url: post.coverImage, width: 600, height: 340, alt: post.title }] }),
+    },
   };
 }
 
@@ -30,17 +36,32 @@ const CATEGORY_LABELS: Record<string, string> = {
   guide: "City Guide",
   tips: "Tips",
   legal: "Legal",
+  services: "Services",
 };
 
 function markdownToHtml(md: string): string {
-  return md
+  const tablePattern = /(?:^\|.+\|\n)+/gm;
+  const withTables = md.replace(tablePattern, (block) => {
+    const rows = block.trim().split("\n").filter((r) => !r.match(/^\|[\s-:|]+\|$/));
+    if (rows.length === 0) return block;
+    const parseRow = (row: string) => row.split("|").slice(1, -1).map((c) => c.trim());
+    const headerCells = parseRow(rows[0]);
+    const header = `<thead><tr>${headerCells.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+    const body = rows.slice(1).map((row) => {
+      const cells = parseRow(row);
+      return `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+    }).join("");
+    return `<table>${header}<tbody>${body}</tbody></table>\n`;
+  });
+
+  return withTables
     .replace(/^### (.+)$/gm, "<h3>$1</h3>")
     .replace(/^## (.+)$/gm, "<h2>$1</h2>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
     .replace(/^- (.+)$/gm, "<li>$1</li>")
     .replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`)
-    .replace(/^(?!<[hula])([\w""'].+)$/gm, "<p>$1</p>")
+    .replace(/^(?!<[hulat])([\w""'].+)$/gm, "<p>$1</p>")
     .replace(/\n{2,}/g, "\n");
 }
 
@@ -60,6 +81,15 @@ export default async function BlogPostPage(
           <Link href="/blog" className="blog-back-link">
             &larr; All articles
           </Link>
+          {post.coverImage && (
+            <Image
+              src={post.coverImage}
+              alt={post.title}
+              width={600}
+              height={340}
+              className="blog-article-hero"
+            />
+          )}
           <span className="blog-card-category">
             {CATEGORY_LABELS[post.category] ?? post.category}
           </span>
@@ -92,20 +122,31 @@ export default async function BlogPostPage(
                 href={`/blog/${r.slug}`}
                 className="card blog-card"
               >
-                <span className="blog-card-category">
-                  {CATEGORY_LABELS[r.category] ?? r.category}
-                </span>
-                <h2 className="blog-card-title">{r.title}</h2>
-                <p className="blog-card-excerpt">{r.excerpt}</p>
-                <div className="blog-card-meta">
-                  <time dateTime={r.date}>
-                    {new Date(r.date).toLocaleDateString("en-PK", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </time>
-                  <span>{r.readingTime} min read</span>
+                {r.coverImage && (
+                  <Image
+                    src={r.coverImage}
+                    alt={r.title}
+                    width={600}
+                    height={340}
+                    className="blog-card-image"
+                  />
+                )}
+                <div className="blog-card-body">
+                  <span className="blog-card-category">
+                    {CATEGORY_LABELS[r.category] ?? r.category}
+                  </span>
+                  <h2 className="blog-card-title">{r.title}</h2>
+                  <p className="blog-card-excerpt">{r.excerpt}</p>
+                  <div className="blog-card-meta">
+                    <time dateTime={r.date}>
+                      {new Date(r.date).toLocaleDateString("en-PK", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </time>
+                    <span>{r.readingTime} min read</span>
+                  </div>
                 </div>
               </Link>
             ))}

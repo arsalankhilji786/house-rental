@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+  <rect width="600" height="340" rx="12" fill="#1a3a4a"/>
+  <!-- Sea / waves -->
+  <path d="M0 270 Q50 255 100 270 Q150 285 200 270 Q250 255 300 270 Q350 285 400 270 Q450 255 500 270 Q550 285 600 270 L600 340 L0 340 Z" fill="#15303d"/>
+  <path d="M0 285 Q50 272 100 285 Q150 298 200 285 Q250 272 300 285 Q350 298 400 285 Q450 272 500 285 Q550 298 600 285 L600 340 L0 340 Z" fill="#2d8a6e" opacity="0.2"/>
+  <!-- Skyline buildings -->
+  <rect x="80" y="150" width="40" height="120" rx="2" fill="white" opacity="0.12"/>
+  <rect x="130" y="110" width="35" height="160" rx="2" fill="white" opacity="0.18"/>
+  <rect x="175" y="170" width="45" height="100" rx="2" fill="white" opacity="0.1"/>
+  <rect x="240" y="90" width="30" height="180" rx="2" fill="white" opacity="0.2"/>
+  <rect x="280" y="130" width="50" height="140" rx="2" fill="#2d8a6e" opacity="0.3"/>
+  <rect x="340" y="100" width="35" height="170" rx="2" fill="white" opacity="0.15"/>
+  <rect x="385" y="160" width="40" height="110" rx="2" fill="white" opacity="0.12"/>
+  <rect x="435" y="120" width="30" height="150" rx="2" fill="#2d8a6e" opacity="0.25"/>
+  <rect x="475" y="170" width="45" height="100" rx="2" fill="white" opacity="0.1"/>
+  <!-- Building windows (dots) -->
+  <g fill="white" opacity="0.4">
+    <circle cx="147" cy="130" r="2"/><circle cx="147" cy="145" r="2"/><circle cx="147" cy="160" r="2"/>
+    <circle cx="255" cy="110" r="2"/><circle cx="255" cy="125" r="2"/><circle cx="255" cy="140" r="2"/>
+    <circle cx="357" cy="120" r="2"/><circle cx="357" cy="135" r="2"/><circle cx="357" cy="150" r="2"/>
+  </g>
+  <!-- Port crane silhouette -->
+  <g opacity="0.2" fill="white">
+    <rect x="520" y="140" width="6" height="130"/>
+    <rect x="500" y="140" width="40" height="6"/>
+    <line x1="540" y1="146" x2="540" y2="200" stroke="white" stroke-width="2"/>
+  </g>
+  <!-- City name -->
+  <text x="300" y="315" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="white" text-anchor="middle" opacity="0.9">Karachi</text>
+</svg>

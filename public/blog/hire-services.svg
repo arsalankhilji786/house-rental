@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+  <rect width="600" height="340" rx="12" fill="#1a3a4a"/>
+  <!-- Clipboard -->
+  <rect x="180" y="60" width="160" height="220" rx="8" fill="white" opacity="0.15"/>
+  <rect x="230" y="48" width="60" height="24" rx="12" fill="#2d8a6e"/>
+  <!-- Checklist items -->
+  <rect x="205" y="100" width="20" height="20" rx="3" fill="#2d8a6e"/>
+  <path d="M210 110 L213 114 L222 105" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="235" y="106" width="80" height="8" rx="4" fill="white" opacity="0.3"/>
+  <rect x="205" y="140" width="20" height="20" rx="3" fill="#2d8a6e"/>
+  <path d="M210 150 L213 154 L222 145" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="235" y="146" width="80" height="8" rx="4" fill="white" opacity="0.3"/>
+  <rect x="205" y="180" width="20" height="20" rx="3" fill="#2d8a6e"/>
+  <path d="M210 190 L213 194 L222 185" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="235" y="186" width="80" height="8" rx="4" fill="white" opacity="0.3"/>
+  <rect x="205" y="220" width="20" height="20" rx="3" fill="white" opacity="0.2"/>
+  <rect x="235" y="226" width="60" height="8" rx="4" fill="white" opacity="0.2"/>
+  <!-- Person icon -->
+  <circle cx="430" cy="120" r="30" fill="#2d8a6e"/>
+  <circle cx="430" cy="110" r="14" fill="white" opacity="0.9"/>
+  <ellipse cx="430" cy="145" rx="20" ry="10" fill="white" opacity="0.9"/>
+  <!-- Handshake / connection lines -->
+  <line x1="350" y1="170" x2="400" y2="150" stroke="#2d8a6e" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Stars -->
+  <g fill="#2d8a6e" opacity="0.6">
+    <polygon points="410,190 413,200 423,200 415,206 418,216 410,210 402,216 405,206 397,200 407,200"/>
+    <polygon points="440,190 443,200 453,200 445,206 448,216 440,210 432,216 435,206 427,200 437,200"/>
+    <polygon points="470,190 473,200 483,200 475,206 478,216 470,210 462,216 465,206 457,200 467,200"/>
+  </g>
+  <!-- Badge -->
+  <circle cx="430" cy="250" r="30" fill="none" stroke="#2d8a6e" stroke-width="2.5"/>
+  <path d="M418 250 L426 258 L444 240" stroke="#2d8a6e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -6,10 +6,323 @@ export type BlogPost = {
   date: string;
   readingTime: number;
   city?: string;
-  category: "guide" | "tips" | "legal";
+  category: "guide" | "tips" | "legal" | "services";
+  coverImage?: string;
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "movers-packers-pakistan-guide",
+    title: "Best Movers and Packers in Pakistan — Complete Guide 2025",
+    excerpt: "Everything you need to know about hiring movers and packers in Pakistan — costs by city, packing tips, red flags to avoid, and a complete moving day checklist.",
+    date: "2025-12-22",
+    readingTime: 7,
+    category: "services",
+    coverImage: "/blog/moving-guide.svg",
+    content: `## Why Hire Professional Movers?
+
+Moving to a new house is one of the most stressful experiences — especially in Pakistan where traffic, narrow streets, and extreme weather can turn a simple shift into a disaster. Professional movers and packers handle the heavy lifting, literally and figuratively.
+
+Here is why hiring professionals is worth the cost:
+
+- **They have the right equipment** — trolleys, blankets, bubble wrap, and trucks sized for your load.
+- **Your belongings are safer** — professionals know how to handle fragile items, heavy appliances, and awkward furniture.
+- **Insurance coverage** — reputable movers offer basic insurance for damage during transit.
+- **Time savings** — what takes you two days with friends takes a team of movers 4–6 hours.
+
+## Cost Ranges by City (2025)
+
+Moving costs in Pakistan depend on the distance, volume of items, floor level, and whether you need packing services.
+
+### Lahore
+
+- **Within the same area (e.g., DHA to DHA):** Rs 8,000–15,000
+- **Across the city (e.g., Gulberg to Bahria Town):** Rs 15,000–30,000
+- **Full packing + moving (10-marla house):** Rs 25,000–50,000
+
+### Karachi
+
+- **Within the same area:** Rs 10,000–20,000
+- **Across the city (e.g., Clifton to North Nazimabad):** Rs 20,000–40,000
+- **Full packing + moving (apartment):** Rs 15,000–35,000
+- **Full packing + moving (house):** Rs 30,000–60,000
+
+### Islamabad/Rawalpindi
+
+- **Within Islamabad sectors:** Rs 8,000–18,000
+- **Islamabad to Rawalpindi or Bahria Town:** Rs 15,000–30,000
+- **Full packing + moving (10-marla house):** Rs 20,000–45,000
+
+### Intercity Moves
+
+- **Lahore to Islamabad:** Rs 40,000–80,000
+- **Karachi to Lahore:** Rs 80,000–1,50,000
+- **Islamabad to Karachi:** Rs 70,000–1,30,000
+
+Prices increase during peak season (May–August) when most relocations happen due to job transfers and university admissions.
+
+## What to Look for in a Moving Company
+
+### Must-Haves
+
+- **Physical office or verified business listing** — avoid companies that only operate through a phone number.
+- **Written quotation** — the quote should detail every charge: labour, transport, packing materials, floor charges.
+- **References or reviews** — check Google reviews, ask friends, or look for verified providers on Basjao's services marketplace.
+- **Insurance or damage policy** — even basic coverage protects you if something breaks.
+- **Clear payment terms** — a 20–30% advance is normal. Never pay 100% upfront.
+
+### Red Flags to Avoid
+
+- **No physical address or office** — a legitimate company should be traceable.
+- **Unusually low quotes** — if a quote is 50% below the market rate, expect hidden charges or careless handling.
+- **Demand for full payment upfront** — this is the most common scam. Pay the balance only after delivery.
+- **No written agreement** — always get the terms in writing, including the pickup and delivery timeline.
+- **Unmarked vehicles** — professional movers use branded or at least clean, covered trucks.
+
+## Complete Moving Day Checklist
+
+### Two Weeks Before
+
+- Get quotes from at least 3 moving companies
+- Book your preferred mover and confirm the date
+- Start decluttering — sell, donate, or discard items you do not need
+- Notify your landlord and utility companies of the move
+
+### One Week Before
+
+- Pack non-essential items (books, seasonal clothes, decorations)
+- Label every box with the room name and contents
+- Take photos of valuable items for insurance records
+- Confirm the booking with your movers
+
+### Moving Day
+
+- Do a final walkthrough of every room, cupboard, and storage area
+- Keep important documents, cash, and valuables with you — not in the truck
+- Check the inventory list with the movers before they load
+- Take meter readings for electricity, gas, and water before leaving
+- Supervise the loading — fragile items should go on top, heavy items at the bottom
+- Get a signed receipt from the movers listing all items loaded
+
+### At the New House
+
+- Be present when the truck arrives
+- Check every box against the inventory list
+- Inspect fragile items immediately — report any damage on the spot
+- Pay the remaining balance only after everything is delivered and checked
+- Take dated photos of the new property's condition before unpacking
+
+## Find Movers on Basjao
+
+Basjao's services marketplace connects you with verified movers and packers across Pakistan. Browse providers by city, compare ratings and reviews, and contact them directly via WhatsApp or phone — no middleman fees.
+
+[Browse Movers & Packers on Basjao](/services/moving)`,
+  },
+  {
+    slug: "home-maintenance-checklist-renters",
+    title: "Home Maintenance Checklist for Renters in Pakistan",
+    excerpt: "A practical seasonal guide to keeping your rental home in top shape — cleaning schedules, plumbing checks, electrical safety, and when to call a professional.",
+    date: "2025-12-20",
+    readingTime: 8,
+    category: "services",
+    coverImage: "/blog/home-maintenance.svg",
+    content: `## Why Maintenance Matters for Renters
+
+Many tenants in Pakistan ignore home maintenance until something breaks — a leaking pipe, a short circuit, or a pest infestation. By then, the repair costs more, and you risk losing part of your security deposit.
+
+Regular maintenance keeps your rental home comfortable, safe, and prevents small problems from becoming expensive emergencies.
+
+## Monthly Maintenance Tasks
+
+These quick checks take less than an hour and prevent most common problems.
+
+### Cleaning
+
+- **Kitchen exhaust and stove area** — grease buildup is a fire hazard. Clean monthly with a degreaser.
+- **Bathroom drains** — pour hot water and baking soda to prevent clogs. Remove hair from drain covers.
+- **AC filters** — dirty filters reduce cooling and increase electricity bills. Clean or replace monthly during summer.
+- **Water tank** — check for algae or sediment. If the water looks discoloured, schedule a tank cleaning.
+- **Ceiling fans** — dust accumulates on blades and reduces airflow. Wipe monthly.
+
+### Plumbing
+
+- **Check under sinks** for leaks or dampness. Catch small leaks before they damage cabinets or flooring.
+- **Test all taps** — a dripping tap wastes thousands of litres per year and can stain fixtures.
+- **Flush water heaters** (geyser) — sediment builds up inside, reducing efficiency. This is especially important in areas with hard water.
+
+### Electrical
+
+- **Test all switches and outlets** — if any feel warm to the touch, there may be a wiring issue. Report immediately.
+- **Check UPS/inverter battery water levels** if applicable.
+- **Inspect extension cords** — replace any that are frayed or overloaded.
+
+## Seasonal Maintenance Guide
+
+### Summer (April–September)
+
+- **Service your AC units** before the season starts. A professional AC service costs Rs 1,500–3,000 per unit and can cut your electricity bill significantly.
+- **Check window and door seals** — gaps let hot air in and cool air out.
+- **Inspect the roof or terrace** for cracks before monsoon rains. Report any issues to the landlord.
+- **Clean gutters and drains** — blocked drains cause flooding during monsoons.
+- **Pest prevention** — summer is peak season for cockroaches, mosquitoes, and ants. Use door sweeps and seal cracks. Consider a professional pest treatment (Rs 3,000–8,000 for a standard house).
+
+### Winter (October–March)
+
+- **Service gas heaters** before the cold season. Check for gas leaks — a soapy water test on connections can reveal leaks.
+- **Check the geyser** — ensure the thermostat works and there are no leaks from the pressure valve.
+- **Inspect water pipes** — in northern areas (Islamabad, Murree, Peshawar), pipes can freeze and burst. Insulate exposed pipes.
+- **Check gas connections** — gas pressure drops in winter across most cities. Ensure your stove and heater connections are tight.
+- **Seal windows and doors** against drafts — weatherstripping is cheap (Rs 200–500) and makes a big difference.
+
+## When to DIY vs. Hire a Professional
+
+### You Can Handle These
+
+- Unclogging drains with a plunger or baking soda
+- Replacing light bulbs and tube lights
+- Tightening loose door handles and cabinet hinges
+- Cleaning AC filters
+- Minor paint touch-ups (with landlord permission)
+- Replacing tap washers to stop drips
+
+### Call a Professional For
+
+- **Electrical issues** — anything beyond changing a bulb. Electrical work is dangerous and should only be done by a licensed electrician.
+- **Major plumbing** — burst pipes, water heater repairs, or sewer line issues.
+- **Gas leaks** — never try to fix a gas leak yourself. Call Sui Gas or a licensed professional immediately.
+- **Pest infestations** — if you see termites, bed bugs, or a serious cockroach problem, DIY sprays will not solve it. Professional treatment is needed.
+- **Structural issues** — cracks in walls, ceiling leaks, or dampness. These are the landlord's responsibility — report them and follow up in writing.
+- **AC repairs** — refrigerant issues, compressor problems, or electrical faults in the AC unit.
+
+## Maintenance Cost Guide
+
+| Service | Typical Cost (2025) |
+|---------|-------------------|
+| AC service (per unit) | Rs 1,500–3,000 |
+| AC gas refill | Rs 3,000–6,000 |
+| Plumber visit (minor repair) | Rs 500–1,500 |
+| Plumber (major repair) | Rs 2,000–8,000 |
+| Electrician visit | Rs 500–2,000 |
+| Pest control (apartment) | Rs 2,000–5,000 |
+| Pest control (house) | Rs 3,000–10,000 |
+| Geyser service | Rs 1,000–3,000 |
+| Water tank cleaning | Rs 2,000–5,000 |
+| Deep house cleaning | Rs 3,000–8,000 |
+
+## Protecting Your Security Deposit
+
+Your landlord will inspect the property when you leave. Here is how to protect your deposit:
+
+- **Document everything when you move in** — take dated photos of walls, floors, fixtures, and any existing damage.
+- **Report maintenance issues in writing** — WhatsApp messages count. This creates a record that the problem was not caused by you.
+- **Keep receipts** for any repairs you pay for — you may be able to deduct these from rent with the landlord's agreement.
+- **Do a move-out cleaning** before the final inspection. A clean property makes a much better impression than a dirty one.
+- **Walk through with the landlord** before handing over keys. Agree on the deposit return amount on the spot.
+
+## Find Service Providers on Basjao
+
+Need a plumber, electrician, cleaner, or pest control professional? Basjao's home services marketplace connects you with verified providers in your city.
+
+[Browse Home Services on Basjao](/services)`,
+  },
+  {
+    slug: "choose-reliable-service-providers",
+    title: "How to Choose Reliable Home Service Providers in Pakistan",
+    excerpt: "7 essential things to check before hiring a plumber, electrician, cleaner, or any home service provider in Pakistan — plus red flags and how to get the best price.",
+    date: "2025-12-18",
+    readingTime: 6,
+    category: "services",
+    coverImage: "/blog/hire-services.svg",
+    content: `## The Trust Problem in Home Services
+
+Finding a reliable plumber, electrician, or painter in Pakistan is often a matter of luck. You ask a neighbour, they recommend someone, and you hope for the best. Sometimes it works out. Often, it does not — the work is shoddy, the price is inflated, or the person never shows up again when something goes wrong.
+
+The home services market in Pakistan is largely unorganized. There are no mandatory licenses for most trades, no standard pricing, and no accountability if the job is done poorly. This is exactly why knowing what to look for — and what to avoid — matters.
+
+## 7 Things to Check Before Hiring
+
+### 1. Verify Their Identity
+
+Before letting anyone into your home, verify their identity.
+
+- **Ask for a copy of their CNIC** — a legitimate professional will not hesitate to share this.
+- **If they come through a company or platform**, verify that the company is real and the person is actually their employee or registered provider.
+- **Share their details with a family member** — always let someone know who is in your home.
+
+### 2. Check Their Experience and Specialization
+
+Not every electrician can handle every electrical job. Not every plumber knows how to fix a water heater.
+
+- **Ask how many years they have been working** in this specific trade.
+- **Ask if they have handled your specific problem before** — installing a new geyser is different from fixing a leaking tap.
+- **For specialized work** (AC repair, CCTV installation, termite treatment), insist on someone who specializes in that area.
+
+### 3. Get a Written Quote Before Work Starts
+
+The most common complaint about service providers in Pakistan is unexpected charges.
+
+- **Ask for a detailed quote** that includes labour, materials, and any other charges.
+- **Get it in writing** — even a WhatsApp message works.
+- **Ask what happens if the problem is bigger than expected** — will they charge more? By how much?
+- **Compare quotes** from at least 2–3 providers before deciding.
+
+### 4. Ask About Warranty or Guarantee
+
+A confident professional stands behind their work.
+
+- **Ask if the work comes with any warranty** — even 30 days is better than nothing.
+- **For installations** (AC, geyser, wiring), the work should be guaranteed for at least 3–6 months.
+- **Get the warranty terms in writing** — what is covered, what is not, and how to claim it.
+
+### 5. Check Reviews and References
+
+- **Ask the provider for references** — previous customers they have worked with.
+- **Check online reviews** — Google Maps, Facebook pages, or platforms like Basjao that show verified ratings.
+- **Ask your building's watchman or neighbours** — they often know which local providers are reliable and which to avoid.
+
+### 6. Confirm Availability and Timeline
+
+- **Ask when they can start** and how long the job will take.
+- **A professional who gives vague timelines** ("I'll come sometime tomorrow") is likely unreliable.
+- **For larger jobs**, ask if they will be there full-time or splitting their day between multiple jobs.
+
+### 7. Discuss Payment Terms
+
+- **Never pay 100% upfront** — a 20–30% advance for materials is reasonable.
+- **Pay the balance after the work is complete** and you have inspected it.
+- **For ongoing work** (like painting a full house), pay in stages as each room or phase is completed.
+- **Keep receipts** for every payment.
+
+## Red Flags That Should Make You Walk Away
+
+- **Refuses to show CNIC or identification** — this is a basic safety issue.
+- **No fixed phone number** — only uses different SIM numbers or unregistered WhatsApp numbers.
+- **Demands full payment upfront** — the most common sign of a potential scam.
+- **Cannot explain what they will do** — if they cannot clearly describe the work, they may not know what they are doing.
+- **Pressures you to decide immediately** — "I have another job, so decide now" is a manipulation tactic.
+- **No tools or brings minimal equipment** — a professional shows up prepared.
+- **Badmouths other providers** excessively — confidence comes from quality, not from putting others down.
+
+## How to Get the Best Price
+
+- **Get multiple quotes** — 3 quotes give you a reliable market rate.
+- **Negotiate materials separately** — sometimes buying materials yourself (from a hardware store) is cheaper than the provider's markup.
+- **Bundle services** — if you need plumbing and electrical work, hiring one company for both is often cheaper.
+- **Off-peak pricing** — service providers are less busy (and more negotiable) during weekdays and off-season months.
+- **Build a long-term relationship** — a provider who knows they will get repeat business from you will often offer better rates and priority service.
+
+## Verified Providers on Basjao
+
+Basjao's home services marketplace solves the trust problem. Every listed provider has:
+
+- **A verified profile** with real contact details
+- **Ratings and reviews** from previous customers
+- **Direct contact** via WhatsApp or phone — no middleman fees
+
+Browse providers across 8 service categories: movers and packers, cleaning, painting, pest control, security systems, plumbing, electrical work, and furniture services.
+
+[Browse Verified Service Providers](/services)`,
+  },
   {
     slug: "rental-guide-lahore",
     title: "Complete Rental Guide for Lahore 2025",
@@ -18,6 +331,7 @@ export const BLOG_POSTS: BlogPost[] = [
     readingTime: 7,
     city: "Lahore",
     category: "guide",
+    coverImage: "/blog/rental-guide-lahore.svg",
     content: `## Why Lahore?
 
 Lahore is Pakistan's cultural capital and second-largest city. With a booming real estate market, excellent food scene, and rich heritage, it attracts tenants from across the country. Whether you are a student, a young professional, or a family, Lahore has rental options for every budget.
@@ -89,6 +403,7 @@ The rental market in Lahore is busiest from March to June (before the academic y
     readingTime: 7,
     city: "Karachi",
     category: "guide",
+    coverImage: "/blog/rental-guide-karachi.svg",
     content: `## Why Karachi?
 
 Karachi is Pakistan's largest city and economic powerhouse. With a population exceeding 16 million, it offers an enormous rental market across every price bracket. From seafront apartments in Clifton to budget-friendly flats in North Karachi, the city has something for everyone.
@@ -159,6 +474,7 @@ Karachi's rental market stays active year-round due to its massive population. H
     readingTime: 7,
     city: "Islamabad",
     category: "guide",
+    coverImage: "/blog/rental-guide-islamabad.svg",
     content: `## Why Islamabad?
 
 Islamabad is Pakistan's cleanest, most planned city. As the federal capital, it attracts government employees, diplomats, NGO workers, and IT professionals. The city offers a high quality of life with wide roads, lush greenery, and excellent infrastructure.
@@ -227,6 +543,7 @@ The rental market peaks from June to September as government postings and univer
     date: "2025-11-28",
     readingTime: 6,
     category: "legal",
+    coverImage: "/blog/tenant-rights.svg",
     content: `## Understanding Your Rights
 
 As a tenant in Pakistan, you have legal protections under the Rent Restriction Ordinance and provincial tenancy laws. Knowing these rights helps you avoid disputes and protect your deposit.
@@ -315,6 +632,7 @@ If you have a dispute with your landlord:
     date: "2025-11-20",
     readingTime: 6,
     category: "tips",
+    coverImage: "/blog/find-rental.svg",
     content: `## Step 1: Define Your Requirements
 
 Before you start searching, make a clear list of what you need:
@@ -404,6 +722,7 @@ Once you agree on terms, get everything in writing.
     date: "2025-11-15",
     readingTime: 5,
     category: "tips",
+    coverImage: "/blog/landlord-tips.svg",
     content: `## Why Some Properties Rent in Days While Others Sit for Months
 
 The difference between a property that rents quickly and one that sits vacant for months usually comes down to presentation, pricing, and trust. Here is how to get your property rented faster.

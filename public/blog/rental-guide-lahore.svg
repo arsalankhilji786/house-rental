@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+  <rect width="600" height="340" rx="12" fill="#1a3a4a"/>
+  <!-- Ground -->
+  <rect x="0" y="260" width="600" height="80" fill="#15303d"/>
+  <!-- Badshahi Mosque - simplified -->
+  <!-- Main building body -->
+  <rect x="180" y="180" width="240" height="80" rx="4" fill="white" opacity="0.15"/>
+  <!-- Central large dome -->
+  <ellipse cx="300" cy="180" rx="50" ry="40" fill="#2d8a6e"/>
+  <circle cx="300" cy="142" r="4" fill="white"/>
+  <!-- Left dome -->
+  <ellipse cx="220" cy="185" rx="30" ry="25" fill="#2d8a6e" opacity="0.8"/>
+  <circle cx="220" cy="162" r="3" fill="white"/>
+  <!-- Right dome -->
+  <ellipse cx="380" cy="185" rx="30" ry="25" fill="#2d8a6e" opacity="0.8"/>
+  <circle cx="380" cy="162" r="3" fill="white"/>
+  <!-- Left minaret -->
+  <rect x="148" y="120" width="16" height="140" rx="3" fill="white" opacity="0.25"/>
+  <ellipse cx="156" cy="120" rx="10" ry="8" fill="#2d8a6e" opacity="0.9"/>
+  <circle cx="156" cy="113" r="3" fill="white"/>
+  <!-- Right minaret -->
+  <rect x="436" y="120" width="16" height="140" rx="3" fill="white" opacity="0.25"/>
+  <ellipse cx="444" cy="120" rx="10" ry="8" fill="#2d8a6e" opacity="0.9"/>
+  <circle cx="444" cy="113" r="3" fill="white"/>
+  <!-- Entrance arch -->
+  <path d="M280 260 L280 220 Q300 200 320 220 L320 260" fill="#2d8a6e" opacity="0.5"/>
+  <!-- City name -->
+  <text x="300" y="310" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="white" text-anchor="middle" opacity="0.9">Lahore</text>
+</svg>

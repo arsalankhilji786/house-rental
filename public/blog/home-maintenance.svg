@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+  <rect width="600" height="340" rx="12" fill="#1a3a4a"/>
+  <!-- House body -->
+  <rect x="200" y="150" width="200" height="140" rx="4" fill="white" opacity="0.15"/>
+  <!-- Roof -->
+  <polygon points="180,150 300,70 420,150" fill="#2d8a6e"/>
+  <!-- Door -->
+  <rect x="275" y="210" width="50" height="80" rx="4" fill="#2d8a6e" opacity="0.8"/>
+  <circle cx="315" cy="250" r="4" fill="white"/>
+  <!-- Windows -->
+  <rect x="215" y="175" width="40" height="35" rx="3" fill="#2d8a6e" opacity="0.6"/>
+  <rect x="345" y="175" width="40" height="35" rx="3" fill="#2d8a6e" opacity="0.6"/>
+  <line x1="235" y1="175" x2="235" y2="210" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <line x1="215" y1="192" x2="255" y2="192" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <line x1="365" y1="175" x2="365" y2="210" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <line x1="345" y1="192" x2="385" y2="192" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <!-- Wrench overlay -->
+  <g transform="translate(410, 80) rotate(30)" opacity="0.9">
+    <rect x="0" y="0" width="14" height="80" rx="7" fill="white"/>
+    <circle cx="7" cy="90" r="18" fill="none" stroke="white" stroke-width="10"/>
+    <circle cx="7" cy="90" r="12" fill="#1a3a4a"/>
+  </g>
+  <!-- Screwdriver -->
+  <g transform="translate(440, 100) rotate(-20)" opacity="0.7">
+    <rect x="0" y="0" width="8" height="60" rx="4" fill="white"/>
+    <rect x="-3" y="60" width="14" height="20" rx="2" fill="#2d8a6e"/>
+  </g>
+  <!-- Ground line -->
+  <rect x="150" y="290" width="300" height="3" rx="1.5" fill="#2d8a6e" opacity="0.4"/>
+</svg>
