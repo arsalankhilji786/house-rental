@@ -10,6 +10,7 @@ import { MobileListingContactCta } from "@/components/MobileListingContactCta";
 import { MoveInCostCalculator } from "@/components/property/MoveInCostCalculator";
 import { ReportListing } from "@/components/property/ReportListing";
 import { ViewingSlotsPanel } from "@/components/property/ViewingSlotsPanel";
+import { PropertyViewTracker } from "@/components/property/PropertyViewTracker";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
 import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
@@ -147,6 +148,10 @@ export default async function PropertyPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd).replace(/</g, "\\u003c") }}
       />
+      {/* Track real views — skip owner, admin, and sample/unavailable listings */}
+      {p.availabilityStatus === "available" && !p.isSample && user?.id !== p.listerId && user?.role !== "admin" && (
+        <PropertyViewTracker propertyId={p.id} />
+      )}
       <div>
         {p.availabilityStatus !== "available" && (
           <p className="note">
