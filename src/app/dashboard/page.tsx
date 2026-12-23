@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { VerificationTracker } from "@/components/verification/VerificationTracker";
 import { PushNotificationSettings } from "@/components/notifications/PushNotificationSettings";
 import { isListerRole, ROLE_LABELS } from "@/lib/constants";
@@ -11,7 +10,6 @@ export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requirePageUser("/dashboard");
-  if (user.role === "admin") redirect("/admin");
 
   const lister = isListerRole(user.role) ? user.role : null;
   const [overview, live, drafts, unread] = await Promise.all([
@@ -22,31 +20,93 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="page">
-      <h1>{user.fullName}</h1>
-      <p className="muted">{ROLE_LABELS[user.role]}{user.agencyName ? `, ${user.agencyName}` : ""}</p>
+    <div className="page page-wide">
+      <div className="dashboard-header">
+        <h1>{user.fullName}</h1>
+        <p className="muted">{ROLE_LABELS[user.role]}{user.agencyName ? `, ${user.agencyName}` : ""}</p>
+      </div>
       <PushNotificationSettings />
 
       {overview ? (
         <>
           <VerificationTracker status={user.verificationStatus} requirements={overview.requirements} />
-          <p><Link href="/dashboard/verification" className="button">Manage documents</Link></p>
-          <ul className="summary">
-            <li><Link href="/dashboard/listings"><strong>{live}</strong> live listings</Link></li>
-            <li><Link href="/dashboard/listings"><strong>{drafts}</strong> hidden or draft</Link></li>
-            <li><Link href="/dashboard/inquiries"><strong>{unread}</strong> unread inquiries</Link></li>
-          </ul>
+
+          <div className="dashboard-stats">
+            <Link href="/dashboard/listings" className="card dashboard-stat-card">
+              <span className="dashboard-stat-number">{live}</span>
+              <span className="dashboard-stat-label">Live Listings</span>
+            </Link>
+            <Link href="/dashboard/listings" className="card dashboard-stat-card">
+              <span className="dashboard-stat-number">{drafts}</span>
+              <span className="dashboard-stat-label">Hidden / Draft</span>
+            </Link>
+            <Link href="/dashboard/inquiries" className="card dashboard-stat-card">
+              <span className="dashboard-stat-number">{unread}</span>
+              <span className="dashboard-stat-label">Unread Messages</span>
+            </Link>
+          </div>
+
+          <div className="dashboard-quick-actions">
+            <h2>Quick Actions</h2>
+            <div className="dashboard-actions-grid">
+              <Link href="/dashboard/listings/new" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">+</span>
+                <span className="dashboard-action-title">New Listing</span>
+                <span className="dashboard-action-desc">Add a new property</span>
+              </Link>
+              <Link href="/dashboard/subscription" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#9733;</span>
+                <span className="dashboard-action-title">Subscription</span>
+                <span className="dashboard-action-desc">Upgrade your plan</span>
+              </Link>
+              <Link href="/dashboard/analytics" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#9672;</span>
+                <span className="dashboard-action-title">Analytics</span>
+                <span className="dashboard-action-desc">View performance</span>
+              </Link>
+              <Link href="/dashboard/verification" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#10003;</span>
+                <span className="dashboard-action-title">Verification</span>
+                <span className="dashboard-action-desc">Manage documents</span>
+              </Link>
+            </div>
+          </div>
         </>
       ) : (
-        <div className="card">
-          <p>Search for homes, then message the owner or agent from the listing page.</p>
-          <p className="row-start">
-            <Link href="/explore" className="button">Find a home</Link>
-            <Link href="/dashboard/inquiries" className="button button-secondary">My messages</Link>
-            <Link href="/dashboard/saved" className="button button-secondary">Saved rentals</Link>
-            <Link href="/dashboard/viewings" className="button button-secondary">My viewings</Link>
-          </p>
-        </div>
+        <>
+          <div className="dashboard-stats">
+            <Link href="/dashboard/inquiries" className="card dashboard-stat-card">
+              <span className="dashboard-stat-number">{unread}</span>
+              <span className="dashboard-stat-label">Unread Messages</span>
+            </Link>
+          </div>
+
+          <div className="dashboard-quick-actions">
+            <h2>Quick Actions</h2>
+            <div className="dashboard-actions-grid">
+              <Link href="/explore" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#8962;</span>
+                <span className="dashboard-action-title">Find a Home</span>
+                <span className="dashboard-action-desc">Search rentals</span>
+              </Link>
+              <Link href="/dashboard/inquiries" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#9993;</span>
+                <span className="dashboard-action-title">Messages</span>
+                <span className="dashboard-action-desc">View conversations</span>
+              </Link>
+              <Link href="/dashboard/saved" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#9829;</span>
+                <span className="dashboard-action-title">Saved Rentals</span>
+                <span className="dashboard-action-desc">Your bookmarks</span>
+              </Link>
+              <Link href="/dashboard/viewings" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">&#128197;</span>
+                <span className="dashboard-action-title">Viewings</span>
+                <span className="dashboard-action-desc">Scheduled visits</span>
+              </Link>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

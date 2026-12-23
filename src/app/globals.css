@@ -926,9 +926,31 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .messages li.mine { justify-self: end; background: #e2f2e7; border-radius: 14px 14px 4px 14px; }
 .messages p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .messages small { color: var(--muted); }
-.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; }
-.tabs a { padding: 0.5rem 0.85rem; border-radius: 999px; text-decoration: none; }
-.tabs a:hover { background: #e8f2ea; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; margin-bottom: 1.5rem; }
+.tabs a { padding: 0.5rem 0.85rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: var(--font-weight-label); transition: background 0.15s, color 0.15s; }
+.tabs a:hover { background: #e8f2ea; color: var(--ink); }
+.tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
+.tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.2rem; height: 1.2rem; margin-left: 0.35rem; padding: 0 0.3rem; border-radius: 999px; background: var(--bad); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 1; }
+.tabs a[aria-current="page"] .tab-badge { background: #fff; color: var(--accent); }
+
+.dashboard-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.dashboard-tabs::-webkit-scrollbar { display: none; }
+
+.dashboard-shell { max-width: 980px; margin: 0 auto; padding: 0 1rem; }
+.dashboard-header { margin-bottom: 1rem; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.dashboard-stat-card { text-align: center; padding: 1.25rem 1rem; text-decoration: none; color: var(--ink); transition: box-shadow 0.15s, transform 0.15s; }
+.dashboard-stat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.dashboard-stat-number { display: block; font-size: 2rem; font-weight: var(--font-weight-heading); font-family: var(--font-heading); color: var(--accent); line-height: 1.2; }
+.dashboard-stat-label { font-size: 0.85rem; color: var(--muted); }
+.dashboard-quick-actions { margin-top: 0.5rem; }
+.dashboard-quick-actions h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+.dashboard-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+.dashboard-action-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.25rem 1rem; text-decoration: none; color: var(--ink); transition: box-shadow 0.15s, transform 0.15s; gap: 0.3rem; }
+.dashboard-action-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.dashboard-action-icon { font-size: 1.5rem; line-height: 1; }
+.dashboard-action-title { font-weight: var(--font-weight-title); font-size: 0.95rem; }
+.dashboard-action-desc { font-size: 0.8rem; color: var(--muted); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -1416,7 +1438,7 @@ a { color: var(--accent); }
   color: var(--accent);
 }
 .button-secondary:hover, a.button-secondary:hover { background: var(--warm-ivory); }
-.button-quiet { color: var(--accent); }
+.button-quiet { background: transparent; border-color: transparent; color: var(--accent); box-shadow: none; }
 .header-dropdown-panel .button-quiet:not(:disabled) {
   border-color: var(--accent); background: var(--accent); color: #FFFFFF;
 }
@@ -1726,7 +1748,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .summary strong { color: var(--accent); }
 .tabs { border-bottom-color: var(--line); }
 .tabs a { color: var(--muted); }
-.tabs a:hover, .tabs a[aria-current="page"] { background: var(--warm-ivory); color: var(--accent-dark); }
+.tabs a:hover { background: var(--warm-ivory); color: var(--accent-dark); }
 .roles label.selected { border-color: var(--accent); background: #F7F0F1; box-shadow: 0 0 0 3px rgba(99, 45, 61, 0.08); }
 .steps li.done { border-color: var(--accent-dark); }
 .steps li[aria-current] { border-color: var(--accent); color: var(--accent-dark); }

@@ -60,12 +60,18 @@ export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale:
         <div className="header-account-menu">
           <HeaderDropdown label={s.common.account} accountIcon>
             {user.role === "admin" ? (
-              <Link href="/admin">{s.common.admin}</Link>
+              <>
+                <Link href="/admin">{s.common.admin}</Link>
+                <Link href="/admin/payments">Payments</Link>
+              </>
             ) : (
               <>
                 <Link href="/dashboard">{s.common.dashboard}</Link>
                 {isListerRole(user.role) && <Link href="/dashboard/listings">{s.common.myListings}</Link>}
                 <Link href="/dashboard/inquiries">{s.common.messages}</Link>
+                {isListerRole(user.role) && <Link href="/dashboard/subscription">Subscription</Link>}
+                {isListerRole(user.role) && <Link href="/dashboard/analytics">Analytics</Link>}
+                {!isListerRole(user.role) && <Link href="/dashboard/saved">Saved</Link>}
               </>
             )}
             <ActionButton url="/api/auth/logout" method="POST" redirectTo="/" variant="quiet">

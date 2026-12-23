@@ -1,25 +1,34 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { requirePageUser } from "@/server/auth/guards";
+import { NavTabs } from "@/components/NavTabs";
+import { db } from "@/server/db";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const ADMIN_TABS = [
+  { href: "/admin", label: "Review queue" },
+  { href: "/admin/listings", label: "Listings" },
+  { href: "/admin/flags", label: "Reported" },
+  { href: "/admin/users", label: "Users" },
+  { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/services", label: "Services" },
+  { href: "/admin/account", label: "My account" },
+];
+
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requirePageUser("/admin", "admin");
+  const pendingPayments = await db.payment.count({ where: { status: "pending" } });
+
+  const tabs = ADMIN_TABS.map((tab) =>
+    tab.href === "/admin/payments" ? { ...tab, badge: pendingPayments } : tab,
+  );
+
   return (
     <div className="page page-wide">
-      <nav className="tabs admin-tabs" aria-label="Admin sections">
-        <Link href="/admin">Review queue</Link>
-        <Link href="/admin/listings">Listings</Link>
-        <Link href="/admin/flags">Reported listings</Link>
-        <Link href="/admin/users">Users</Link>
-        <Link href="/admin/payments">Payments</Link>
-        <Link href="/admin/services">Services</Link>
-        <Link href="/admin/account">My account</Link>
-      </nav>
+      <NavTabs tabs={tabs} className="admin-tabs" />
       {children}
     </div>
   );

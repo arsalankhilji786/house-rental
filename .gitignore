@@ -10,3 +10,4 @@ src/generated/
 /storage/
 
 .vercel
+.env*
