@@ -2,13 +2,20 @@ export default function CategoryLoading() {
   return (
     <section className="explore-page">
       <header className="explore-heading">
-        <span className="eyebrow">Loading</span>
-        <h1>Loading properties…</h1>
-        <p>Fetching rental listings for this category.</p>
+        <div className="skeleton-block" style={{ width: "8rem", height: "1rem", marginBottom: "0.9rem", borderRadius: "4px" }} />
+        <div className="skeleton-block" style={{ width: "14rem", height: "2rem", marginBottom: "0.5rem" }} />
+        <div className="skeleton-block" style={{ width: "22rem", maxWidth: "100%", height: "1rem" }} />
       </header>
-      <div className="narrow" style={{ display: "flex", justifyContent: "center", padding: "3rem 1rem" }}>
-        <div className="loading-spinner" aria-label="Loading properties">
-          <img src="/_next/image?url=%2Fbasjao-social-icon.jpg&w=96&q=75" alt="" width={44} height={44} />
+      <div className="search-layout search-layout-skeleton">
+        <aside className="explore-filter-skeleton">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="skeleton-block" style={{ height: i === 0 ? "2.5rem" : "5rem", marginBottom: "0.75rem" }} />
+          ))}
+        </aside>
+        <div className="listing-skeleton-grid">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <div key={i} className="skeleton-block listing-skeleton-card" />
+          ))}
         </div>
       </div>
     </section>

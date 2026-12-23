@@ -18,7 +18,7 @@ export function LanguageToggle({ locale }: { locale: "en" | "ur" }) {
       type="button"
       className="language-toggle"
       onClick={toggle}
-      aria-label={locale === "en" ? "Switch to Urdu" : "Switch to English"}
+      aria-label={locale === "en" ? "اردو — Switch to Urdu" : "EN — Switch to English"}
       disabled={pending}
     >
       {locale === "en" ? "اردو" : "EN"}
