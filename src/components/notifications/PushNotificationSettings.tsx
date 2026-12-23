@@ -125,7 +125,7 @@ export function PushNotificationSettings() {
   }
 
   return (
-    <section className="card stack" aria-labelledby="push-settings-heading">
+    <section className="card stack" aria-labelledby="push-settings-heading" style={{ minHeight: "9.5rem" }}>
       <div>
         <h2 id="push-settings-heading">Push notifications</h2>
         <p className="muted">Get alerts for new messages and viewing updates on this device.</p>

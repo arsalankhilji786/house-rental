@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { VerificationTracker } from "@/components/verification/VerificationTracker";
-import { PushNotificationSettings } from "@/components/notifications/PushNotificationSettings";
 import { isListerRole, ROLE_LABELS } from "@/lib/constants";
 import { requirePageUser } from "@/server/auth/guards";
 import { db } from "@/server/db";
@@ -36,8 +35,6 @@ export default async function DashboardPage() {
           )}
         </div>
       </div>
-
-      <PushNotificationSettings />
 
       {lister && overview ? (
         <>

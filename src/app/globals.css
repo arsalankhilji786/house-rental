@@ -47,7 +47,7 @@ a { color: var(--accent-dark); text-underline-offset: 0.18em; }
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 3px solid #56b5a2; outline-offset: 3px; }
 
-main { max-width: 1280px; min-height: calc(100vh - 72px); margin: 0 auto; padding: clamp(1.25rem, 2.2vw, 1.8rem) 1.5rem 5rem; }
+main { max-width: 1280px; min-height: calc(100dvh - 40px); margin: 0 auto; padding: clamp(1.25rem, 2.2vw, 1.8rem) 1.5rem 5rem; }
 .page { max-width: 760px; margin: 0 auto; display: grid; gap: 1rem; }
 .page > * { margin-block: 0; min-width: 0; }
 .page-wide { max-width: 980px; }
@@ -936,7 +936,7 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .dashboard-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .dashboard-tabs::-webkit-scrollbar { display: none; }
 
-.dashboard-shell { max-width: 980px; margin: 0 auto; padding: 0 1rem; }
+.dashboard-shell { max-width: 980px; margin: 0 auto; padding: 0 1rem; min-height: 70vh; }
 
 .dashboard-welcome { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; border-radius: var(--radius); background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff; margin-bottom: 1.5rem; }
 .dashboard-welcome-avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; flex-shrink: 0; }

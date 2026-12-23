@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ApplicantCard } from "@/components/admin/ApplicantCard";
-import { PushNotificationSettings } from "@/components/notifications/PushNotificationSettings";
 import { requirePageUser } from "@/server/auth/guards";
 import { getReviewQueue } from "@/server/services/verification.service";
 import { db } from "@/server/db";
@@ -26,8 +25,6 @@ export default async function ReviewQueuePage() {
           <p>Manage users, listings, payments, and services</p>
         </div>
       </div>
-
-      <PushNotificationSettings />
 
       <div className="dashboard-stats">
         <Link href="/admin/payments" className="card dashboard-stat-card">
