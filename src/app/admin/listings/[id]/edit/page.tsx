@@ -4,7 +4,7 @@ import { z } from "zod";
 import { PhotoManager } from "@/components/listings/PhotoManager";
 import { PropertyForm } from "@/components/listings/PropertyForm";
 import { StatusPill } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { formatDate, propertyHref } from "@/lib/format";
 import { requirePageUser } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import type { PropertyInput } from "@/server/validation/schemas";
@@ -46,7 +46,7 @@ export default async function AdminEditListingPage({ params }: { params: Promise
       <h1>Edit listing</h1>
       <p className="row-start">
         <StatusPill status={property.availabilityStatus} />
-        <Link href={`/properties/${property.id}`}>Preview listing</Link>
+        <Link href={propertyHref(property)}>Preview listing</Link>
         <Link href="/admin/listings">Back to all listings</Link>
       </p>
       <section className="card">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, propertyHref } from "@/lib/format";
 import { requirePageUser } from "@/server/auth/guards";
 import { getListerDashboardStats } from "@/server/services/analytics.service";
 
@@ -57,7 +57,7 @@ export default async function AnalyticsPage() {
                 const pct = maxViews > 0 ? Math.max((listing.views / maxViews) * 100, listing.views > 0 ? 2 : 0) : 0;
                 return (
                   <div key={listing.id} className="analytics-bar-row">
-                    <Link href={`/properties/${listing.id}`} className="analytics-bar-label" title={listing.title}>
+                    <Link href={propertyHref(listing)} className="analytics-bar-label" title={listing.title}>
                       {listing.title}
                     </Link>
                     <div className="analytics-bar-track">
@@ -79,7 +79,7 @@ export default async function AnalyticsPage() {
                 const iPct = maxInquiries > 0 ? Math.max((listing.inquiries / maxInquiries) * 100, listing.inquiries > 0 ? 2 : 0) : 0;
                 return (
                   <div key={listing.id} className="analytics-bar-row analytics-bar-row-double">
-                    <Link href={`/properties/${listing.id}`} className="analytics-bar-label" title={listing.title}>
+                    <Link href={propertyHref(listing)} className="analytics-bar-label" title={listing.title}>
                       {listing.title}
                     </Link>
                     <div className="analytics-bar-group">
@@ -116,7 +116,7 @@ export default async function AnalyticsPage() {
               <tbody>
                 {stats.topListings.map((listing) => (
                   <tr key={listing.id}>
-                    <td><Link href={`/properties/${listing.id}`}>{listing.title}</Link></td>
+                    <td><Link href={propertyHref(listing)}>{listing.title}</Link></td>
                     <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{formatNumber(listing.views)}</td>
                     <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{formatNumber(listing.contacts)}</td>
                     <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{formatNumber(listing.inquiries)}</td>

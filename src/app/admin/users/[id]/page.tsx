@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ActionButton } from "@/components/ActionButton";
 import { ApplicantCard } from "@/components/admin/ApplicantCard";
 import { StatusPill } from "@/components/ui";
+import { propertyHref } from "@/lib/format";
 import { requirePageUser } from "@/server/auth/guards";
 import { listMine } from "@/server/services/property.service";
 import { getApplicant } from "@/server/services/verification.service";
@@ -27,7 +28,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
             {listings.map((p) => (
               <li key={p.id} className="row">
                 <div>
-                  <Link href={`/properties/${p.id}`}>{p.title}</Link>
+                  <Link href={propertyHref(p)}>{p.title}</Link>
                   {p.blockedReason && <p className="field-error">Taken down: {p.blockedReason}</p>}
                 </div>
                 <div className="row-end">

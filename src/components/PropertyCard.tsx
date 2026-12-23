@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PROPERTY_TYPES } from "@/lib/constants";
-import { formatDate, formatNumber, formatPKR, mediaUrl } from "@/lib/format";
+import { formatDate, formatNumber, formatPKR, mediaUrl, propertyHref } from "@/lib/format";
 import type { PropertyCardData } from "@/server/services/property.service";
 import { CompareButton, FavoriteButton } from "./RentalToolsProvider";
 import { LocationVerifiedBadge } from "./LocationVerifiedBadge";
@@ -54,7 +54,7 @@ export function PropertyCard({ property: p }: { property: PropertyCardData }) {
           </li>
         </ul>
         <h3>
-          <Link href={`/properties/${p.id}`} className="stretched">{p.title}</Link>
+          <Link href={propertyHref(p)} className="stretched">{p.title}</Link>
         </h3>
         <p className="muted">{p.area}, {p.city}</p>
         {!p.isSample && (

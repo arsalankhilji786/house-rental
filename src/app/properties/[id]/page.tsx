@@ -14,15 +14,31 @@ import { PropertyViewTracker } from "@/components/property/PropertyViewTracker";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
 import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
-import { formatDate, formatNumber, formatPKR, mediaUrl } from "@/lib/format";
+import { formatDate, formatNumber, formatPKR, mediaUrl, propertyHref } from "@/lib/format";
 import { env } from "@/server/env";
+import { db } from "@/server/db";
 import { getCurrentUser } from "@/server/auth/session";
 import { ApiError } from "@/server/errors";
 import { getDetail } from "@/server/services/property.service";
 import { listAvailableSlots } from "@/server/services/viewing.service";
 
-const load = cache(async (id: string) => {
-  if (!z.uuid().safeParse(id).success) notFound();
+const load = cache(async (slug: string) => {
+  // Accept full UUID (legacy) or title-slug-XXXXXXXX (8 hex chars at end)
+  let id: string;
+  if (z.uuid().safeParse(slug).success) {
+    id = slug;
+  } else {
+    // Extract last segment after final "-": must be 8 lowercase hex chars
+    const match = /^.+-([0-9a-f]{8})$/.exec(slug);
+    if (!match) notFound();
+    const prefix = match[1];
+    // Find property whose UUID starts with this 8-char prefix (raw because UUID is not text)
+    const rows = await db.$queryRaw<{ id: string }[]>`
+      SELECT id::text AS id FROM properties WHERE id::text LIKE ${prefix + "-%"} LIMIT 1
+    `;
+    if (!rows[0]) notFound();
+    id = rows[0].id;
+  }
   try {
     return await getDetail(id, await getCurrentUser());
   } catch (error) {
@@ -35,7 +51,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).id);
-  const url = new URL(`/properties/${p.id}`, env.appUrl).toString();
+  const url = new URL(propertyHref(p), env.appUrl).toString();
   const propertyType = PROPERTY_TYPES[p.propertyType];
   const description = p.isSample
     ? `Preview-only sample listing in ${p.area}, ${p.city}. This is not a real rental offer.`
@@ -80,9 +96,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PropertyPage({ params }: Props) {
   const id = (await params).id;
   const [p, user] = await Promise.all([load(id), getCurrentUser()]);
-  const loginHref = `/login?next=/properties/${p.id}`;
+  const loginHref = `/login?next=${propertyHref(p)}`;
   const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
-  const shareUrl = new URL(`/properties/${p.id}`, env.appUrl).toString();
+  const shareUrl = new URL(propertyHref(p), env.appUrl).toString();
   const shareText = `${p.title} · ${formatPKR(p.monthlyRent)} per month · ${p.area}, ${p.city}${p.isSample ? " · Sample preview only" : ""}\n${shareUrl}`;
   const canContact = p.availabilityStatus === "available" && !p.isSample
     && user?.id !== p.listerId && (!user || user.role === "tenant");

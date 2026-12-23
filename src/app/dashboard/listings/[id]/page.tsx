@@ -8,7 +8,7 @@ import { DocumentUploadForm } from "@/components/verification/DocumentUploadForm
 import { ViewDocumentButton } from "@/components/verification/ViewDocumentButton";
 import { StatusPill } from "@/components/ui";
 import { DOCUMENT_LABELS, PROPERTY_LOCATION_DOCUMENT_TYPES } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { formatDate, propertyHref } from "@/lib/format";
 import { requirePageUser } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { listSlotsForLister } from "@/server/services/viewing.service";
@@ -47,7 +47,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
       <h1>Edit listing</h1>
       <p className="row-start">
         <StatusPill status={p.availabilityStatus} />
-        <Link href={`/properties/${p.id}`}>Preview</Link>
+        <Link href={propertyHref(p)}>Preview</Link>
         <Link href="/dashboard/listings">Publish or manage in My listings</Link>
       </p>
       <section className="card">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FlagActions } from "@/components/admin/FlagActions";
 import { FLAG_REASONS } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { formatDate, propertyHref } from "@/lib/format";
 import { requirePageUser } from "@/server/auth/guards";
 import { listOpenFlags } from "@/server/services/moderation.service";
 
@@ -16,7 +16,7 @@ export default async function FlagsPage() {
       {flags.length === 0 && <p className="card empty">No open reports.</p>}
       {flags.map((f) => (
         <section key={f.id} className="card">
-          <h2><Link href={`/properties/${f.property.id}`}>{f.property.title}</Link></h2>
+          <h2><Link href={propertyHref(f.property)}>{f.property.title}</Link></h2>
           <p><strong>{FLAG_REASONS[f.reason]}</strong></p>
           {f.details && <p>{f.details}</p>}
           <p className="muted">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { api } from "@/lib/api-client";
-import { formatDate } from "@/lib/format";
+import { formatDate, propertyHref } from "@/lib/format";
 import type { InquiryView } from "@/server/services/inquiry.service";
 import { ActionButton } from "../ActionButton";
 import { ErrorNote } from "../ui";
@@ -22,7 +22,7 @@ export function InquiryThread({ inquiry: q, userId }: { inquiry: InquiryView; us
         <div>
           <h2>{q.otherName}</h2>
           <p className="muted">
-            About <Link href={`/properties/${q.property.id}`}>{q.property.title}</Link>
+            About <Link href={propertyHref(q.property)}>{q.property.title}</Link>
           </p>
           {q.tenantContact && (
             <p>Shared contact: {q.tenantContact.phone}, {q.tenantContact.email}</p>

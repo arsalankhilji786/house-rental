@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import { formatPKR } from "@/lib/format";
+import { formatPKR, propertyHref } from "@/lib/format";
 import { PROPERTY_TYPES, type UserRole } from "@/lib/constants";
 import { ErrorNote } from "./ui";
 
@@ -191,7 +191,7 @@ function CompareTray({
               <tr><th>Lister verified</th>{items.map((item) => <td key={item.id}>{item.isVerifiedLister ? "Yes" : "No"}</td>)}</tr>
               <tr><th>Location verified</th>{items.map((item) => <td key={item.id}>{item.locationVerified ? "Yes" : "No"}</td>)}</tr>
               <tr><th>Listing</th>{items.map((item) => (
-                <td key={item.id}><a href={`/properties/${item.id}`}>View listing</a></td>
+                <td key={item.id}><a href={propertyHref(item)}>View listing</a></td>
               ))}</tr>
             </tbody>
           </table>

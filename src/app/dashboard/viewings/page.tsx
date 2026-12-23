@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePageUser } from "@/server/auth/guards";
 import { listTenantViewings } from "@/server/services/viewing.service";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, propertyHref } from "@/lib/format";
 
 export const metadata = { title: "My viewings" };
 
@@ -20,7 +20,7 @@ export default async function ViewingsPage() {
             <li key={request.id} className="card">
               <div className="row">
                 <div>
-                  <h2><Link href={`/properties/${request.slot.property.id}`}>{request.slot.property.title}</Link></h2>
+                  <h2><Link href={propertyHref(request.slot.property)}>{request.slot.property.title}</Link></h2>
                   <p className="muted">{request.slot.property.area}, {request.slot.property.city}</p>
                   <p>{formatDateTime(request.slot.startAt)} – {formatDateTime(request.slot.endAt)} PKT</p>
                 </div>

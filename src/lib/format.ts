@@ -18,6 +18,19 @@ export const formatDateTime = (d: Date | string) => dateTime.format(new Date(d))
 
 export const mediaUrl = (key: string) => `/api/media/${key}`;
 
+/** Human-readable property page URL: /properties/3-bedroom-house-dha-lahore-40866803 */
+export function propertyHref(p: { id: string; title: string }): string {
+  const slug = p.title
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+  return `/properties/${slug}-${p.id.slice(0, 8)}`;
+}
+
 /** Only allow redirects back into this site. */
 export function safeNextPath(next: unknown, fallback = "/dashboard"): string {
   if (typeof next !== "string") return fallback;

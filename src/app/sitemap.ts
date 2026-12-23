@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import { env } from "@/server/env";
 import { db } from "@/server/db";
-import { mediaUrl } from "@/lib/format";
+import { mediaUrl, propertyHref } from "@/lib/format";
 import { PROPERTY_TYPES, SERVICE_CATEGORIES } from "@/lib/constants";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
@@ -16,7 +16,7 @@ const getSitemapProperties = unstable_cache(
       availabilityStatus: "available",
       NOT: { title: { startsWith: "Sample - " } },
     },
-    select: { id: true, updatedAt: true, images: true },
+    select: { id: true, title: true, updatedAt: true, images: true },
     orderBy: { updatedAt: "desc" },
     take: MAX_SITEMAP_LISTINGS,
   }),
@@ -47,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     })),
     ...properties.map((property) => ({
-      url: new URL(`/properties/${property.id}`, env.appUrl).toString(),
+      url: new URL(propertyHref(property), env.appUrl).toString(),
       lastModified: property.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.7,

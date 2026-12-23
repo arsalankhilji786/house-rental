@@ -4,7 +4,7 @@ import { LocationVerifiedBadge } from "@/components/LocationVerifiedBadge";
 import { ViewDocumentButton } from "@/components/verification/ViewDocumentButton";
 import { StatusPill } from "@/components/ui";
 import { DOCUMENT_LABELS, PROPERTY_TYPES, ROLE_LABELS } from "@/lib/constants";
-import { formatDate, formatPKR } from "@/lib/format";
+import { formatDate, formatPKR, propertyHref } from "@/lib/format";
 import type { listAdminProperties } from "@/server/services/moderation.service";
 import { LocationReviewActions } from "./LocationReviewActions";
 import { ReviewActions } from "./ReviewActions";
@@ -23,7 +23,7 @@ export function AdminListingCard({ property: p }: { property: AdminListing }) {
     <article className="card stack admin-listing">
       <header className="row">
         <div>
-          <h2><Link href={`/properties/${p.id}`}>{p.title}</Link></h2>
+          <h2><Link href={propertyHref(p)}>{p.title}</Link></h2>
           <p className="muted">
             {PROPERTY_TYPES[p.propertyType]} · {formatPKR(p.monthlyRent)} per month ·
             {" "}{ROLE_LABELS[p.lister.role]}: <Link href={`/admin/users/${p.lister.id}`}>{p.lister.fullName}</Link>
