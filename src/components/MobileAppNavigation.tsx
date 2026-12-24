@@ -53,11 +53,6 @@ export function MobileAppNavigation({ role, locale = "en" }: { role: UserRole | 
               href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
             } satisfies NavigationItem]
           : []),
-        {
-          id: "list",
-          label: locale === "ur" ? "لسٹ" : "List",
-          href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
-        },
         ...(role !== "tenant"
           ? [{
               id: "personal",
@@ -65,6 +60,11 @@ export function MobileAppNavigation({ role, locale = "en" }: { role: UserRole | 
               href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
             } satisfies NavigationItem]
           : []),
+        {
+          id: "list",
+          label: locale === "ur" ? "لسٹ" : "List",
+          href: !role ? "/register?role=home_owner" : isListerRole(role) ? "/dashboard/listings/new" : "/dashboard",
+        },
         { id: "services", label: s.common.services, href: "/services" },
         { id: "account", label: s.common.account, href: role ? "/dashboard" : "/login" },
       ];

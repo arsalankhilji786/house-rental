@@ -1263,14 +1263,14 @@ th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1p
   .compare-tray { right: 0.6rem; bottom: calc(4.8rem + env(safe-area-inset-bottom)); left: 0.6rem; padding: 0.65rem; }
   .compare-tray-titles { max-width: 13rem; }
   .help-chat {
-    position: fixed; z-index: 26; right: 0.75rem; bottom: calc(5rem + env(safe-area-inset-bottom));
+    position: fixed; z-index: 26; right: 0.75rem; bottom: calc(5.75rem + env(safe-area-inset-bottom));
     display: flex; justify-content: center; margin: 0;
   }
   .help-chat-launcher {
     width: auto; height: auto; min-height: 3rem; justify-content: center; padding: 0.65rem 1rem;
     border-radius: 999px;
   }
-  body:has(.compare-tray) .help-chat { bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  body:has(.compare-tray) .help-chat { bottom: calc(9.75rem + env(safe-area-inset-bottom)); }
   .results-heading-actions { justify-content: flex-start; }
   .saved-search-action { justify-items: start; }
 }
