@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
 import { db } from "@/server/db";
 
@@ -29,6 +30,26 @@ function isValidCategory(slug: string): slug is CategoryKey {
   return slug in SERVICE_CATEGORIES;
 }
 
+const fetchProviders = cache(async (category: CategoryKey) => {
+  try {
+    const dbCategory = await db.serviceCategory.findFirst({
+      where: { name: category },
+      select: { id: true },
+    });
+    if (!dbCategory) return [];
+    return db.serviceProvider.findMany({
+      where: { categoryId: dbCategory.id, isActive: true },
+      select: {
+        id: true, name: true, phone: true, city: true,
+        description: true, rating: true, reviewCount: true, isVerified: true,
+      },
+      orderBy: [{ isVerified: "desc" }, { rating: "desc" }],
+    });
+  } catch {
+    return [];
+  }
+});
+
 export async function generateMetadata({
   params,
 }: {
@@ -41,6 +62,7 @@ export async function generateMetadata({
   }
 
   const cat = SERVICE_CATEGORIES[category];
+  const providers = await fetchProviders(category);
   return {
     title: `${cat.displayName} - Home Services`,
     description: CATEGORY_DESCRIPTIONS[category],
@@ -50,6 +72,8 @@ export async function generateMetadata({
       `hire ${cat.displayName.toLowerCase()}`,
       "home services Pakistan",
     ],
+    alternates: { canonical: `/services/${category}` },
+    robots: providers.length === 0 ? { index: false, follow: true } : { index: true, follow: true },
   };
 }
 
@@ -74,43 +98,7 @@ export default async function ServiceCategoryPage({
   }
 
   const cat = SERVICE_CATEGORIES[category];
-
-  let providers: {
-    id: string;
-    name: string;
-    phone: string;
-    city: string;
-    description: string;
-    rating: unknown;
-    reviewCount: number;
-    isVerified: boolean;
-  }[] = [];
-
-  try {
-    const dbCategory = await db.serviceCategory.findFirst({
-      where: { name: category },
-      select: { id: true },
-    });
-
-    if (dbCategory) {
-      providers = await db.serviceProvider.findMany({
-        where: { categoryId: dbCategory.id, isActive: true },
-        select: {
-          id: true,
-          name: true,
-          phone: true,
-          city: true,
-          description: true,
-          rating: true,
-          reviewCount: true,
-          isVerified: true,
-        },
-        orderBy: [{ isVerified: "desc" }, { rating: "desc" }],
-      });
-    }
-  } catch {
-    // table may not exist
-  }
+  const providers = await fetchProviders(category);
 
   return (
     <section className="explore-page">

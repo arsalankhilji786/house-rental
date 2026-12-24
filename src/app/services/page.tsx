@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     "painting services",
     "furniture delivery",
   ],
+  alternates: { canonical: "/services" },
 };
 
 type ServiceIcon =

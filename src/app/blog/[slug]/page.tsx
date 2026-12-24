@@ -23,6 +23,7 @@ export async function generateMetadata(
       "rental guide Pakistan",
       "Basjao",
     ],
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.excerpt,

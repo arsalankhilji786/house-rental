@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "movers and packers Pakistan",
     "Basjao blog",
   ],
+  alternates: { canonical: "/blog" },
 };
 
 const CATEGORY_LABELS: Record<string, string> = {

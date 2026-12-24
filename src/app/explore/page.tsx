@@ -17,6 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const hasSearchFilters = Object.keys(params).some((key) => key !== "view" && key !== "page");
+  const isMapView = params.view === "map";
   return {
     title: "Explore rental properties",
     description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities across Pakistan on Basjao.",
@@ -34,7 +35,7 @@ export async function generateMetadata({
       "Basjao explore",
     ],
     alternates: { canonical: "/explore" },
-    robots: hasSearchFilters ? { index: false, follow: true } : { index: true, follow: true },
+    robots: (hasSearchFilters || isMapView) ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: "Explore Rental Properties | Basjao",
       description: "Browse verified rental listings and filter homes, shops, and other properties by city, rent, type, and amenities across Pakistan.",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import type { Metadata } from "next";
@@ -96,6 +96,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PropertyPage({ params }: Props) {
   const id = (await params).id;
   const [p, user] = await Promise.all([load(id), getCurrentUser()]);
+  if (z.uuid().safeParse(id).success) {
+    permanentRedirect(propertyHref(p));
+  }
   const loginHref = `/login?next=${propertyHref(p)}`;
   const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
   const shareUrl = new URL(propertyHref(p), env.appUrl).toString();

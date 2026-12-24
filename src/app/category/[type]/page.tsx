@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
@@ -12,6 +13,11 @@ import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 import { PROPERTY_TYPES, isPropertyType } from "@/lib/constants";
 import type { PropertyType } from "@/lib/constants";
+
+const getBaseCount = cache(async (type: string) => {
+  const results = await search(searchSchema.parse({ type }));
+  return results.total;
+});
 
 const CATEGORY_META: Record<string, { heading: string; description: string; eyebrow: string }> = {
   house: { eyebrow: "Homes", heading: "Houses for Rent", description: "Browse verified houses for rent across Pakistan." },
@@ -55,10 +61,12 @@ export async function generateMetadata({
   const { type } = await params;
   if (!isPropertyType(type)) return {};
   const meta = getCategoryMeta(type);
+  const total = await getBaseCount(type);
   return {
     title: meta.heading,
     description: meta.description,
     alternates: { canonical: `/category/${type}` },
+    robots: total === 0 ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: `${meta.heading} | Basjao`,
       description: meta.description,
