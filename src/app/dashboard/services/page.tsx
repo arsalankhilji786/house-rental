@@ -7,67 +7,99 @@ export const metadata: Metadata = {
   description: "Register as a home service provider on Basjao and reach thousands of tenants across Pakistan.",
 };
 
-export default async function ListServicesPage() {
+const STEPS = [
+  { n: "1", title: "Choose your category", body: "Select the service you provide from the list below." },
+  { n: "2", title: "Send your details", body: "Share your business name, phone, city, and a short description via WhatsApp or email." },
+  { n: "3", title: "Get verified", body: "Our team reviews your submission and activates your listing within 24 hours." },
+  { n: "4", title: "Start getting inquiries", body: "Tenants in your city can find and contact you directly." },
+];
 
+export default async function ListServicesPage() {
   const categories = Object.entries(SERVICE_CATEGORIES);
 
   return (
     <section className="page page-wide">
-      <header className="explore-heading">
-        <span className="eyebrow">Home Services</span>
-        <h1>List Your Services on Basjao</h1>
-        <p>Reach thousands of tenants looking for trusted home service providers across Pakistan.</p>
-      </header>
 
-      <div className="narrow stack" style={{ maxWidth: 860, margin: "0 auto" }}>
-        <div className="card stack" style={{ padding: "2rem" }}>
-          <h2>How it works</h2>
-          <ol style={{ paddingLeft: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <li><strong>Choose your category</strong> — Select the service you provide from the list below.</li>
-            <li><strong>Submit your details</strong> — Fill in your business name, phone, city, and a description of your services.</li>
-            <li><strong>Get verified</strong> — Our team reviews your submission and activates your listing.</li>
-            <li><strong>Start getting inquiries</strong> — Tenants in your city can find and contact you directly.</li>
-          </ol>
+      {/* Hero banner */}
+      <div className="svc-hero">
+        <div>
+          <span className="eyebrow">Home Services</span>
+          <h1>List Your Services on Basjao</h1>
+          <p>Reach thousands of tenants looking for trusted service providers across Pakistan — free for early providers.</p>
         </div>
+      </div>
 
-        <div className="card stack" style={{ padding: "2rem" }}>
-          <h2>Service Categories</h2>
-          <p style={{ color: "var(--muted)" }}>Select the category that best matches your services:</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.75rem" }}>
-            {categories.map(([key, cat]) => (
-              <div key={key} className="card" style={{ padding: "1rem", textAlign: "center" }}>
-                <ServiceIcon kind={cat.icon} />
-                <strong style={{ display: "block", marginTop: "0.5rem" }}>{cat.displayName}</strong>
-              </div>
-            ))}
+      <div className="svc-layout">
+
+        {/* Left column */}
+        <div className="svc-left">
+
+          {/* Steps */}
+          <div className="edit-section">
+            <p className="edit-section-title">How it works</p>
+            <ol className="svc-steps">
+              {STEPS.map((s) => (
+                <li key={s.n} className="svc-step">
+                  <span className="svc-step-num">{s.n}</span>
+                  <div>
+                    <strong>{s.title}</strong>
+                    <p>{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
 
-        <div className="card stack" style={{ padding: "2rem" }}>
-          <h2>Register as a Service Provider</h2>
-          <p style={{ color: "var(--muted)", marginBottom: "0.5rem" }}>
-            To list your services, please send us your details via WhatsApp or email. We&apos;ll get you set up within 24 hours.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <a href="https://wa.me/923164436840?text=Hi%2C%20I%20want%20to%20list%20my%20services%20on%20Basjao.%20My%20details%3A%0AName%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20" className="button" target="_blank" rel="noopener noreferrer" style={{ textAlign: "center" }}>
-              Register via WhatsApp
-            </a>
-            <a href="mailto:services@basjao.com?subject=Service%20Provider%20Registration&body=Name%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20" className="button button-secondary" style={{ textAlign: "center" }}>
-              Register via Email
-            </a>
+          {/* Categories */}
+          <div className="edit-section">
+            <p className="edit-section-title">Service Categories</p>
+            <p className="svc-cat-hint">Select the category that best matches your services:</p>
+            <div className="svc-cat-grid">
+              {categories.map(([key, cat]) => (
+                <div key={key} className="svc-cat-card">
+                  <ServiceIcon kind={cat.icon} />
+                  <span>{cat.displayName}</span>
+                </div>
+              ))}
+            </div>
           </div>
+
         </div>
 
-        <div className="card" style={{ padding: "1.5rem", background: "var(--good-bg)", textAlign: "center" }}>
-          <p><strong>Free for a limited time!</strong></p>
-          <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-            Listing your services is currently free. Early providers get priority placement when we launch fully.
+        {/* Right column — CTA card */}
+        <aside className="svc-aside">
+          <div className="edit-section svc-cta-card">
+            <p className="edit-section-title">Register as a Provider</p>
+            <p className="svc-cta-body">Send us your details and we&apos;ll set up your listing within 24 hours.</p>
+
+            <div className="svc-cta-free">
+              <strong>Free for a limited time</strong>
+              <p>Early providers get priority placement when we launch fully.</p>
+            </div>
+
+            <div className="svc-cta-buttons">
+              <a
+                href="https://wa.me/923164436840?text=Hi%2C%20I%20want%20to%20list%20my%20services%20on%20Basjao.%20My%20details%3A%0AName%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20"
+                className="button"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Register via WhatsApp
+              </a>
+              <a
+                href="mailto:services@basjao.com?subject=Service%20Provider%20Registration&body=Name%3A%20%0AService%3A%20%0ACity%3A%20%0APhone%3A%20"
+                className="button button-secondary"
+              >
+                Register via Email
+              </a>
+            </div>
+          </div>
+
+          <p style={{ textAlign: "center", marginTop: "0.75rem" }}>
+            <Link href="/services">&larr; Browse all services</Link>
           </p>
-        </div>
+        </aside>
 
-        <p style={{ textAlign: "center" }}>
-          <Link href="/services">&larr; Browse all services</Link>
-        </p>
       </div>
     </section>
   );
@@ -78,5 +110,5 @@ function ServiceIcon({ kind }: { kind: string }) {
     truck: "🚚", sparkles: "✨", paint: "🎨", bug: "🐛",
     shield: "🛡️", wrench: "🔧", bolt: "⚡", sofa: "🛋️",
   };
-  return <span style={{ fontSize: "2rem" }}>{icons[kind] ?? "🏠"}</span>;
+  return <span className="svc-cat-icon">{icons[kind] ?? "🏠"}</span>;
 }
