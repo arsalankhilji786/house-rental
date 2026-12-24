@@ -5,6 +5,7 @@ import type { CurrentUser } from "@/server/auth/session";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { ActionButton } from "./ActionButton";
+import { CitySelector } from "./CitySelector";
 import { HeaderDropdown } from "./HeaderDropdown";
 import { LanguageToggle } from "./LanguageToggle";
 import { MobileNavigation } from "./MobileNavigation";
@@ -25,6 +26,7 @@ export function SiteHeader({ user, locale }: { user: CurrentUser | null; locale:
           sizes="(max-width: 768px) 120px, 152px"
         />
       </Link>
+      <CitySelector />
       <MobileNavigation>
         <nav className="primary-nav" aria-label="Browse rentals and tools">
           <Link href="/explore" className="header-explore-link">{s.common.explore}</Link>

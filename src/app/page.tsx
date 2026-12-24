@@ -74,21 +74,37 @@ const QUICK_PROPERTY_TYPES = [
   { type: "office", label: "Offices", description: "A place to get to work" },
 ] as const;
 
-function PropertyTypeIcon({ type }: { type: (typeof QUICK_PROPERTY_TYPES)[number]["type"] }) {
-  const shapes = {
-    house: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /><path d="M8 10h.01M16 10h.01" /></>,
-    apartment: <><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M3 21h18" /></>,
-    residential_plot: <><path d="m3 7 9-4 9 4v13H3z" /><path d="M3 12h18M8 5v15m8-15v15" /></>,
-    shop: <><path d="M4 10v10h16V10M3 10l2-7h14l2 7" /><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6" /></>,
-    office: <><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16" /><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M3 21h18" /></>,
-  };
+const INTRO_TABS = [
+  { type: "house", label: "Rent Home", desc: "Houses & luxury flats" },
+  { type: "apartment", label: "Apartments", desc: "Flats & high-rise" },
+  { type: "upper_portion", label: "Portions", desc: "Separate meters & entrance" },
+  { type: "residential_plot", label: "Plots & Files", desc: "DHA, Bahria & LDA" },
+  { type: "shop", label: "Commercial", desc: "Shops & offices" },
+] as const;
 
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {shapes[type]}
-    </svg>
-  );
+const INTRO_POPULAR = ["DHA Phase 6", "Gulberg", "Clifton", "Bahria Town", "F-8 Islamabad", "Gulshan-e-Iqbal"];
+
+function PropertyTypeIcon({ type }: { type: string }) {
+  const svgProps = {
+    viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+    strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
+  };
+  switch (type) {
+    case "house":
+      return <svg {...svgProps}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /><path d="M8 10h.01M16 10h.01" /></svg>;
+    case "apartment":
+      return <svg {...svgProps}><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M3 21h18" /></svg>;
+    case "upper_portion":
+      return <svg {...svgProps}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="22" x2="12" y2="9"/></svg>;
+    case "residential_plot":
+      return <svg {...svgProps}><path d="m3 7 9-4 9 4v13H3z" /><path d="M3 12h18M8 5v15m8-15v15" /></svg>;
+    case "shop":
+      return <svg {...svgProps}><path d="M4 10v10h16V10M3 10l2-7h14l2 7" /><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6" /></svg>;
+    case "office":
+      return <svg {...svgProps}><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16" /><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M3 21h18" /></svg>;
+    default:
+      return <svg {...svgProps}><rect x="3" y="3" width="18" height="18" rx="3" /></svg>;
+  }
 }
 
 export default async function HomePage({ searchParams }: {
@@ -135,71 +151,113 @@ export default async function HomePage({ searchParams }: {
             src={mediaUrl(heroImage)}
             alt={`${PROPERTY_TYPES[heroProperty.propertyType]} for rent in ${heroProperty.area}, ${heroProperty.city}`}
             fill
-            sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 900px) 728px, (max-width: 1328px) calc(100vw - 3rem), 1232px"
+            sizes="100vw"
             quality={55}
             loading="eager"
             fetchPriority="high"
           />
         )}
-        <div className="intro-copy">
-          <span className="eyebrow">{s.home.heroTitle}</span>
-          <h1>{s.home.heroSubtitle}</h1>
-          <p>
-            {s.home.verifiedOwnersDesc}
+
+        <div className="intro-inner">
+          <span className="intro-site-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17 5.8 21.3l2.4-7.4L2 9.4h7.6z"/>
+            </svg>
+            Pakistan&apos;s Rental Marketplace · Zero Brokerage, 100% Transparent
+          </span>
+
+          <h1 className="intro-heading">
+            Find Your Next Rental
+            {filters.city
+              ? <> in <span className="intro-city-hl">{filters.city}</span></>
+              : <> in <span className="intro-city-hl">Pakistan</span></>}
+          </h1>
+          <p className="intro-subtext">
+            Verified houses, apartments, portions and offices with direct WhatsApp contact.
           </p>
-          <div className="hero-proof-ribbon">
-            <div className="hero-proof-safety">
-              <span className="hero-proof-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3 5 6v5c0 4.5 2.8 7.8 7 10 4.2-2.2 7-5.5 7-10V6z" />
-                  <path d="m9 12 2 2 4-4" />
+
+          <nav className="intro-type-tabs" aria-label="Browse by property type">
+            {INTRO_TABS.map(({ type, label, desc }) => (
+              <SearchResultLink
+                key={type}
+                href={searchHref(filters, { type })}
+                className="intro-type-tab"
+                aria-current={filters.type === type ? "true" : undefined}
+              >
+                <span className="intro-tab-icon">
+                  <PropertyTypeIcon type={type} />
+                </span>
+                <strong>{label}</strong>
+                <span>{desc}</span>
+              </SearchResultLink>
+            ))}
+          </nav>
+
+          <div className="intro-search-wrap">
+            <form className="intro-search-form" action="/#rental-results" method="get">
+              {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
+              <div className="intro-search-field">
+                <span className="intro-search-label">Location in Pakistan</span>
+                <select name="city" aria-label="City" defaultValue={filters.city ?? ""}>
+                  <option value="">Select City</option>
+                  {CITIES.map((city) => <option key={city}>{city}</option>)}
+                </select>
+              </div>
+              <div className="intro-search-field">
+                <span className="intro-search-label">Property Type</span>
+                <select name="type" aria-label="Property type" defaultValue={filters.type ?? ""}>
+                  <option value="">All Types</option>
+                  {INTRO_TABS.map(({ type, label }) => (
+                    <option key={type} value={type}>{label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="intro-search-field">
+                <span className="intro-search-label">Neighborhood / Area</span>
+                <input name="area" type="search" aria-label="Neighborhood"
+                  defaultValue={filters.area ?? ""} placeholder="e.g. DHA, Gulshan, F-10" />
+              </div>
+              <button className="button intro-search-btn" aria-label="Search rentals">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="10.8" cy="10.8" r="6.8" />
+                  <path d="m16 16 4.5 4.5" />
                 </svg>
-              </span>
-              <span className="hero-proof-copy">
-                <strong>Property safety comes first</strong>
-                <span>Reviewed listers · clear terms · location proof when approved</span>
-              </span>
-            </div>
-            <div className="hero-renter-proof">
-              <strong>Clear rental costs</strong>
-              <span>Rent, deposit, and advance shown upfront</span>
-            </div>
+                <span>Search</span>
+              </button>
+            </form>
+            <p className="intro-popular">
+              <span>Popular:</span>
+              {INTRO_POPULAR.map((area) => (
+                <SearchResultLink key={area} href={searchHref(filters, { area, type: undefined })}>
+                  {area}
+                </SearchResultLink>
+              ))}
+            </p>
           </div>
-        </div>
-        <div className="hero-search-panel">
-          <div>
-            <span className="search-kicker">Start your search</span>
-            <h2>Where would you like to rent?</h2>
-          </div>
-          <form className="hero-search" action="/#rental-results" method="get">
-            {filters.lister && <input type="hidden" name="lister" value={filters.lister} />}
-            <label className="field">
-              <span className="field-label">City</span>
-              <select name="city" aria-label="City" defaultValue={filters.city ?? ""}>
-                <option value="">Any city</option>
-                {CITIES.map((city) => <option key={city}>{city}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field-label">Neighborhood</span>
-              <input name="area" type="search" aria-label="Neighborhood"
-                defaultValue={filters.area ?? ""} placeholder="e.g. Gulshan" />
-            </label>
-            <button className="button" aria-label="Search rentals">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="10.8" cy="10.8" r="6.8" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
-              <span className="search-button-text">Search rentals</span>
-            </button>
-          </form>
-          <p className="hero-list-link">
+
+          <p className="intro-list-link">
             Listing a property? <Link href="/register?role=home_owner">Start as an owner</Link>
             <span aria-hidden="true"> · </span>
             <Link href="/register?role=agent">Join as an agent</Link>
           </p>
+        </div>
+
+        <div className="intro-trust-bar">
+          {[
+            { icon: "M9 12l2 2 4-4m-7 7a9 9 0 1 1 18 0 9 9 0 0 1-18 0z", label: "100% Rental Focus" },
+            { icon: "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z", label: "Separate Meters Listed" },
+            { icon: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", label: "Marla, Kanal & Sqft" },
+            { icon: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.18 2 2 0 0 1 3.62 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.1a16 16 0 0 0 6.29 6.29l.46-.88a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z", label: "Direct WhatsApp" },
+          ].map(({ icon, label }) => (
+            <div key={label} className="intro-trust-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              <span>{label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
