@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { PaymentType } from "@/generated/prisma/client";
 import { notFound } from "@/server/errors";
 import { z } from "zod";
+import { CONTACT_PLANS } from "@/lib/constants";
 
 const statusSchema = z.object({
   status: z.enum(["completed", "failed"]),
@@ -64,6 +65,23 @@ export const PATCH = route<{ id: string }>(async (req, { id }) => {
           where: { id: payment.userId },
           data: { hasPaidBadge: true },
         });
+        break;
+      }
+      case PaymentType.contact_plan: {
+        if (payment.referenceId) {
+          const plan = await tx.tenantContactPlan.findUnique({
+            where: { id: payment.referenceId },
+            select: { type: true },
+          });
+          if (plan) {
+            await tx.tenantContactPlan.update({
+              where: { id: payment.referenceId },
+              data: plan.type === "per_view"
+                ? { remainingViews: CONTACT_PLANS.per_view.views }
+                : { endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+            });
+          }
+        }
         break;
       }
     }

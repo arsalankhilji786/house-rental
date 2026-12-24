@@ -2124,6 +2124,16 @@ th, td { border-bottom-color: var(--line); }
   }
 }
 
+/* Tighten nav at mid-range desktops to prevent overlap with CTA button */
+@media (min-width: 1400px) and (max-width: 1600px) {
+  .site-header { gap: 0.4rem 0.5rem; padding-inline: max(1rem, calc((100% - 1228px) / 2)); }
+  .site-header nav.primary-nav { gap: 0; margin-left: 0.25rem; }
+  .site-header nav.primary-nav > a:not(.button),
+  .site-header nav.primary-nav > .header-dropdown > .header-dropdown-trigger,
+  .rent-trigger { padding: 0.4rem 0.4rem; font-size: 0.875rem; }
+  .site-header .header-actions > .header-add-listing { padding-inline: 0.7rem; font-size: 0.875rem; }
+}
+
 @media (max-width: 900px) {
   .map-results-layout { grid-template-columns: minmax(0, 1fr); }
   .map-results-stage .rental-map { height: min(56vh, 34rem); min-height: 19rem; }
