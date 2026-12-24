@@ -1021,6 +1021,17 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .tenant-explore-cta-body span { font-size: 0.85rem; color: var(--muted); }
 .tenant-explore-cta > svg { flex-shrink: 0; color: var(--accent); }
 
+/* Tenant stat cards — left-aligned with icon */
+.tenant-stats .dashboard-stat-card { text-align: left; padding: 1.25rem; }
+.tenant-stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; flex-shrink: 0; }
+.tenant-stats .dashboard-stat-card:nth-child(1) .tenant-stat-icon { background: #F7F0F1; color: var(--accent); }
+.tenant-stats .dashboard-stat-card:nth-child(2) .tenant-stat-icon { background: var(--good-bg); color: var(--good); }
+.tenant-stats .dashboard-stat-card:nth-child(3) .tenant-stat-icon { background: var(--wait-bg); color: var(--wait); }
+
+/* Tenant toolkit — 2-column grid on tablet/desktop */
+.tenant-links-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 540px) { .tenant-links-grid { grid-template-columns: 1fr; } }
+
 .badge-hero { text-align: center; padding: 2rem 1.5rem; background: linear-gradient(135deg, #F7F0F1 0%, #EDE8F5 100%); border-radius: var(--radius); margin-bottom: 1.5rem; }
 .badge-hero-icon { width: 80px; height: 80px; margin: 0 auto 1rem; border-radius: 50%; background: linear-gradient(135deg, var(--accent) 0%, #6B4FA0 100%); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; box-shadow: 0 8px 24px rgba(99, 45, 61, 0.2); }
 .badge-hero h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
