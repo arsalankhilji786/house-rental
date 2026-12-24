@@ -1014,6 +1014,12 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .dashboard-action-text { display: flex; flex-direction: column; }
 .dashboard-action-title { font-weight: var(--font-weight-title); font-size: 0.95rem; }
 .dashboard-action-desc { font-size: 0.8rem; color: var(--muted); }
+.dashboard-stat-hint { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+.tenant-explore-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.4rem; background: linear-gradient(135deg, #f0faf8 0%, #e2f4f1 100%); border: 1.5px solid var(--accent); border-radius: var(--radius); text-decoration: none; color: var(--ink); margin-bottom: 1.5rem; transition: box-shadow 0.2s, transform 0.2s; }
+.tenant-explore-cta:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.tenant-explore-cta-body strong { display: block; font-weight: var(--font-weight-title); font-size: 1rem; color: var(--accent-dark); margin-bottom: 0.1rem; }
+.tenant-explore-cta-body span { font-size: 0.85rem; color: var(--muted); }
+.tenant-explore-cta > svg { flex-shrink: 0; color: var(--accent); }
 
 .badge-hero { text-align: center; padding: 2rem 1.5rem; background: linear-gradient(135deg, #F7F0F1 0%, #EDE8F5 100%); border-radius: var(--radius); margin-bottom: 1.5rem; }
 .badge-hero-icon { width: 80px; height: 80px; margin: 0 auto 1rem; border-radius: 50%; background: linear-gradient(135deg, var(--accent) 0%, #6B4FA0 100%); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; box-shadow: 0 8px 24px rgba(99, 45, 61, 0.2); }

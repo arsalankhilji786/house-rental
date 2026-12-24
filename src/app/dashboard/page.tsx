@@ -117,43 +117,72 @@ export default async function DashboardPage() {
             <Link href="/dashboard/inquiries" className="card dashboard-stat-card">
               <span className="dashboard-stat-number">{unread}</span>
               <span className="dashboard-stat-label">Unread Messages</span>
+              <span className="dashboard-stat-hint">{unread > 0 ? `${unread} new message${unread === 1 ? "" : "s"}` : "All caught up"}</span>
             </Link>
             <Link href="/dashboard/saved" className="card dashboard-stat-card">
               <span className="dashboard-stat-number">{saved}</span>
               <span className="dashboard-stat-label">Saved Rentals</span>
+              <span className="dashboard-stat-hint">{saved > 0 ? "Browse your favorites" : "Start saving rentals"}</span>
             </Link>
             <Link href="/dashboard/viewings" className="card dashboard-stat-card">
               <span className="dashboard-stat-number">{viewings}</span>
               <span className="dashboard-stat-label">Pending Viewings</span>
+              <span className="dashboard-stat-hint">{viewings > 0 ? "Awaiting confirmation" : "None scheduled"}</span>
             </Link>
           </div>
 
+          <Link href="/explore" className="tenant-explore-cta">
+            <div className="tenant-explore-cta-body">
+              <strong>Find your next home</strong>
+              <span>Search verified rentals across Pakistan</span>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </Link>
+
           <div className="dashboard-section">
-            <h2 className="dashboard-section-title">Quick Actions</h2>
+            <h2 className="dashboard-section-title">Quick Links</h2>
             <div className="dashboard-actions-grid">
-              <Link href="/explore" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#8962;</span>
-                <span className="dashboard-action-text">
-                  <span className="dashboard-action-title">Find a Home</span>
-                  <span className="dashboard-action-desc">Search rentals</span>
-                </span>
-              </Link>
               <Link href="/dashboard/inquiries" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#9993;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Messages</span>
-                  <span className="dashboard-action-desc">View conversations</span>
+                  <span className="dashboard-action-desc">{unread > 0 ? `${unread} unread` : "View conversations"}</span>
                 </span>
               </Link>
               <Link href="/dashboard/saved" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#9829;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Saved Rentals</span>
-                  <span className="dashboard-action-desc">Your bookmarks</span>
+                  <span className="dashboard-action-desc">{saved > 0 ? `${saved} saved` : "Your bookmarks"}</span>
+                </span>
+              </Link>
+              <Link href="/dashboard/viewings" className="card dashboard-action-card">
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="M8 14h.01M12 14h.01M16 14h.01" />
+                  </svg>
+                </span>
+                <span className="dashboard-action-text">
+                  <span className="dashboard-action-title">Viewings</span>
+                  <span className="dashboard-action-desc">{viewings > 0 ? `${viewings} pending` : "Schedule a visit"}</span>
                 </span>
               </Link>
               <Link href="/dashboard/contact-plans" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#9742;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Contact Plans</span>
                   <span className="dashboard-action-desc">Unlock more contacts</span>
