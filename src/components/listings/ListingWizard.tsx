@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { usesRoomCounts } from "@/lib/constants";
 import { api } from "@/lib/api-client";
@@ -34,7 +33,7 @@ interface WizardData {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const STEP_LABELS = ["Category", "Location", "Area & Specs", "Price", "Amenities", "Publish"];
+const STEP_LABELS = ["Category", "Location", "Area & Specs", "Price", "Amenities", "Photos", "Publish"];
 
 const WIZARD_TYPES = [
   { value: "house",         label: "House",         desc: "Independent home" },
@@ -139,7 +138,7 @@ function autoTitle(d: WizardData): string {
 
 // ─── Live Preview Card ────────────────────────────────────────────────────────
 
-function LivePreviewCard({ data }: { data: WizardData }) {
+function LivePreviewCard({ data, coverUrl }: { data: WizardData; coverUrl?: string | null }) {
   const rent = parseInt(data.monthlyRent, 10);
   const type = WIZARD_TYPES.find((t) => t.value === data.propertyType)?.label ?? "Property";
   const title = data.title || autoTitle(data);
@@ -154,9 +153,12 @@ function LivePreviewCard({ data }: { data: WizardData }) {
         <span className="wz-preview-realtime">Real-time update</span>
       </div>
       <div className="wz-preview-card">
-        <div className="wz-preview-photo">
+        <div
+          className="wz-preview-photo"
+          style={coverUrl ? { backgroundImage: `url(${coverUrl})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
+        >
           <span className="wz-preview-badge">FOR RENT</span>
-          <span className="wz-preview-photo-text">No Photo Yet</span>
+          {!coverUrl && <span className="wz-preview-photo-text">No Photo Yet</span>}
         </div>
         <div className="wz-preview-body">
           {rent ? (
@@ -194,7 +196,7 @@ function LivePreviewCard({ data }: { data: WizardData }) {
 // ─── Wizard Header ────────────────────────────────────────────────────────────
 
 function WizardHeader({ step }: { step: number }) {
-  const pct = Math.round((step / 6) * 100);
+  const pct = Math.round((step / 7) * 100);
   return (
     <div className="wizard-header">
       <div className="wizard-header-inner">
@@ -204,7 +206,7 @@ function WizardHeader({ step }: { step: number }) {
             100% FREE PROPERTY LISTING
           </span>
           <div className="wizard-step-counter">
-            <span>Step {step} of 6</span>
+            <span>Step {step} of 7</span>
             <span className="wizard-pct">{pct}% Completed</span>
           </div>
         </div>
@@ -259,6 +261,9 @@ export function ListingWizard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stepError, setStepError] = useState("");
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [photoPreviewUrls, setPhotoPreviewUrls] = useState<string[]>([]);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const set = (patch: Partial<WizardData>) => setData((d) => ({ ...d, ...patch }));
 
@@ -268,6 +273,21 @@ export function ListingWizard() {
         ? data.amenities.filter((a) => a !== key)
         : [...data.amenities, key],
     });
+  };
+
+  const addPhotos = useCallback((files: FileList | File[]) => {
+    const arr = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    setPhotoFiles((prev) => [...prev, ...arr].slice(0, 10));
+    setPhotoPreviewUrls((prev) => {
+      const urls = arr.map((f) => URL.createObjectURL(f));
+      return [...prev, ...urls].slice(0, 10);
+    });
+  }, []);
+
+  const removePhoto = (i: number) => {
+    URL.revokeObjectURL(photoPreviewUrls[i]);
+    setPhotoFiles((prev) => prev.filter((_, idx) => idx !== i));
+    setPhotoPreviewUrls((prev) => prev.filter((_, idx) => idx !== i));
   };
 
   function validateStep(): string {
@@ -281,7 +301,8 @@ export function ListingWizard() {
       case 3: return parseFloat(data.areaValue) > 0 ? "" : "Please enter a valid area size.";
       case 4: return parseInt(data.monthlyRent, 10) >= 1000 ? "" : "Monthly rent must be at least PKR 1,000.";
       case 5: return "";
-      case 6: {
+      case 6: return "";
+      case 7: {
         const t = data.title.trim();
         const d = data.description.trim();
         if (t.length < 10) return "Title must be at least 10 characters.";
@@ -296,9 +317,9 @@ export function ListingWizard() {
     const err = validateStep();
     if (err) { setStepError(err); return; }
     setStepError("");
-    if (step === 6) { handleSubmit(); return; }
-    // Auto-fill title on reaching step 6
-    if (step === 5 && !data.title) {
+    if (step === 7) { handleSubmit(); return; }
+    // Auto-fill title on reaching step 7
+    if (step === 6 && !data.title) {
       set({ title: autoTitle(data) });
     }
     setStep((s) => s + 1);
@@ -335,6 +356,18 @@ export function ListingWizard() {
       };
 
       const result = await api<{ id: string }>("/api/properties", "POST", body);
+
+      // Upload photos; individual errors are ignored so creation isn't blocked
+      for (const file of photoFiles) {
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          await fetch(`/api/properties/${result.id}/photos`, { method: "POST", body: formData });
+        } catch {
+          // ignore
+        }
+      }
+
       router.push(`/dashboard/listings/${result.id}`);
     } catch (e) {
       setError(e instanceof ApiClientError ? e.message : "Something went wrong. Please try again.");
@@ -590,10 +623,67 @@ export function ListingWizard() {
               </>
             )}
 
-            {/* Step 6: Publish */}
+            {/* Step 6: Photos */}
             {step === 6 && (
               <>
-                <h2 className="wizard-step-title">Step 6: Title &amp; Description</h2>
+                <h2 className="wizard-step-title">Step 6: Property Photos</h2>
+                <p className="wizard-step-desc">Add up to 10 photos. First photo becomes the cover image.</p>
+
+                <div
+                  className="wizard-photo-drop"
+                  onClick={() => photoInputRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); addPhotos(e.dataTransfer.files); }}
+                >
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <div className="wizard-photo-drop-text">
+                    <strong>Click to add photos</strong>
+                    <span>or drag &amp; drop here</span>
+                  </div>
+                  <div className="wizard-photo-drop-hint">JPG · PNG · WEBP &nbsp;·&nbsp; Max 10 photos &nbsp;·&nbsp; First photo = cover</div>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    style={{ display: "none" }}
+                    onChange={(e) => { if (e.target.files) addPhotos(e.target.files); e.target.value = ""; }}
+                  />
+                </div>
+
+                {photoPreviewUrls.length > 0 && (
+                  <div className="wizard-photo-grid">
+                    {photoPreviewUrls.map((url, i) => (
+                      <div key={i} className="wizard-photo-thumb">
+                        {i === 0 && <span className="wizard-photo-cover-badge">Cover</span>}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={`Photo ${i + 1}`} />
+                        <button
+                          type="button"
+                          className="wizard-photo-remove"
+                          onClick={(e) => { e.stopPropagation(); removePhoto(i); }}
+                          aria-label="Remove photo"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                    ))}
+                    {photoFiles.length < 10 && (
+                      <button type="button" className="wizard-photo-add-more" onClick={() => photoInputRef.current?.click()}>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Add more</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+                <p className="wizard-hint">Photos are optional — you can also add them later from your listing dashboard.</p>
+              </>
+            )}
+
+            {/* Step 7: Publish */}
+            {step === 7 && (
+              <>
+                <h2 className="wizard-step-title">Step 7: Title &amp; Description</h2>
                 <p className="wizard-step-desc">Your account will be automatically linked with this listing.</p>
 
                 <div className="wizard-field-label">PROPERTY LISTING TITLE</div>
@@ -615,11 +705,6 @@ export function ListingWizard() {
                   maxLength={5000}
                 />
                 <p className="wizard-hint">Minimum 30 characters ({data.description.length}/5000)</p>
-
-                <div className="wizard-photos-note">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  Photos can be added after publishing from your listing dashboard.
-                </div>
 
                 {error && <div className="wizard-error">{error}</div>}
               </>
@@ -646,14 +731,14 @@ export function ListingWizard() {
                 onClick={handleContinue}
                 disabled={busy}
               >
-                {busy ? "Publishing…" : step === 6 ? "Publish Listing Free →" : "Continue →"}
+                {busy ? "Publishing…" : step === 7 ? "Publish Listing Free →" : "Continue →"}
               </button>
             </div>
           </div>
         </div>
 
         {/* ── Right: Preview ── */}
-        <LivePreviewCard data={data} />
+        <LivePreviewCard data={data} coverUrl={photoPreviewUrls[0] ?? null} />
       </div>
     </div>
   );
