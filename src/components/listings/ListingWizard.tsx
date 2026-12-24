@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { usesRoomCounts } from "@/lib/constants";
+import { usesRoomCounts, DOCUMENT_LABELS, PROPERTY_LOCATION_DOCUMENT_TYPES, MAX_UPLOAD_BYTES, type DocumentType } from "@/lib/constants";
 import { api } from "@/lib/api-client";
 import { ApiClientError } from "@/lib/api-client";
 
@@ -35,7 +35,7 @@ interface WizardData {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const STEP_LABELS = ["Category", "Location", "Area & Specs", "Price", "Amenities", "Photos", "Publish"];
+const STEP_LABELS = ["Category", "Location", "Area & Specs", "Price", "Amenities", "Photos", "Verification", "Publish"];
 
 const WIZARD_TYPES = [
   { value: "house",         label: "House",         desc: "Independent home" },
@@ -198,7 +198,7 @@ function LivePreviewCard({ data, coverUrl }: { data: WizardData; coverUrl?: stri
 // ─── Wizard Header ────────────────────────────────────────────────────────────
 
 function WizardHeader({ step }: { step: number }) {
-  const pct = Math.round((step / 7) * 100);
+  const pct = Math.round((step / 8) * 100);
   return (
     <div className="wizard-header">
       <div className="wizard-header-inner">
@@ -208,7 +208,7 @@ function WizardHeader({ step }: { step: number }) {
             100% FREE PROPERTY LISTING
           </span>
           <div className="wizard-step-counter">
-            <span>Step {step} of 7</span>
+            <span>Step {step} of 8</span>
             <span className="wizard-pct">{pct}% Completed</span>
           </div>
         </div>
@@ -269,6 +269,11 @@ export function ListingWizard() {
   const [photoPreviewUrls, setPhotoPreviewUrls] = useState<string[]>([]);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
+  const [verifyDocType, setVerifyDocType] = useState<DocumentType | "">("");
+  const [verifyDocNumber, setVerifyDocNumber] = useState("");
+  const [verifyFile, setVerifyFile] = useState<File | null>(null);
+  const [verifyTooBig, setVerifyTooBig] = useState(false);
+
   const set = (patch: Partial<WizardData>) => setData((d) => ({ ...d, ...patch }));
 
   const toggleAmenity = (key: string) => {
@@ -306,7 +311,11 @@ export function ListingWizard() {
       case 4: return parseInt(data.monthlyRent, 10) >= 1000 ? "" : "Monthly rent must be at least PKR 1,000.";
       case 5: return "";
       case 6: return "";
-      case 7: {
+      case 7:
+        if (verifyDocType && !verifyFile) return "Please select a file for the chosen document type.";
+        if (verifyFile && verifyTooBig) return "File is larger than 5 MB. Please choose a smaller file.";
+        return "";
+      case 8: {
         const t = data.title.trim();
         const d = data.description.trim();
         if (t.length < 10) return "Title must be at least 10 characters.";
@@ -321,9 +330,9 @@ export function ListingWizard() {
     const err = validateStep();
     if (err) { setStepError(err); return; }
     setStepError("");
-    if (step === 7) { handleSubmit(); return; }
-    // Auto-fill title on reaching step 7
-    if (step === 6 && !data.title) {
+    if (step === 8) { handleSubmit(); return; }
+    // Auto-fill title on reaching step 8 (Publish)
+    if (step === 7 && !data.title) {
       set({ title: autoTitle(data) });
     }
     setStep((s) => s + 1);
@@ -372,7 +381,21 @@ export function ListingWizard() {
         }
       }
 
-      router.push(`/dashboard/listings/${result.id}`);
+      // Upload verification document if provided
+      if (verifyDocType && verifyFile) {
+        try {
+          const fd = new FormData();
+          fd.append("propertyId", result.id);
+          fd.append("documentType", verifyDocType);
+          fd.append("file", verifyFile);
+          if (verifyDocNumber.trim()) fd.append("documentNumber", verifyDocNumber.trim());
+          await fetch("/api/verification/documents", { method: "POST", body: fd });
+        } catch {
+          // ignore — non-blocking
+        }
+      }
+
+      router.push("/dashboard/listings");
     } catch (e) {
       setError(e instanceof ApiClientError ? e.message : "Something went wrong. Please try again.");
       setBusy(false);
@@ -713,21 +736,90 @@ export function ListingWizard() {
               </>
             )}
 
-            {/* Step 7: Publish */}
+            {/* Step 7: Verification */}
             {step === 7 && (
               <>
-                <h2 className="wizard-step-title">Step 7: Title, Description &amp; Verification</h2>
-                <p className="wizard-step-desc">Your account will be automatically linked with this listing.</p>
+                <h2 className="wizard-step-title">Step 7: Location Verification</h2>
+                <p className="wizard-step-desc">Upload a document to get a Verified badge — 3× more tenant inquiries.</p>
 
-                <div className="wizard-verify-banner">
+                <div className="wizard-verify-banner" style={{ marginBottom: "1.25rem" }}>
                   <div className="wizard-verify-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                   </div>
                   <div className="wizard-verify-content">
-                    <strong>Get a Verified Badge after publishing</strong>
-                    <p>Upload location proof (property photos, CNIC) from your Listings dashboard. Verified listings get <em>3× more inquiries</em> from tenants.</p>
+                    <strong>What documents are accepted?</strong>
+                    <p>Sale deed · Fard · Allotment letter · Electricity or gas bill — any one is enough for a Verified badge.</p>
                   </div>
                 </div>
+
+                <div className="wizard-field-label">DOCUMENT TYPE <span className="wizard-optional">optional — skip if not ready</span></div>
+                <select
+                  className="wizard-select"
+                  value={verifyDocType}
+                  onChange={e => { setVerifyDocType(e.target.value as DocumentType | ""); setVerifyFile(null); }}
+                >
+                  <option value="">Skip verification for now</option>
+                  {PROPERTY_LOCATION_DOCUMENT_TYPES.map(t => (
+                    <option key={t} value={t}>{DOCUMENT_LABELS[t]}</option>
+                  ))}
+                </select>
+
+                {verifyDocType && (
+                  <>
+                    <div className="wizard-field-label" style={{ marginTop: "1rem" }}>DOCUMENT NUMBER <span className="wizard-optional">optional</span></div>
+                    <input
+                      className="wizard-input"
+                      placeholder="Reference number (stored encrypted)"
+                      value={verifyDocNumber}
+                      onChange={e => setVerifyDocNumber(e.target.value)}
+                    />
+
+                    <div className="wizard-field-label" style={{ marginTop: "1rem" }}>FILE <span className="wizard-optional">(PDF · JPG · PNG · WEBP · Max 5 MB)</span></div>
+                    <label
+                      className="wizard-doc-drop"
+                      onDragOver={e => e.preventDefault()}
+                      onDrop={e => {
+                        e.preventDefault();
+                        const f = e.dataTransfer.files[0];
+                        if (f) { setVerifyFile(f); setVerifyTooBig(f.size > MAX_UPLOAD_BYTES); }
+                      }}
+                    >
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png,.webp"
+                        style={{ display: "none" }}
+                        onChange={e => {
+                          const f = e.target.files?.[0] ?? null;
+                          setVerifyFile(f);
+                          setVerifyTooBig(f ? f.size > MAX_UPLOAD_BYTES : false);
+                        }}
+                      />
+                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                      {verifyFile ? (
+                        <div className="wizard-doc-drop-text">
+                          <strong>{verifyFile.name}</strong>
+                          <span>{(verifyFile.size / 1024 / 1024).toFixed(1)} MB {verifyTooBig ? "— too large!" : "✓"}</span>
+                        </div>
+                      ) : (
+                        <div className="wizard-doc-drop-text">
+                          <strong>Click to select file</strong>
+                          <span>or drag &amp; drop here</span>
+                        </div>
+                      )}
+                    </label>
+                    {verifyTooBig && <p className="wizard-step-error">File exceeds 5 MB. Please choose a smaller file.</p>}
+                  </>
+                )}
+
+                <p className="wizard-hint">You can also upload verification documents later from your listing dashboard.</p>
+              </>
+            )}
+
+            {/* Step 8: Publish */}
+            {step === 8 && (
+              <>
+                <h2 className="wizard-step-title">Step 8: Title &amp; Description</h2>
+                <p className="wizard-step-desc">Your account will be automatically linked with this listing.</p>
 
                 <div className="wizard-field-label">PROPERTY LISTING TITLE</div>
                 <input
@@ -774,7 +866,7 @@ export function ListingWizard() {
                 onClick={handleContinue}
                 disabled={busy}
               >
-                {busy ? "Publishing…" : step === 7 ? "Publish Listing Free →" : "Continue →"}
+                {busy ? "Publishing…" : step === 8 ? "Publish Listing Free →" : "Continue →"}
               </button>
             </div>
           </div>

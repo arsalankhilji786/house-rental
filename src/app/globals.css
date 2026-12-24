@@ -3277,3 +3277,23 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   color: var(--accent, #632D3D);
   white-space: nowrap;
 }
+
+/* ── Wizard: document drop zone (verification step) ─────────────────────── */
+.wizard-doc-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px dashed var(--line, #E9DED8);
+  border-radius: 10px;
+  padding: 1.5rem 1rem;
+  cursor: pointer;
+  text-align: center;
+  margin-top: 0.5rem;
+  transition: border-color 0.15s, background 0.15s;
+  color: var(--text-muted, #9A8A84);
+}
+.wizard-doc-drop:hover { border-color: var(--accent, #632D3D); background: rgba(99,45,61,0.03); }
+.wizard-doc-drop-text { display: flex; flex-direction: column; gap: 0.2rem; }
+.wizard-doc-drop-text strong { font-size: 0.9rem; font-weight: 600; color: #3a2a28; }
+.wizard-doc-drop-text span  { font-size: 0.78rem; color: var(--text-muted, #9A8A84); }
