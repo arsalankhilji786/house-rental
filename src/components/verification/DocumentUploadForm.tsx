@@ -13,7 +13,7 @@ export function DocumentUploadForm({ types, propertyId }: { types: DocumentType[
 
   return (
     <form
-      className="card stack"
+      className="edit-section stack"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;

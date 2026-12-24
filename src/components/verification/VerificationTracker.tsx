@@ -20,7 +20,7 @@ export function VerificationTracker({ status, requirements }: {
   const current = { unverified: 0, pending: 1, verified: 2, rejected: 2 }[status];
 
   return (
-    <section className="card tracker">
+    <section className="tracker">
       <ol className={`steps steps-${status}`}>
         {steps.map((step, i) => (
           <li key={step} aria-current={i === current ? "step" : undefined}
