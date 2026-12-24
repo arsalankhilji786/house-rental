@@ -159,6 +159,35 @@ export async function readSignedDocument(
 
 // ─────────────────────────────── Admin ───────────────────────────────
 
+/** Listings with at least one pending location proof, oldest first. */
+export async function getPendingLocationReviews() {
+  return db.verificationDocument.findMany({
+    where: {
+      status: "pending",
+      propertyId: { not: null },
+      documentType: { in: PROPERTY_LOCATION_DOCUMENT_TYPES },
+    },
+    orderBy: { createdAt: "asc" },
+    distinct: ["propertyId"],
+    take: 50,
+    select: {
+      id: true,
+      documentType: true,
+      createdAt: true,
+      property: {
+        select: {
+          id: true,
+          title: true,
+          city: true,
+          area: true,
+          locationVerified: true,
+          lister: { select: { fullName: true, email: true } },
+        },
+      },
+    },
+  });
+}
+
 /** Everyone with at least one document waiting, longest wait first. */
 export async function getReviewQueue() {
   const pending = await db.verificationDocument.findMany({

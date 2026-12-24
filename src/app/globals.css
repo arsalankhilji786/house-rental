@@ -3297,3 +3297,30 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 .wizard-doc-drop-text { display: flex; flex-direction: column; gap: 0.2rem; }
 .wizard-doc-drop-text strong { font-size: 0.9rem; font-weight: 600; color: #3a2a28; }
 .wizard-doc-drop-text span  { font-size: 0.78rem; color: var(--text-muted, #9A8A84); }
+
+/* ── Admin: location review queue cards ─────────────────────────────────── */
+.admin-location-review-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.6rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid var(--line, #E9DED8);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  flex-wrap: wrap;
+}
+.admin-location-review-card:hover {
+  border-color: var(--accent, #632D3D);
+  box-shadow: 0 2px 8px rgba(99,45,61,0.1);
+}
+.admin-loc-info { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
+.admin-loc-info strong { font-size: 0.9rem; font-weight: 700; color: #1a0d10; }
+.admin-loc-meta { font-size: 0.78rem; color: #9a8a84; }
+.admin-loc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; flex-shrink: 0; }
+.admin-loc-doctype { font-size: 0.78rem; font-weight: 600; color: var(--accent, #632D3D); background: rgba(99,45,61,0.07); padding: 2px 8px; border-radius: 4px; }
+.admin-loc-date { font-size: 0.75rem; color: #9a8a84; }
+.admin-loc-cta { font-size: 0.8rem; font-weight: 700; color: var(--accent, #632D3D); }
