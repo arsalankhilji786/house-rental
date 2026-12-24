@@ -1003,7 +1003,7 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .messages p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .messages small { color: var(--muted); }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; margin-bottom: 1.5rem; contain: layout paint; }
-.tabs a { padding: 0.5rem 0.85rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: var(--font-weight-label); transition: background 0.15s, color 0.15s; }
+.tabs a { padding: 0.5rem 0.85rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: var(--font-weight-label); transition: background 0.15s, color 0.15s; white-space: nowrap; }
 .tabs a:hover { background: #e8f2ea; color: var(--ink); }
 .tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
 .tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.2rem; height: 1.2rem; margin-left: 0.35rem; padding: 0 0.3rem; border-radius: 999px; background: var(--bad); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 1; }
@@ -2136,9 +2136,11 @@ th, td { border-bottom-color: var(--line); }
 
 /* Language toggle */
 .language-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: 1.5px solid var(--line); border-radius: 6px;
   padding: 0.25rem 0.6rem; font-size: 0.8rem; font-weight: 600;
   color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  line-height: 1;
 }
 .language-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -2805,4 +2807,15 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   .intro-heading { font-size: clamp(1.6rem, 7vw, 2.2rem); }
   .intro-site-badge { font-size: 0.72rem; padding: 0.3rem 0.8rem; }
   .intro-type-tab { min-width: 88px; padding: 0.6rem 0.5rem; }
+}
+
+/* ── Wizard mobile: disable full-bleed so nested containers don't overflow ── */
+@media (max-width: 800px) {
+  .wizard-page-wrap {
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+  }
+  .wizard-header { border-radius: 12px 12px 0 0; }
 }
