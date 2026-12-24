@@ -3058,7 +3058,10 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   background: #2d1218;
   border-bottom: 2px solid var(--accent, #632D3D);
   overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.edit-listing-tabs::-webkit-scrollbar { display: none; }
 .edit-listing-tab {
   flex-shrink: 0;
   padding: 0.75rem 1.25rem;
