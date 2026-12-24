@@ -197,31 +197,33 @@ function WizardHeader({ step }: { step: number }) {
   const pct = Math.round((step / 6) * 100);
   return (
     <div className="wizard-header">
-      <div className="wizard-header-top">
-        <span className="wizard-free-badge">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          100% FREE PROPERTY LISTING
-        </span>
-        <div className="wizard-step-counter">
-          <span>Step {step} of 6</span>
-          <span className="wizard-pct">{pct}% Completed</span>
+      <div className="wizard-header-inner">
+        <div className="wizard-header-top">
+          <span className="wizard-free-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            100% FREE PROPERTY LISTING
+          </span>
+          <div className="wizard-step-counter">
+            <span>Step {step} of 6</span>
+            <span className="wizard-pct">{pct}% Completed</span>
+          </div>
         </div>
-      </div>
-      <h1 className="wizard-title">Post a Property on Basjao.com</h1>
-      <div className="wizard-progress">
-        <div className="wizard-progress-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="wizard-tabs">
-        {STEP_LABELS.map((label, i) => {
-          const n = i + 1;
-          const cls = n === step ? "wizard-tab wz-active" : n < step ? "wizard-tab wz-done" : "wizard-tab";
-          return (
-            <div key={n} className={cls}>
-              <span className="wizard-tab-num">{n}.</span>
-              <span className="wizard-tab-label">{label}</span>
-            </div>
-          );
-        })}
+        <h1 className="wizard-title">Post a Property on Basjao.com</h1>
+        <div className="wizard-progress">
+          <div className="wizard-progress-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <div className="wizard-tabs">
+          {STEP_LABELS.map((label, i) => {
+            const n = i + 1;
+            const cls = n === step ? "wizard-tab wz-active" : n < step ? "wizard-tab wz-done" : "wizard-tab";
+            return (
+              <div key={n} className={cls}>
+                <span className="wizard-tab-num">{n}.</span>
+                <span className="wizard-tab-label">{label}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
