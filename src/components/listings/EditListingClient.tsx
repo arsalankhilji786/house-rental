@@ -111,9 +111,15 @@ function AmenityIcon({ type }: { type: string }) {
   }
 }
 
-// ─── Details Tab ──────────────────────────────────────────────────────────────
+// ─── Details + Verification Tab ───────────────────────────────────────────────
 
-function DetailsTab({ propertyId, initial }: { propertyId: string; initial: PropertyInput }) {
+function DetailsTab({ propertyId, initial, locationVerified, locationVerifiedAt, initialProofs }: {
+  propertyId: string;
+  initial: PropertyInput;
+  locationVerified: boolean;
+  locationVerifiedAt: string | null;
+  initialProofs: Proof[];
+}) {
   const { value: initVal, unit: initUnit } = sqftToUnit(initial.areaSqFt);
   const [form, setForm] = useState({
     title: initial.title,
@@ -137,6 +143,30 @@ function DetailsTab({ propertyId, initial }: { propertyId: string; initial: Prop
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+
+  // Verification state
+  const [proofs, setProofs] = useState<Proof[]>(initialProofs);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
+  const [verifyMessage, setVerifyMessage] = useState("");
+  const [tooBig, setTooBig] = useState(false);
+  const verifyFormRef = useRef<HTMLFormElement>(null);
+
+  async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setVerifyBusy(true); setVerifyError(""); setVerifyMessage("");
+    try {
+      const fd = new FormData(e.currentTarget);
+      await api("/api/verification/documents", "POST", fd);
+      setVerifyMessage("Uploaded — waiting for location review.");
+      verifyFormRef.current?.reset();
+      setTooBig(false);
+    } catch (err) {
+      setVerifyError(err instanceof ApiClientError ? err.message : "Upload failed. Please try again.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
 
   const hasRooms = usesRoomCounts((form.propertyType || "house") as Parameters<typeof usesRoomCounts>[0]);
   const set = (patch: Partial<typeof form>) => { setSaved(false); setForm(f => ({ ...f, ...patch })); };
@@ -326,6 +356,87 @@ function DetailsTab({ propertyId, initial }: { propertyId: string; initial: Prop
           {busy ? "Saving…" : "Save Changes"}
         </button>
       </div>
+
+      {/* ── Verification (inline, same form) ── */}
+      <div className="edit-section-divider">
+        <span>Location Verification</span>
+      </div>
+
+      {/* Status banner */}
+      <div className={`edit-verify-status${locationVerified ? " evs-verified" : ""}`}>
+        <div className="edit-verify-status-icon">
+          {locationVerified ? (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          ) : (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          )}
+        </div>
+        <div>
+          <strong>{locationVerified ? "Location Verified ✓" : "Not Yet Verified"}</strong>
+          {locationVerified && locationVerifiedAt && <p>Verified since {formatDate(locationVerifiedAt)}</p>}
+          {!locationVerified && <p>Upload location proof below to get a Verified badge — 3× more tenant inquiries.</p>}
+        </div>
+      </div>
+
+      {/* Upload form */}
+      <div className="edit-section">
+        <div className="edit-section-title">Upload Location Proof</div>
+        <form ref={verifyFormRef} onSubmit={handleUpload}>
+          <input type="hidden" name="propertyId" value={propertyId} />
+
+          <div className="wizard-field-label">DOCUMENT TYPE</div>
+          <select className="wizard-select" name="documentType" required defaultValue="">
+            <option value="" disabled>Choose document type</option>
+            {PROPERTY_LOCATION_DOCUMENT_TYPES.map(t => (
+              <option key={t} value={t}>{DOCUMENT_LABELS[t as keyof typeof DOCUMENT_LABELS]}</option>
+            ))}
+          </select>
+
+          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>DOCUMENT NUMBER <span className="wizard-optional">optional</span></div>
+          <input className="wizard-input" name="documentNumber" maxLength={60} autoComplete="off" placeholder="Reference number (stored encrypted)" />
+
+          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>FILE <span className="wizard-optional">(PDF · JPG · PNG · WEBP · Max 5 MB)</span></div>
+          <input
+            type="file"
+            name="file"
+            required
+            accept=".pdf,.jpg,.jpeg,.png,.webp"
+            className="edit-verify-file-input"
+            onChange={e => setTooBig((e.target.files?.[0]?.size ?? 0) > MAX_UPLOAD_BYTES)}
+          />
+          {tooBig && <p className="wizard-step-error">File is larger than 5 MB.</p>}
+          <p className="wizard-hint">Only you and our review team can open this file.</p>
+
+          {verifyError && <div className="wizard-error" style={{ marginTop: "0.75rem" }}>{verifyError}</div>}
+          {verifyMessage && <div className="edit-saved-note" style={{ marginTop: "0.75rem" }}>✓ {verifyMessage}</div>}
+
+          <button type="submit" className="wizard-continue-btn" disabled={verifyBusy || tooBig} style={{ marginTop: "1rem" }}>
+            {verifyBusy ? "Uploading…" : "Upload for Review"}
+          </button>
+        </form>
+      </div>
+
+      {/* Upload history */}
+      {proofs.length > 0 && (
+        <div className="edit-section">
+          <div className="edit-section-title">Upload History</div>
+          <div className="edit-docs-list">
+            {proofs.map(proof => (
+              <div key={proof.id} className="edit-doc-item">
+                <div className="edit-doc-info">
+                  <strong>{DOCUMENT_LABELS[proof.documentType as keyof typeof DOCUMENT_LABELS] ?? proof.documentType}</strong>
+                  <span className="edit-doc-date">Uploaded {formatDate(proof.createdAt)}</span>
+                  {proof.rejectionReason && <p className="edit-doc-rejection">Admin note: {proof.rejectionReason}</p>}
+                </div>
+                <div className="edit-doc-actions">
+                  <span className={`edit-doc-status edst-${proof.status}`}>{proof.status.replace("_", " ")}</span>
+                  <ViewDocumentButton documentId={proof.id} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -662,12 +773,11 @@ function ScheduleTab({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type TabKey = "details" | "photos" | "verify" | "schedule";
+type TabKey = "details" | "photos" | "schedule";
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "details",  label: "Details" },
+  { key: "details",  label: "Details & Verification" },
   { key: "photos",   label: "Photos" },
-  { key: "verify",   label: "Verification" },
   { key: "schedule", label: "Schedule" },
 ];
 
@@ -711,9 +821,8 @@ export function EditListingClient({ property, initial, proofs, viewingSlots }: E
 
       {/* Body */}
       <div className="edit-listing-body">
-        {tab === "details"  && <DetailsTab propertyId={property.id} initial={initial} />}
+        {tab === "details"  && <DetailsTab propertyId={property.id} initial={initial} locationVerified={property.locationVerified} locationVerifiedAt={property.locationVerifiedAt} initialProofs={proofs} />}
         {tab === "photos"   && <PhotosTab propertyId={property.id} initialImages={property.images} />}
-        {tab === "verify"   && <VerifyTab propertyId={property.id} locationVerified={property.locationVerified} locationVerifiedAt={property.locationVerifiedAt} initialProofs={proofs} />}
         {tab === "schedule" && <ScheduleTab propertyId={property.id} available={property.availabilityStatus === "available"} viewingSlots={viewingSlots} />}
       </div>
     </div>
