@@ -2774,3 +2774,35 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   .city-sel-panel { left: -1rem; width: calc(100vw - 2rem); }
   .city-sel-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ── Hero (intro) mobile overrides ─────────────────────────────────────────────
+   These MUST live after the base .intro-* rules (which were appended at the
+   bottom of the file) so the cascade picks them up on small screens.          */
+@media (max-width: 800px) {
+  /* restore full-bleed hero — undo old intro mobile overrides from line ~1925 */
+  .intro { margin-bottom: 1rem; background: #1A0D10; border-radius: 0; padding: 0; }
+  .intro-inner { padding: 2rem 1rem 1.25rem; }
+  .intro-heading { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+  .intro-subtext { display: none; }
+  /* tabs: scroll left-to-right instead of centered (centered clips left side) */
+  .intro-type-tabs { gap: 0.4rem; margin: 1.25rem 0; justify-content: flex-start; }
+  .intro-type-tab { min-width: 100px; padding: 0.7rem 0.75rem; }
+  .intro-type-tab span { display: none; }
+  /* search form: single column, hide property-type field */
+  .intro-search-form { grid-template-columns: 1fr; }
+  .intro-search-field:nth-child(2) { display: none; }
+  .intro-search-btn { justify-content: center; }
+  .intro-popular { display: none; }
+  .intro-trust-bar { flex-wrap: wrap; gap: 0.4rem; padding: 0.75rem 1rem; }
+  .intro-trust-item span { display: none; }
+  .intro-list-link { display: none; }
+  /* city-sel panel: fixed to viewport so it cannot overflow horizontally */
+  .city-sel-panel { position: fixed; top: 76px; left: 0.75rem; right: 0.75rem; width: auto; min-width: 0; }
+}
+@media (max-width: 540px) {
+  .intro { margin-bottom: 0.75rem; }
+  .intro-inner { padding: 1.75rem 0.75rem 1rem; }
+  .intro-heading { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+  .intro-site-badge { font-size: 0.72rem; padding: 0.3rem 0.8rem; }
+  .intro-type-tab { min-width: 88px; padding: 0.6rem 0.5rem; }
+}
