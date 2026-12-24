@@ -16,7 +16,7 @@ const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-inter",
   weight: "100 900",
-  display: "swap",
+  display: "optional",
   adjustFontFallback: "Arial",
 });
 
@@ -24,7 +24,7 @@ const plusJakarta = localFont({
   src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-plus-jakarta",
   weight: "200 800",
-  display: "swap",
+  display: "optional",
   adjustFontFallback: "Arial",
 });
 
