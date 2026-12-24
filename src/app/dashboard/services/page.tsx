@@ -12,14 +12,14 @@ export default async function ListServicesPage() {
   const categories = Object.entries(SERVICE_CATEGORIES);
 
   return (
-    <section className="page">
+    <section className="page page-wide">
       <header className="explore-heading">
         <span className="eyebrow">Home Services</span>
         <h1>List Your Services on Basjao</h1>
         <p>Reach thousands of tenants looking for trusted home service providers across Pakistan.</p>
       </header>
 
-      <div className="narrow stack" style={{ maxWidth: 640, margin: "0 auto" }}>
+      <div className="narrow stack" style={{ maxWidth: 860, margin: "0 auto" }}>
         <div className="card stack" style={{ padding: "2rem" }}>
           <h2>How it works</h2>
           <ol style={{ paddingLeft: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
