@@ -3091,31 +3091,39 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 /* ── Tabs ── */
 .edit-listing-tabs {
   display: flex;
-  background: #2d1218;
-  border-bottom: 2px solid var(--accent, #632D3D);
+  background: #22101A;
+  border-bottom: 2px solid rgba(99,45,61,0.6);
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  padding: 0 1.5rem;
+  gap: 0.25rem;
 }
 .edit-listing-tabs::-webkit-scrollbar { display: none; }
 .edit-listing-tab {
   flex-shrink: 0;
-  padding: 0.75rem 1.25rem;
+  padding: 0.7rem 1rem;
   font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--highlight, #D5B99B);
+  letter-spacing: 0.03em;
+  color: rgba(213,185,155,0.55);
   background: none;
   border: none;
+  border-radius: 6px 6px 0 0;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
-.edit-listing-tab:hover { color: #fff; }
+.edit-listing-tab:hover {
+  color: rgba(213,185,155,0.9);
+  background: rgba(255,255,255,0.05);
+}
 .edit-listing-tab.elt-active {
   color: #fff;
+  font-weight: 700;
+  background: rgba(255,255,255,0.09);
   border-bottom-color: var(--highlight, #D5B99B);
 }
 
