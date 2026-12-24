@@ -3064,9 +3064,11 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 .edit-section {
   background: #fff;
   border: 1px solid var(--line, #E9DED8);
-  border-radius: 10px;
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1.25rem;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0 1.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
 .edit-section-title {
   font-size: 0.72rem;
@@ -3074,9 +3076,10 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent, #632D3D);
-  margin-bottom: 1rem;
-  padding-bottom: 0.6rem;
+  background: var(--paper, #FAF5EF);
   border-bottom: 1px solid var(--line, #E9DED8);
+  padding: 0.75rem 1.5rem;
+  margin: 0 -1.5rem 1.25rem;
 }
 
 /* ── Property Type Grid ── */
@@ -3244,7 +3247,8 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 /* ── Mobile adjustments ── */
 @media (max-width: 600px) {
   .edit-listing-body { padding: 1rem; }
-  .edit-section { padding: 1rem; }
+  .edit-section { padding: 0 1rem 1rem; }
+  .edit-section-title { padding: 0.65rem 1rem; margin: 0 -1rem 1rem; }
   .edit-type-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
   .edit-schedule-add-form { grid-template-columns: 1fr; }
   .edit-slot-item, .edit-doc-item { flex-direction: column; }
