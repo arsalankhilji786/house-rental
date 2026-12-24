@@ -3005,7 +3005,6 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   width: 100%;
   margin: 0 auto 3rem;
 }
-
 /* ── Header ── */
 .edit-listing-header {
   background: linear-gradient(135deg, var(--accent-dark, #45202C) 0%, #1A0D10 100%);
@@ -3083,6 +3082,8 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 
 /* ── Body ── */
 .edit-listing-body {
+  max-width: 860px;
+  margin: 0 auto;
   background: var(--paper, #FAF5EF);
   border-radius: 0 0 14px 14px;
   padding: 1.75rem;
