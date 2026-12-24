@@ -111,112 +111,71 @@ function AmenityIcon({ type }: { type: string }) {
   }
 }
 
-// ─── Details Tab ──────────────────────────────────────────────────────────────
+// ─── Shared form state type ───────────────────────────────────────────────────
 
-function DetailsTab({ propertyId, initial }: {
-  propertyId: string;
-  initial: PropertyInput;
-}) {
-  const { value: initVal, unit: initUnit } = sqftToUnit(initial.areaSqFt);
-  const [form, setForm] = useState({
-    title: initial.title,
-    description: initial.description,
-    propertyType: initial.propertyType,
-    city: initial.city,
-    area: initial.area,
-    address: initial.address,
-    latitude: initial.latitude?.toString() ?? "",
-    longitude: initial.longitude?.toString() ?? "",
-    areaValue: initVal,
-    areaUnit: initUnit as "marla" | "kanal" | "sqft" | "sqyd",
-    bedrooms: initial.bedrooms.toString(),
-    bathrooms: initial.bathrooms.toString(),
-    monthlyRent: initial.monthlyRent.toString(),
-    securityDeposit: initial.securityDeposit.toString(),
-    advanceAmount: initial.advanceAmount.toString(),
-    advanceTerms: initial.advanceTerms ?? "",
-    amenities: initial.amenities as string[],
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
+type FormState = {
+  title: string; description: string;
+  propertyType: PropertyInput["propertyType"]; city: PropertyInput["city"];
+  area: string; address: string; latitude: string; longitude: string;
+  areaValue: string; areaUnit: "marla" | "kanal" | "sqft" | "sqyd";
+  bedrooms: string; bathrooms: string;
+  monthlyRent: string; securityDeposit: string; advanceAmount: string; advanceTerms: string;
+  amenities: string[];
+};
 
-  const hasRooms = usesRoomCounts((form.propertyType || "house") as Parameters<typeof usesRoomCounts>[0]);
-  const set = (patch: Partial<typeof form>) => { setSaved(false); setForm(f => ({ ...f, ...patch })); };
-  const toggleAmenity = (key: string) => set({
-    amenities: form.amenities.includes(key)
-      ? form.amenities.filter(a => a !== key)
-      : [...form.amenities, key],
-  });
+type SectionProps = {
+  form: FormState;
+  set: (patch: Partial<FormState>) => void;
+  busy: boolean; error: string; saved: boolean;
+  onSave: () => void;
+};
 
-  async function handleSave() {
-    setBusy(true); setError(""); setSaved(false);
-    try {
-      await api(`/api/properties/${propertyId}`, "PATCH", {
-        title: form.title.trim(),
-        description: form.description.trim(),
-        propertyType: form.propertyType,
-        city: form.city,
-        area: form.area.trim(),
-        address: form.address.trim(),
-        latitude: form.latitude ? parseFloat(form.latitude) : null,
-        longitude: form.longitude ? parseFloat(form.longitude) : null,
-        monthlyRent: parseInt(form.monthlyRent, 10),
-        securityDeposit: parseInt(form.securityDeposit, 10) || 0,
-        advanceAmount: parseInt(form.advanceAmount, 10) || 0,
-        advanceTerms: form.advanceTerms.trim() || "",
-        bedrooms: hasRooms ? parseInt(form.bedrooms, 10) || 0 : 0,
-        bathrooms: hasRooms ? parseInt(form.bathrooms, 10) || 0 : 0,
-        areaSqFt: Math.max(50, areaToSqft(form.areaValue, form.areaUnit)),
-        amenities: form.amenities,
-      });
-      setSaved(true);
-    } catch (e) {
-      setError(e instanceof ApiClientError ? e.message : "Could not save. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
+function SaveRow({ busy, error, saved, onSave }: Pick<SectionProps, "busy"|"error"|"saved"|"onSave">) {
   return (
-    <div className="edit-details-wrap">
+    <div className="edit-actions-row">
+      {error && <div className="wizard-error">{error}</div>}
+      {saved && <div className="edit-saved-note">✓ Changes saved successfully.</div>}
+      <button type="button" className="wizard-continue-btn" onClick={onSave} disabled={busy}>
+        {busy ? "Saving…" : "Save Changes"}
+      </button>
+    </div>
+  );
+}
 
-      {/* Listing Info */}
+// ─── Listing Info tab ─────────────────────────────────────────────────────────
+
+function ListingInfoTab({ form, set, busy, error, saved, onSave }: SectionProps) {
+  return (
+    <div>
       <div className="edit-section">
         <div className="edit-section-title">Listing Info</div>
         <div className="wizard-field-label">TITLE</div>
-        <input
-          className="wizard-input"
-          value={form.title}
-          maxLength={140}
-          onChange={e => set({ title: e.target.value })}
-        />
+        <input className="wizard-input" value={form.title} maxLength={140} onChange={e => set({ title: e.target.value })} />
         <div className="wizard-field-label" style={{ marginTop: "1rem" }}>DESCRIPTION</div>
-        <textarea
-          className="wizard-textarea"
-          rows={5}
-          value={form.description}
-          maxLength={5000}
-          onChange={e => set({ description: e.target.value })}
-        />
+        <textarea className="wizard-textarea" rows={6} value={form.description} maxLength={5000} onChange={e => set({ description: e.target.value })} />
         <p className="wizard-hint">Minimum 30 characters ({form.description.length}/5000)</p>
       </div>
+      <SaveRow busy={busy} error={error} saved={saved} onSave={onSave} />
+    </div>
+  );
+}
 
-      {/* Location */}
+// ─── Location tab ─────────────────────────────────────────────────────────────
+
+function LocationTab({ form, set, busy, error, saved, onSave }: SectionProps) {
+  return (
+    <div>
       <div className="edit-section">
         <div className="edit-section-title">Location</div>
         <div className="wizard-field-label">CITY</div>
-        <select className="wizard-select" value={form.city} onChange={e => set({ city: e.target.value as typeof form.city })}>
+        <select className="wizard-select" value={form.city} onChange={e => set({ city: e.target.value as FormState["city"] })}>
           {CITIES.map(c => <option key={c}>{c}</option>)}
         </select>
-
         <div className="wizard-field-label" style={{ marginTop: "1rem" }}>SOCIETY / AREA</div>
         <input className="wizard-input" value={form.area} maxLength={120} onChange={e => set({ area: e.target.value })} />
-
         <div className="wizard-field-label" style={{ marginTop: "1rem" }}>STREET ADDRESS</div>
         <input className="wizard-input" value={form.address} maxLength={300} onChange={e => set({ address: e.target.value })} />
         <p className="wizard-hint">Only you and Basjao admins can see the full address.</p>
-
         <div className="wizard-latlong-row">
           <div>
             <div className="wizard-field-label">LATITUDE <span className="wizard-optional">optional</span></div>
@@ -229,22 +188,27 @@ function DetailsTab({ propertyId, initial }: {
         </div>
         <p className="wizard-hint">Google Maps → right-click on exact location → &ldquo;Copy coordinates&rdquo;</p>
       </div>
+      <SaveRow busy={busy} error={error} saved={saved} onSave={onSave} />
+    </div>
+  );
+}
 
-      {/* Property Details */}
+// ─── Property Details tab ─────────────────────────────────────────────────────
+
+function PropertyDetailsTab({ form, set, busy, error, saved, onSave }: SectionProps) {
+  const hasRooms = usesRoomCounts((form.propertyType || "house") as Parameters<typeof usesRoomCounts>[0]);
+  return (
+    <div>
       <div className="edit-section">
         <div className="edit-section-title">Property Details</div>
         <div className="wizard-field-label">PROPERTY TYPE</div>
         <div className="edit-type-grid">
           {Object.entries(PROPERTY_TYPES).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
+            <button key={value} type="button"
               className={`edit-type-btn${form.propertyType === value ? " wz-sel" : ""}`}
-              onClick={() => set({ propertyType: value as PropertyInput["propertyType"] })}
-            >{label}</button>
+              onClick={() => set({ propertyType: value as FormState["propertyType"] })}>{label}</button>
           ))}
         </div>
-
         <div className="wizard-row-2" style={{ marginTop: "1.25rem" }}>
           <div>
             <div className="wizard-field-label">AREA VALUE</div>
@@ -252,12 +216,11 @@ function DetailsTab({ propertyId, initial }: {
           </div>
           <div>
             <div className="wizard-field-label">AREA UNIT</div>
-            <select className="wizard-select" value={form.areaUnit} onChange={e => set({ areaUnit: e.target.value as typeof form.areaUnit })}>
+            <select className="wizard-select" value={form.areaUnit} onChange={e => set({ areaUnit: e.target.value as FormState["areaUnit"] })}>
               {AREA_UNITS.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
             </select>
           </div>
         </div>
-
         {hasRooms && (
           <div className="wizard-row-2" style={{ marginTop: "1rem" }}>
             <div>
@@ -275,8 +238,16 @@ function DetailsTab({ propertyId, initial }: {
           </div>
         )}
       </div>
+      <SaveRow busy={busy} error={error} saved={saved} onSave={onSave} />
+    </div>
+  );
+}
 
-      {/* Pricing */}
+// ─── Pricing tab ──────────────────────────────────────────────────────────────
+
+function PricingTab({ form, set, busy, error, saved, onSave }: SectionProps) {
+  return (
+    <div>
       <div className="edit-section">
         <div className="edit-section-title">Pricing</div>
         <div className="wizard-field-label">MONTHLY RENT (PKR)</div>
@@ -284,7 +255,6 @@ function DetailsTab({ propertyId, initial }: {
           <span className="wizard-price-prefix">PKR</span>
           <input className="wizard-input wizard-price-input" type="number" min="1000" placeholder="85000" value={form.monthlyRent} onChange={e => set({ monthlyRent: e.target.value })} />
         </div>
-
         <div className="wizard-row-2" style={{ marginTop: "1.25rem" }}>
           <div>
             <div className="wizard-field-label">SECURITY DEPOSIT (PKR)</div>
@@ -295,24 +265,33 @@ function DetailsTab({ propertyId, initial }: {
             <input className="wizard-input" type="number" min="0" placeholder="0" value={form.advanceAmount} onChange={e => set({ advanceAmount: e.target.value })} />
           </div>
         </div>
-
         <div style={{ marginTop: "1rem" }}>
           <div className="wizard-field-label">ADVANCE TERMS <span className="wizard-optional">optional</span></div>
           <input className="wizard-input" placeholder="e.g. 2 months advance adjusted against rent" value={form.advanceTerms} onChange={e => set({ advanceTerms: e.target.value })} />
         </div>
       </div>
+      <SaveRow busy={busy} error={error} saved={saved} onSave={onSave} />
+    </div>
+  );
+}
 
-      {/* Amenities */}
+// ─── Features tab ─────────────────────────────────────────────────────────────
+
+function FeaturesTab({ form, set, busy, error, saved, onSave }: SectionProps) {
+  const toggleAmenity = (key: string) => set({
+    amenities: form.amenities.includes(key)
+      ? form.amenities.filter(a => a !== key)
+      : [...form.amenities, key],
+  });
+  return (
+    <div>
       <div className="edit-section">
         <div className="edit-section-title">Features &amp; Utilities</div>
         <div className="wizard-amenity-grid">
           {Object.entries(AMENITY_META).map(([key, meta]) => (
-            <button
-              key={key}
-              type="button"
+            <button key={key} type="button"
               className={`wizard-amenity-card${form.amenities.includes(key) ? " wz-sel" : ""}`}
-              onClick={() => toggleAmenity(key)}
-            >
+              onClick={() => toggleAmenity(key)}>
               <span className="wizard-amenity-icon"><AmenityIcon type={key} /></span>
               <span className="wizard-amenity-label">{meta.label}</span>
               <span className="wizard-amenity-desc">{meta.desc}</span>
@@ -320,15 +299,7 @@ function DetailsTab({ propertyId, initial }: {
           ))}
         </div>
       </div>
-
-      {/* Save */}
-      <div className="edit-actions-row">
-        {error && <div className="wizard-error">{error}</div>}
-        {saved && <div className="edit-saved-note">✓ Changes saved successfully.</div>}
-        <button type="button" className="wizard-continue-btn" onClick={handleSave} disabled={busy}>
-          {busy ? "Saving…" : "Save Changes"}
-        </button>
-      </div>
+      <SaveRow busy={busy} error={error} saved={saved} onSave={onSave} />
     </div>
   );
 }
@@ -665,17 +636,80 @@ function ScheduleTab({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type TabKey = "details" | "verification" | "photos" | "schedule";
+type TabKey = "listing-info" | "location" | "property-details" | "pricing" | "features" | "verification" | "photos" | "schedule";
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "details",      label: "Details" },
-  { key: "verification", label: "Verification" },
-  { key: "photos",       label: "Photos" },
-  { key: "schedule",     label: "Schedule" },
+  { key: "listing-info",     label: "Listing Info" },
+  { key: "location",         label: "Location" },
+  { key: "property-details", label: "Property Details" },
+  { key: "pricing",          label: "Pricing" },
+  { key: "features",         label: "Features" },
+  { key: "verification",     label: "Verification" },
+  { key: "photos",           label: "Photos" },
+  { key: "schedule",         label: "Schedule" },
 ];
 
 export function EditListingClient({ property, initial, proofs, viewingSlots }: EditListingClientProps) {
-  const [tab, setTab] = useState<TabKey>("details");
+  const [tab, setTab] = useState<TabKey>("listing-info");
+
+  // ── Shared property form state ──
+  const { value: initVal, unit: initUnit } = sqftToUnit(initial.areaSqFt);
+  const [form, setFormRaw] = useState<FormState>({
+    title: initial.title,
+    description: initial.description,
+    propertyType: initial.propertyType,
+    city: initial.city,
+    area: initial.area,
+    address: initial.address,
+    latitude: initial.latitude?.toString() ?? "",
+    longitude: initial.longitude?.toString() ?? "",
+    areaValue: initVal,
+    areaUnit: initUnit as FormState["areaUnit"],
+    bedrooms: initial.bedrooms.toString(),
+    bathrooms: initial.bathrooms.toString(),
+    monthlyRent: initial.monthlyRent.toString(),
+    securityDeposit: initial.securityDeposit.toString(),
+    advanceAmount: initial.advanceAmount.toString(),
+    advanceTerms: initial.advanceTerms ?? "",
+    amenities: initial.amenities as string[],
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  const hasRooms = usesRoomCounts((form.propertyType || "house") as Parameters<typeof usesRoomCounts>[0]);
+  const set = (patch: Partial<FormState>) => { setSaved(false); setFormRaw(f => ({ ...f, ...patch })); };
+
+  async function handleSave() {
+    setBusy(true); setError(""); setSaved(false);
+    try {
+      await api(`/api/properties/${property.id}`, "PATCH", {
+        title: form.title.trim(),
+        description: form.description.trim(),
+        propertyType: form.propertyType,
+        city: form.city,
+        area: form.area.trim(),
+        address: form.address.trim(),
+        latitude: form.latitude ? parseFloat(form.latitude) : null,
+        longitude: form.longitude ? parseFloat(form.longitude) : null,
+        monthlyRent: parseInt(form.monthlyRent, 10),
+        securityDeposit: parseInt(form.securityDeposit, 10) || 0,
+        advanceAmount: parseInt(form.advanceAmount, 10) || 0,
+        advanceTerms: form.advanceTerms.trim() || "",
+        bedrooms: hasRooms ? parseInt(form.bedrooms, 10) || 0 : 0,
+        bathrooms: hasRooms ? parseInt(form.bathrooms, 10) || 0 : 0,
+        areaSqFt: Math.max(50, areaToSqft(form.areaValue, form.areaUnit)),
+        amenities: form.amenities,
+      });
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof ApiClientError ? e.message : "Could not save. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const sectionProps: SectionProps = { form, set, busy, error, saved, onSave: handleSave };
 
   return (
     <div className="edit-listing-wrap">
@@ -701,12 +735,9 @@ export function EditListingClient({ property, initial, proofs, viewingSlots }: E
       {/* Tab bar */}
       <div className="edit-listing-tabs">
         {TABS.map(t => (
-          <button
-            key={t.key}
-            type="button"
+          <button key={t.key} type="button"
             className={`edit-listing-tab${tab === t.key ? " elt-active" : ""}`}
-            onClick={() => setTab(t.key)}
-          >
+            onClick={() => setTab(t.key)}>
             {t.label}
           </button>
         ))}
@@ -714,10 +745,14 @@ export function EditListingClient({ property, initial, proofs, viewingSlots }: E
 
       {/* Body */}
       <div className="edit-listing-body">
-        {tab === "details"      && <DetailsTab propertyId={property.id} initial={initial} />}
-        {tab === "verification" && <VerifyTab propertyId={property.id} locationVerified={property.locationVerified} locationVerifiedAt={property.locationVerifiedAt} initialProofs={proofs} />}
-        {tab === "photos"       && <PhotosTab propertyId={property.id} initialImages={property.images} />}
-        {tab === "schedule"     && <ScheduleTab propertyId={property.id} available={property.availabilityStatus === "available"} viewingSlots={viewingSlots} />}
+        {tab === "listing-info"     && <ListingInfoTab {...sectionProps} />}
+        {tab === "location"         && <LocationTab {...sectionProps} />}
+        {tab === "property-details" && <PropertyDetailsTab {...sectionProps} />}
+        {tab === "pricing"          && <PricingTab {...sectionProps} />}
+        {tab === "features"         && <FeaturesTab {...sectionProps} />}
+        {tab === "verification"     && <VerifyTab propertyId={property.id} locationVerified={property.locationVerified} locationVerifiedAt={property.locationVerifiedAt} initialProofs={proofs} />}
+        {tab === "photos"           && <PhotosTab propertyId={property.id} initialImages={property.images} />}
+        {tab === "schedule"         && <ScheduleTab propertyId={property.id} available={property.availabilityStatus === "available"} viewingSlots={viewingSlots} />}
       </div>
     </div>
   );

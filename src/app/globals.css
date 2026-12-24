@@ -3003,7 +3003,6 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 
 .edit-listing-wrap {
   width: 100%;
-  max-width: 860px;
   margin: 0 auto 3rem;
 }
 
