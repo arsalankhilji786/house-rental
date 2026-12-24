@@ -151,9 +151,9 @@ function ListingInfoTab({ form, set, busy, error, saved, onSave }: SectionProps)
     <div>
       <div className="edit-section">
         <div className="edit-section-title">Listing Info</div>
-        <div className="wizard-field-label">TITLE</div>
+        <div className="wizard-field-label">Title</div>
         <input className="wizard-input" value={form.title} maxLength={140} onChange={e => set({ title: e.target.value })} />
-        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>DESCRIPTION</div>
+        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>Description</div>
         <textarea className="wizard-textarea" rows={6} value={form.description} maxLength={5000} onChange={e => set({ description: e.target.value })} />
         <p className="wizard-hint">Minimum 30 characters ({form.description.length}/5000)</p>
       </div>
@@ -169,22 +169,22 @@ function LocationTab({ form, set, busy, error, saved, onSave }: SectionProps) {
     <div>
       <div className="edit-section">
         <div className="edit-section-title">Location</div>
-        <div className="wizard-field-label">CITY</div>
+        <div className="wizard-field-label">City</div>
         <select className="wizard-select" value={form.city} onChange={e => set({ city: e.target.value as FormState["city"] })}>
           {CITIES.map(c => <option key={c}>{c}</option>)}
         </select>
-        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>SOCIETY / AREA</div>
+        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>Society / Area</div>
         <input className="wizard-input" value={form.area} maxLength={120} onChange={e => set({ area: e.target.value })} />
-        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>STREET ADDRESS</div>
+        <div className="wizard-field-label" style={{ marginTop: "1rem" }}>Street Address</div>
         <input className="wizard-input" value={form.address} maxLength={300} onChange={e => set({ address: e.target.value })} />
         <p className="wizard-hint">Only you and Basjao admins can see the full address.</p>
         <div className="wizard-latlong-row">
           <div>
-            <div className="wizard-field-label">LATITUDE <span className="wizard-optional">optional</span></div>
+            <div className="wizard-field-label">Latitude <span className="wizard-optional">optional</span></div>
             <input className="wizard-input" type="number" step="any" placeholder="31.5204" value={form.latitude} onChange={e => set({ latitude: e.target.value })} />
           </div>
           <div>
-            <div className="wizard-field-label">LONGITUDE <span className="wizard-optional">optional</span></div>
+            <div className="wizard-field-label">Longitude <span className="wizard-optional">optional</span></div>
             <input className="wizard-input" type="number" step="any" placeholder="74.3587" value={form.longitude} onChange={e => set({ longitude: e.target.value })} />
           </div>
         </div>
@@ -203,7 +203,7 @@ function PropertyDetailsTab({ form, set, busy, error, saved, onSave }: SectionPr
     <div>
       <div className="edit-section">
         <div className="edit-section-title">Property Details</div>
-        <div className="wizard-field-label">PROPERTY TYPE</div>
+        <div className="wizard-field-label">Property Type</div>
         <div className="edit-type-grid">
           {Object.entries(PROPERTY_TYPES).map(([value, label]) => (
             <button key={value} type="button"
@@ -213,11 +213,11 @@ function PropertyDetailsTab({ form, set, busy, error, saved, onSave }: SectionPr
         </div>
         <div className="wizard-row-2" style={{ marginTop: "1.25rem" }}>
           <div>
-            <div className="wizard-field-label">AREA VALUE</div>
+            <div className="wizard-field-label">Area Value</div>
             <input className="wizard-input" type="number" min="1" placeholder="e.g. 10" value={form.areaValue} onChange={e => set({ areaValue: e.target.value })} />
           </div>
           <div>
-            <div className="wizard-field-label">AREA UNIT</div>
+            <div className="wizard-field-label">Area Unit</div>
             <select className="wizard-select" value={form.areaUnit} onChange={e => set({ areaUnit: e.target.value as FormState["areaUnit"] })}>
               {AREA_UNITS.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
             </select>
@@ -226,13 +226,13 @@ function PropertyDetailsTab({ form, set, busy, error, saved, onSave }: SectionPr
         {hasRooms && (
           <div className="wizard-row-2" style={{ marginTop: "1rem" }}>
             <div>
-              <div className="wizard-field-label">BEDROOMS</div>
+              <div className="wizard-field-label">Bedrooms</div>
               <select className="wizard-select" value={form.bedrooms} onChange={e => set({ bedrooms: e.target.value })}>
                 {Array.from({ length: 11 }, (_, i) => <option key={i} value={i}>{i === 0 ? "Studio" : `${i} Bed${i > 1 ? "s" : ""}`}</option>)}
               </select>
             </div>
             <div>
-              <div className="wizard-field-label">BATHROOMS</div>
+              <div className="wizard-field-label">Bathrooms</div>
               <select className="wizard-select" value={form.bathrooms} onChange={e => set({ bathrooms: e.target.value })}>
                 {Array.from({ length: 11 }, (_, i) => <option key={i} value={i}>{i} Bath{i !== 1 ? "s" : ""}</option>)}
               </select>
@@ -252,23 +252,23 @@ function PricingTab({ form, set, busy, error, saved, onSave }: SectionProps) {
     <div>
       <div className="edit-section">
         <div className="edit-section-title">Pricing</div>
-        <div className="wizard-field-label">MONTHLY RENT (PKR)</div>
+        <div className="wizard-field-label">Monthly Rent (PKR)</div>
         <div className="wizard-price-wrap">
           <span className="wizard-price-prefix">PKR</span>
           <input className="wizard-input wizard-price-input" type="number" min="1000" placeholder="85000" value={form.monthlyRent} onChange={e => set({ monthlyRent: e.target.value })} />
         </div>
         <div className="wizard-row-2" style={{ marginTop: "1.25rem" }}>
           <div>
-            <div className="wizard-field-label">SECURITY DEPOSIT (PKR)</div>
+            <div className="wizard-field-label">Security Deposit (PKR)</div>
             <input className="wizard-input" type="number" min="0" placeholder="0" value={form.securityDeposit} onChange={e => set({ securityDeposit: e.target.value })} />
           </div>
           <div>
-            <div className="wizard-field-label">ADVANCE AMOUNT (PKR) <span className="wizard-optional">optional</span></div>
+            <div className="wizard-field-label">Advance Amount (PKR) <span className="wizard-optional">optional</span></div>
             <input className="wizard-input" type="number" min="0" placeholder="0" value={form.advanceAmount} onChange={e => set({ advanceAmount: e.target.value })} />
           </div>
         </div>
         <div style={{ marginTop: "1rem" }}>
-          <div className="wizard-field-label">ADVANCE TERMS <span className="wizard-optional">optional</span></div>
+          <div className="wizard-field-label">Advance Terms <span className="wizard-optional">optional</span></div>
           <input className="wizard-input" placeholder="e.g. 2 months advance adjusted against rent" value={form.advanceTerms} onChange={e => set({ advanceTerms: e.target.value })} />
         </div>
       </div>
@@ -472,7 +472,7 @@ function VerifyTab({
         <form ref={formRef} onSubmit={handleUpload}>
           <input type="hidden" name="propertyId" value={propertyId} />
 
-          <div className="wizard-field-label">DOCUMENT TYPE</div>
+          <div className="wizard-field-label">Document Type</div>
           <select className="wizard-select" name="documentType" required defaultValue="">
             <option value="" disabled>Choose document type</option>
             {PROPERTY_LOCATION_DOCUMENT_TYPES.map(t => (
@@ -480,10 +480,10 @@ function VerifyTab({
             ))}
           </select>
 
-          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>DOCUMENT NUMBER <span className="wizard-optional">optional</span></div>
+          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>Document Number <span className="wizard-optional">optional</span></div>
           <input className="wizard-input" name="documentNumber" maxLength={60} autoComplete="off" placeholder="Reference number (stored encrypted)" />
 
-          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>FILE</div>
+          <div className="wizard-field-label" style={{ marginTop: "1rem" }}>File</div>
           <div className="edit-verify-file-row">
             <input
               type="file"
@@ -582,7 +582,7 @@ function ScheduleTab({
         {available ? (
           <form ref={formRef} onSubmit={handleAddSlot} className="edit-schedule-add-form">
             <div>
-              <div className="wizard-field-label">DATE &amp; TIME (Pakistan Standard Time)</div>
+              <div className="wizard-field-label">Date &amp; Time (Pakistan Standard Time)</div>
               <input className="wizard-input" type="datetime-local" name="startAt" required />
             </div>
             <button type="submit" className="wizard-continue-btn" disabled={busy} style={{ alignSelf: "flex-end" }}>
