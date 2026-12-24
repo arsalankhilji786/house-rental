@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const ADMIN_TABS = [
-  { href: "/admin", label: "Review queue" },
+  { href: "/admin", label: "Review queue", exact: true },
   { href: "/admin/listings", label: "Listings" },
   { href: "/admin/flags", label: "Reported" },
   { href: "/admin/users", label: "Users" },
