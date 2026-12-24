@@ -53,11 +53,11 @@ export function MobileAppNavigation({ role, locale = "en" }: { role: UserRole | 
               href: role === "tenant" ? "/dashboard/saved" : "/login?next=%2Fdashboard%2Fsaved",
             } satisfies NavigationItem]
           : []),
-        ...(role !== "tenant"
+        ...(role && role !== "tenant"
           ? [{
               id: "personal",
               label: s.common.myListings,
-              href: role ? "/dashboard/listings" : "/login?next=%2Fdashboard%2Flistings",
+              href: "/dashboard/listings",
             } satisfies NavigationItem]
           : []),
         {
