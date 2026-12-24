@@ -8,10 +8,8 @@ import { SearchResultLink } from "@/components/SearchResultLink";
 import { ListerSwitch, SearchFilters } from "@/components/SearchFilters";
 import { MapListToggle } from "@/components/property/MapListToggle";
 import { AdSlot } from "@/components/AdSlot";
-import { CITIES, PROPERTY_TYPES } from "@/lib/constants";
-import { mediaUrl } from "@/lib/format";
+import { CITIES } from "@/lib/constants";
 import { searchHref } from "@/lib/search-url";
-import { getLocale, t } from "@/lib/i18n";
 import { env } from "@/server/env";
 import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
@@ -111,8 +109,6 @@ export default async function HomePage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const locale = await getLocale();
-  const s = t(locale);
   const filters = searchSchema.parse(params);
   const initialView = params.view === "map" ? "map" : "list";
   const hasSearchFilters = Boolean(
@@ -121,8 +117,6 @@ export default async function HomePage({ searchParams }: {
   );
   const resultPage = hasSearchFilters ? filters.page : 1;
   const { items, total, page, pages, mapPoints, mapTruncated } = await search({ ...filters, page: resultPage });
-  const heroProperty = items.find((property) => property.images[0]);
-  const heroImage = heroProperty?.images[0];
   const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -145,18 +139,15 @@ export default async function HomePage({ searchParams }: {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
       />
       <section className="intro">
-        {heroImage && heroProperty && (
-          <Image
-            className="intro-photo"
-            src={mediaUrl(heroImage)}
-            alt={`${PROPERTY_TYPES[heroProperty.propertyType]} for rent in ${heroProperty.area}, ${heroProperty.city}`}
-            fill
-            sizes="100vw"
-            quality={55}
-            loading="eager"
-            fetchPriority="high"
-          />
-        )}
+        <Image
+          className="intro-photo"
+          src="/hero-bg.jpg"
+          alt="Rental property in Pakistan"
+          fill
+          sizes="100vw"
+          quality={65}
+          priority
+        />
 
         <div className="intro-inner">
           <span className="intro-site-badge">

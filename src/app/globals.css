@@ -2498,14 +2498,14 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   padding: 0.4rem 1.1rem;
   margin-bottom: 1.5rem;
   border-radius: 999px;
-  background: rgba(100, 200, 170, 0.12);
-  border: 1px solid rgba(100, 200, 170, 0.28);
-  color: #9adbc7;
+  background: rgba(213, 185, 155, 0.12);
+  border: 1px solid rgba(213, 185, 155, 0.3);
+  color: #D5B99B;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.07em;
 }
-.intro-site-badge svg { flex-shrink: 0; color: #6BCB9E; }
+.intro-site-badge svg { flex-shrink: 0; color: #D5B99B; }
 .intro-heading {
   margin: 0 0 0.9rem;
   font-size: clamp(2.2rem, 4.5vw, 3.75rem);
@@ -2667,7 +2667,7 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   font-size: 0.8rem;
   font-weight: 600;
 }
-.intro-trust-item svg { color: #6BCB9E; flex-shrink: 0; }
+.intro-trust-item svg { color: #D5B99B; flex-shrink: 0; }
 
 /* City selector */
 .city-sel { position: relative; flex-shrink: 0; }
