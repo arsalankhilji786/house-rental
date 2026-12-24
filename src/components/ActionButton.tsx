@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api-client";
 import { useAction } from "./use-action";
 
@@ -15,19 +15,44 @@ export function ActionButton({ url, method, body, confirm, redirectTo, variant, 
   children: ReactNode;
 }) {
   const { run, busy, error, router } = useAction();
+  const [confirming, setConfirming] = useState(false);
+
+  const execute = () => {
+    run(() => api(url, method, body), () => redirectTo && router.push(redirectTo));
+  };
+
   return (
     <span className="action">
-      <button
-        type="button"
-        className={`button button-small ${variant ? `button-${variant}` : ""}`}
-        disabled={busy}
-        onClick={() => {
-          if (confirm && !window.confirm(confirm)) return;
-          run(() => api(url, method, body), () => redirectTo && router.push(redirectTo));
-        }}
-      >
-        {children}
-      </button>
+      {confirming ? (
+        <span className="confirm-inline">
+          <span className="confirm-inline-label">{confirm}</span>
+          <button
+            type="button"
+            className={`button button-small ${variant ? `button-${variant}` : ""}`}
+            disabled={busy}
+            onClick={() => { setConfirming(false); execute(); }}
+          >
+            Yes
+          </button>
+          <button
+            type="button"
+            className="button button-small button-secondary"
+            disabled={busy}
+            onClick={() => setConfirming(false)}
+          >
+            No
+          </button>
+        </span>
+      ) : (
+        <button
+          type="button"
+          className={`button button-small ${variant ? `button-${variant}` : ""}`}
+          disabled={busy}
+          onClick={() => confirm ? setConfirming(true) : execute()}
+        >
+          {children}
+        </button>
+      )}
       {error && <span className="field-error" role="alert">{error}</span>}
     </span>
   );

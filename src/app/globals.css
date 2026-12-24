@@ -259,6 +259,8 @@ a.button { color: white; }
 .button-danger:hover { background: var(--bad-bg); }
 a.button-whatsapp { background: var(--ink); border-color: var(--ink); }
 .action { display: inline-flex; flex-direction: column; gap: 0.2rem; }
+.confirm-inline { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.confirm-inline-label { font-size: 0.8rem; color: var(--muted); }
 
 .field { display: grid; gap: 0.25rem; align-content: start; }
 .field-label, legend, label {
@@ -963,7 +965,7 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .messages li.mine { justify-self: end; background: #e2f2e7; border-radius: 14px 14px 4px 14px; }
 .messages p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .messages small { color: var(--muted); }
-.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; margin-bottom: 1.5rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; margin-bottom: 1.5rem; contain: layout paint; }
 .tabs a { padding: 0.5rem 0.85rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: var(--font-weight-label); transition: background 0.15s, color 0.15s; }
 .tabs a:hover { background: #e8f2ea; color: var(--ink); }
 .tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
