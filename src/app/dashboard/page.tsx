@@ -59,28 +59,44 @@ export default async function DashboardPage() {
             <h2 className="dashboard-section-title">Quick Actions</h2>
             <div className="dashboard-actions-grid">
               <Link href="/dashboard/listings/new" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">+</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">New Listing</span>
                   <span className="dashboard-action-desc">Add a property</span>
                 </span>
               </Link>
               <Link href="/dashboard/subscription" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#9733;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Subscription</span>
                   <span className="dashboard-action-desc">Upgrade plan</span>
                 </span>
               </Link>
               <Link href="/dashboard/analytics" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#9672;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Analytics</span>
                   <span className="dashboard-action-desc">View performance</span>
                 </span>
               </Link>
               <Link href="/dashboard/badge" className="card dashboard-action-card">
-                <span className="dashboard-action-icon">&#10003;</span>
+                <span className="dashboard-action-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                    <path d="M12 2l8 4v5c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V6l8-4Z"/><path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </span>
                 <span className="dashboard-action-text">
                   <span className="dashboard-action-title">Verified Badge</span>
                   <span className="dashboard-action-desc">{user.hasPaidBadge ? "Active" : "Get verified"}</span>
@@ -94,14 +110,22 @@ export default async function DashboardPage() {
               <h2 className="dashboard-section-title">Agent Tools</h2>
               <div className="dashboard-actions-grid">
                 <Link href="/dashboard/services" className="card dashboard-action-card">
-                  <span className="dashboard-action-icon">&#9881;</span>
+                  <span className="dashboard-action-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>
+                    </svg>
+                  </span>
                   <span className="dashboard-action-text">
                     <span className="dashboard-action-title">Services</span>
                     <span className="dashboard-action-desc">List your services</span>
                   </span>
                 </Link>
                 <Link href="/dashboard/verification" className="card dashboard-action-card">
-                  <span className="dashboard-action-icon">&#128196;</span>
+                  <span className="dashboard-action-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="20" height="20">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                  </span>
                   <span className="dashboard-action-text">
                     <span className="dashboard-action-title">Documents</span>
                     <span className="dashboard-action-desc">Manage verification</span>
