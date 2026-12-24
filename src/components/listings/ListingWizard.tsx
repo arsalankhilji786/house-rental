@@ -16,6 +16,8 @@ interface WizardData {
   area: string;
   phase: string;
   address: string;
+  latitude: string;
+  longitude: string;
   areaValue: string;
   areaUnit: "marla" | "kanal" | "sqft" | "sqyd";
   bedrooms: number;
@@ -239,6 +241,8 @@ const DEFAULT_DATA: WizardData = {
   area: "",
   phase: "",
   address: "",
+  latitude: "",
+  longitude: "",
   areaValue: "",
   areaUnit: "marla",
   bedrooms: 3,
@@ -343,8 +347,8 @@ export function ListingWizard() {
         city: data.city,
         area: [data.area, data.phase].filter(Boolean).join(", "),
         address: data.address.trim(),
-        latitude: null,
-        longitude: null,
+        latitude: data.latitude ? parseFloat(data.latitude) : null,
+        longitude: data.longitude ? parseFloat(data.longitude) : null,
         monthlyRent: parseInt(data.monthlyRent, 10),
         securityDeposit: parseInt(data.securityDeposit, 10) || 0,
         advanceAmount: parseInt(data.advanceAmount, 10) || 0,
@@ -458,6 +462,35 @@ export function ListingWizard() {
                   onChange={(e) => set({ address: e.target.value })}
                 />
                 <p className="wizard-hint">Only you and Basjao admins can see the full address.</p>
+
+                <div className="wizard-latlong-row">
+                  <div>
+                    <div className="wizard-field-label">LATITUDE <span className="wizard-optional">optional</span></div>
+                    <input
+                      className="wizard-input"
+                      type="number"
+                      step="any"
+                      placeholder="e.g. 31.5204"
+                      value={data.latitude}
+                      onChange={(e) => set({ latitude: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <div className="wizard-field-label">LONGITUDE <span className="wizard-optional">optional</span></div>
+                    <input
+                      className="wizard-input"
+                      type="number"
+                      step="any"
+                      placeholder="e.g. 74.3587"
+                      value={data.longitude}
+                      onChange={(e) => set({ longitude: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <p className="wizard-hint">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ verticalAlign: "middle", marginRight: 4 }}><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Google Maps → right-click on exact location → &ldquo;Copy coordinates&rdquo;
+                </p>
               </>
             )}
 
@@ -683,8 +716,18 @@ export function ListingWizard() {
             {/* Step 7: Publish */}
             {step === 7 && (
               <>
-                <h2 className="wizard-step-title">Step 7: Title &amp; Description</h2>
+                <h2 className="wizard-step-title">Step 7: Title, Description &amp; Verification</h2>
                 <p className="wizard-step-desc">Your account will be automatically linked with this listing.</p>
+
+                <div className="wizard-verify-banner">
+                  <div className="wizard-verify-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                  </div>
+                  <div className="wizard-verify-content">
+                    <strong>Get a Verified Badge after publishing</strong>
+                    <p>Upload location proof (property photos, CNIC) from your Listings dashboard. Verified listings get <em>3× more inquiries</em> from tenants.</p>
+                  </div>
+                </div>
 
                 <div className="wizard-field-label">PROPERTY LISTING TITLE</div>
                 <input

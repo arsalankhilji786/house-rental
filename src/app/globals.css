@@ -2917,3 +2917,55 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
   transition: border-color 0.15s, color 0.15s;
 }
 .wizard-photo-add-more:hover { border-color: var(--accent, #632D3D); color: var(--accent, #632D3D); }
+
+/* ── Wizard: Lat/Long row ─────────────────────────────────────────────────── */
+.wizard-latlong-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (max-width: 480px) {
+  .wizard-latlong-row { grid-template-columns: 1fr; }
+}
+
+/* ── Wizard: Verification banner ──────────────────────────────────────────── */
+.wizard-verify-banner {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  background: linear-gradient(135deg, #1a0d10 0%, #2d1218 100%);
+  border: 1.5px solid var(--accent, #632D3D);
+  border-radius: 10px;
+  padding: 1rem 1.125rem;
+  margin-bottom: 1.5rem;
+}
+.wizard-verify-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent, #632D3D);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.wizard-verify-content strong {
+  display: block;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.wizard-verify-content p {
+  color: var(--highlight, #D5B99B);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.wizard-verify-content em {
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+}
