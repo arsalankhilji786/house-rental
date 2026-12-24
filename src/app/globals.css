@@ -954,6 +954,36 @@ body:has(.compare-tray) .help-chat { bottom: 7.5rem; }
 .trust-details-content strong { color: var(--ink); }
 .report .stack { padding-top: 0.75rem; }
 
+/* ── Detail main content column ───────────────────────────────────────────── */
+.detail-main h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent, #632D3D);
+  margin: 1.75rem 0 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--line, #E9DED8);
+}
+.detail-main h2::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background: var(--accent, #632D3D);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.detail-main .description {
+  line-height: 1.7;
+  color: var(--ink);
+  margin: 0.5rem 0 0;
+}
+.detail-main > p.muted { margin: 0 0 0.6rem; font-size: 0.95rem; }
+
 .roles { display: grid; gap: 0.5rem; }
 .roles label {
   display: grid; grid-template-columns: auto 1fr; column-gap: 0.65rem; align-items: center;

@@ -196,7 +196,7 @@ export default async function PropertyPage({ params }: Props) {
       {p.availabilityStatus === "available" && !p.isSample && user?.id !== p.listerId && user?.role !== "admin" && (
         <PropertyViewTracker propertyId={p.id} />
       )}
-      <div>
+      <div className="detail-main">
         {p.availabilityStatus !== "available" && (
           <p className="note">
             Preview only. This listing is <StatusPill status={p.availabilityStatus} /> and tenants cannot see it.
