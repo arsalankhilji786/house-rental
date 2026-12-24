@@ -2184,3 +2184,79 @@ th, td { border-bottom-color: var(--line); }
 /* RTL support — browser dir="rtl" handles text flow; only override specific padding/margins */
 html[dir="rtl"] .blog-article-body ul { padding-left: 0; padding-right: 1.5rem; }
 html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
+
+/* Similar properties section */
+.similar-props-section {
+  max-width: 1200px;
+  margin: 2.5rem auto 0;
+  padding: 0 1rem 2.5rem;
+}
+.similar-props-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.similar-props-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--font-weight-heading);
+  color: var(--ink);
+}
+.similar-props-viewall {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-label);
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.similar-props-viewall:hover { text-decoration: underline; }
+
+/* Property directories section */
+.prop-directories {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 1rem;
+  margin-top: 1rem;
+}
+.prop-dir-header {
+  max-width: 1200px;
+  margin: 0 auto 1.75rem;
+}
+.prop-dir-header h2 {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 1.3rem;
+  font-weight: var(--font-weight-heading);
+  color: var(--ink);
+}
+.prop-dir-header .muted { margin: 0; font-size: 0.9rem; }
+.prop-dir-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+.prop-dir-col h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-title);
+  color: var(--ink);
+}
+.prop-dir-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.prop-dir-col ul li a {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.prop-dir-col ul li a:hover { color: var(--accent); text-decoration: underline; }

@@ -11,6 +11,7 @@ import { MoveInCostCalculator } from "@/components/property/MoveInCostCalculator
 import { ReportListing } from "@/components/property/ReportListing";
 import { ViewingSlotsPanel } from "@/components/property/ViewingSlotsPanel";
 import { PropertyViewTracker } from "@/components/property/PropertyViewTracker";
+import { PropertyCard } from "@/components/PropertyCard";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
 import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
@@ -19,8 +20,22 @@ import { env } from "@/server/env";
 import { db } from "@/server/db";
 import { getCurrentUser } from "@/server/auth/session";
 import { ApiError } from "@/server/errors";
-import { getDetail } from "@/server/services/property.service";
+import { addTrustStatus, getDetail, publicCard } from "@/server/services/property.service";
 import { listAvailableSlots } from "@/server/services/viewing.service";
+
+const CITY_SOCIETIES: Record<string, string[]> = {
+  Lahore: ["DHA Phase 1", "DHA Phase 2", "DHA Phase 3", "DHA Phase 4", "DHA Phase 5", "DHA Phase 6", "Gulberg", "Bahria Town", "Garden Town", "Model Town"],
+  Karachi: ["DHA Phase 1", "DHA Phase 4", "DHA Phase 5", "DHA Phase 6", "Clifton", "Gulshan-e-Iqbal", "Bahria Town", "Defence", "PECHS", "North Nazimabad"],
+  Islamabad: ["DHA Phase 1", "DHA Phase 2", "Bahria Town Phase 1", "Bahria Town Phase 2", "F-7", "F-8", "G-9", "G-10", "E-11", "F-10"],
+  Rawalpindi: ["DHA Phase 1", "DHA Phase 2", "Bahria Town", "Gulraiz Housing", "Satellite Town", "Westridge", "Askari", "Chaklala Scheme", "Cantt", "PWD Colony"],
+};
+const DIR_LINKS = [
+  { label: "Houses for Rent", type: "house" },
+  { label: "Apartments for Rent", type: "apartment" },
+  { label: "Upper Portions for Rent", type: "upper_portion" },
+  { label: "Lower Portions for Rent", type: "lower_portion" },
+  { label: "Rooms for Rent", type: "room" },
+];
 
 const load = cache(async (slug: string) => {
   // Accept full UUID (legacy) or title-slug-XXXXXXXX (8 hex chars at end)
@@ -101,6 +116,15 @@ export default async function PropertyPage({ params }: Props) {
   }
   const loginHref = `/login?next=${propertyHref(p)}`;
   const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
+  const similar = p.availabilityStatus === "available" && !p.isSample
+    ? await db.property.findMany({
+        where: { city: p.city, propertyType: p.propertyType, availabilityStatus: "available", id: { not: p.id } },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 3,
+        select: publicCard,
+      }).then(r => r.map(addTrustStatus))
+    : [];
+  const societies = CITY_SOCIETIES[p.city] ?? [];
   const shareUrl = new URL(propertyHref(p), env.appUrl).toString();
   const shareText = `${p.title} · ${formatPKR(p.monthlyRent)} per month · ${p.area}, ${p.city}${p.isSample ? " · Sample preview only" : ""}\n${shareUrl}`;
   const canContact = p.availabilityStatus === "available" && !p.isSample
@@ -162,6 +186,7 @@ export default async function PropertyPage({ params }: Props) {
   };
 
   return (
+    <>
     <div className="detail">
       <script
         type="application/ld+json"
@@ -207,14 +232,16 @@ export default async function PropertyPage({ params }: Props) {
             />
           ))}
         </div>
+        <span className="eyebrow">{PROPERTY_TYPES[p.propertyType]}</span>
         <h1>{p.title}</h1>
         <p className="muted">{p.area}, {p.city}</p>
-        <ul className="facts">
-          <li>{PROPERTY_TYPES[p.propertyType]}</li>
-          {p.bedrooms > 0 && <li>{p.bedrooms} bedrooms</li>}
-          {p.bathrooms > 0 && <li>{p.bathrooms} bathrooms</li>}
-          <li>{formatNumber(p.areaSqFt)} sq ft</li>
-        </ul>
+        {(p.bedrooms > 0 || p.bathrooms > 0 || p.areaSqFt > 0) && (
+          <ul className="facts">
+            {p.bedrooms > 0 && <li>{p.bedrooms} bed</li>}
+            {p.bathrooms > 0 && <li>{p.bathrooms} bath</li>}
+            {p.areaSqFt > 0 && <li>{formatNumber(p.areaSqFt)} sq ft</li>}
+          </ul>
+        )}
         <p className="description">{p.description}</p>
         {p.amenities.length > 0 && (
           <>
@@ -342,5 +369,46 @@ export default async function PropertyPage({ params }: Props) {
         />
       )}
     </div>
+
+    {similar.length > 0 && (
+      <section className="similar-props-section">
+        <div className="similar-props-header">
+          <h2>Similar Properties in {p.city}</h2>
+          <Link href={`/explore?city=${encodeURIComponent(p.city)}&type=${p.propertyType}`} className="similar-props-viewall">
+            View all in {p.city} →
+          </Link>
+        </div>
+        <div className="grid-cards">
+          {similar.map((s) => <PropertyCard key={s.id} property={s} />)}
+        </div>
+      </section>
+    )}
+
+    {societies.length > 0 && (
+      <section className="prop-directories">
+        <div className="prop-dir-header">
+          <span className="eyebrow">Directories</span>
+          <h2>Browse Properties in {p.city} by Society</h2>
+          <p className="muted">Verified rentals across top societies in {p.city}.</p>
+        </div>
+        <div className="prop-dir-grid">
+          {societies.slice(0, 5).map((society) => (
+            <div key={society} className="prop-dir-col">
+              <h3>{society}</h3>
+              <ul>
+                {DIR_LINKS.map(({ label, type }) => (
+                  <li key={type}>
+                    <Link href={`/explore?city=${encodeURIComponent(p.city)}&area=${encodeURIComponent(society)}&type=${type}`}>
+                      {label} in {society}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+    </>
   );
 }
