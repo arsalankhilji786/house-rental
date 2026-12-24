@@ -132,9 +132,11 @@ type SectionProps = {
 
 function SaveRow({ busy, error, saved, onSave }: Pick<SectionProps, "busy"|"error"|"saved"|"onSave">) {
   return (
-    <div className="edit-actions-row">
-      {error && <div className="wizard-error">{error}</div>}
-      {saved && <div className="edit-saved-note">✓ Changes saved successfully.</div>}
+    <div className="edit-save-bar">
+      <div className="edit-save-bar-left">
+        {error && <span className="edit-save-bar-error">{error}</span>}
+        {saved && !error && <span className="edit-save-bar-ok">✓ Saved successfully</span>}
+      </div>
       <button type="button" className="wizard-continue-btn" onClick={onSave} disabled={busy}>
         {busy ? "Saving…" : "Save Changes"}
       </button>

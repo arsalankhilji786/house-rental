@@ -47,19 +47,34 @@ export default async function ListingsPage() {
 
   return (
     <div className="page page-wide">
-      <div className="listings-page-header">
-        <div>
+
+      {/* Hero banner */}
+      <div className="listings-hero">
+        <div className="listings-hero-left">
+          <span className="eyebrow">Dashboard</span>
           <h1>My Listings</h1>
-          <div className="listings-page-counts">
-            <span className="listings-count-pill listings-count-live">{live} live</span>
-            <span className="listings-count-pill listings-count-hidden">{hidden} hidden</span>
+          <div className="listings-hero-stats">
+            <div className="listings-hero-stat">
+              <span className="listings-hero-stat-num">{live}</span>
+              <span className="listings-hero-stat-label">Live</span>
+            </div>
+            <div className="listings-hero-stat-divider" />
+            <div className="listings-hero-stat">
+              <span className="listings-hero-stat-num">{hidden}</span>
+              <span className="listings-hero-stat-label">Hidden</span>
+            </div>
+            <div className="listings-hero-stat-divider" />
+            <div className="listings-hero-stat">
+              <span className="listings-hero-stat-num">{listings.length}</span>
+              <span className="listings-hero-stat-label">Total</span>
+            </div>
           </div>
         </div>
-        <Link href="/dashboard/listings/new" className="button">+ Add Listing</Link>
+        <Link href="/dashboard/listings/new" className="button listings-hero-btn">+ Add Listing</Link>
       </div>
 
       {!verified && (
-        <p className="note">
+        <p className="note" style={{ marginBottom: "1.25rem" }}>
           Save drafts now. Publishing unlocks after your{" "}
           <Link href="/dashboard/verification">documents are approved</Link>.
         </p>
