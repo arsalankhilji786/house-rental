@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
-import { FREE_DAILY_CONTACTS, isListerRole, MAX_IMAGES_PER_PROPERTY } from "@/lib/constants";
+import { FREE_DAILY_CONTACTS, isListerRole, MAX_IMAGES_PER_PROPERTY, PROPERTY_LOCATION_DOCUMENT_TYPES } from "@/lib/constants";
 import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
@@ -137,7 +137,18 @@ export async function getDetail(id: string, viewer: CurrentUser | null) {
 }
 
 export const listMine = (listerId: string) =>
-  db.property.findMany({ where: { listerId }, orderBy: { createdAt: "desc" } });
+  db.property.findMany({
+    where: { listerId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      verificationDocuments: {
+        where: { documentType: { in: PROPERTY_LOCATION_DOCUMENT_TYPES } },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { status: true },
+      },
+    },
+  });
 
 /** Loads a listing the user is allowed to change. */
 export async function getOwned(user: CurrentUser, id: string) {

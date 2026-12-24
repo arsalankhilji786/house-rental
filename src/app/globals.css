@@ -3324,3 +3324,27 @@ html[dir="rtl"] .blog-back-link::before { content: "\2192 "; }
 .admin-loc-doctype { font-size: 0.78rem; font-weight: 600; color: var(--accent, #632D3D); background: rgba(99,45,61,0.07); padding: 2px 8px; border-radius: 4px; }
 .admin-loc-date { font-size: 0.75rem; color: #9a8a84; }
 .admin-loc-cta { font-size: 0.8rem; font-weight: 700; color: var(--accent, #632D3D); }
+
+/* ── My Listings: verification status badges ─────────────────────────────── */
+.listing-mgmt-verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.lmv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 3px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.lmv-verified  { background: #dcfce7; color: #15803d; }
+.lmv-pending   { background: #fef3c7; color: #b45309; }
+.lmv-approved  { background: #dbeafe; color: #1d4ed8; }
+.lmv-rejected  { background: #fee2e2; color: #dc2626; }
+.lmv-none      { background: #f3f4f6; color: #6b7280; }
