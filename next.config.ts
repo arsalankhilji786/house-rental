@@ -15,6 +15,16 @@ const config: NextConfig = {
     inlineCss: true,
   },
   images: { formats: ["image/avif", "image/webp"], qualities: [55, 70, 75] },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "basjao.com" }],
+        destination: "https://www.basjao.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

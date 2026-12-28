@@ -65,7 +65,10 @@ const load = cache(async (slug: string) => {
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await load((await params).id);
+  const [p, user] = await Promise.all([load((await params).id), getCurrentUser()]);
+  if ((p.availabilityStatus !== "available" || p.isSample) && user?.id !== p.listerId && user?.role !== "admin") {
+    notFound();
+  }
   const url = new URL(propertyHref(p), env.appUrl).toString();
   const propertyType = PROPERTY_TYPES[p.propertyType];
   const description = p.isSample
@@ -113,6 +116,9 @@ export default async function PropertyPage({ params }: Props) {
   const [p, user] = await Promise.all([load(id), getCurrentUser()]);
   if (z.uuid().safeParse(id).success) {
     permanentRedirect(propertyHref(p));
+  }
+  if ((p.availabilityStatus !== "available" || p.isSample) && user?.id !== p.listerId && user?.role !== "admin") {
+    notFound();
   }
   const loginHref = `/login?next=${propertyHref(p)}`;
   const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
