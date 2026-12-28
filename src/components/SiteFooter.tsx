@@ -36,10 +36,18 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
                 </a>
               </li>
               <li>
-                <a href="https://www.linkedin.com/company/basjao/home"
+                <a href="https://www.linkedin.com/company/basjao"
                   target="_blank" rel="noopener noreferrer" aria-label="Basjao on LinkedIn">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5.2 8.6H2.1V21h3.1zm-1.55-1.7a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6M21.9 13.9c0-3.7-2-5.5-4.7-5.5a4.1 4.1 0 0 0-3.7 2v-1.8h-3.1V21h3.1v-6.2c0-1.6.3-3.2 2.4-3.2s2.2 1.9 2.2 3.3V21h3.2z" />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://x.com/BasjaoPK"
+                  target="_blank" rel="noopener noreferrer" aria-label="Basjao on X">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L2.25 2.25h6.988l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </a>
               </li>
