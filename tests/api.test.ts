@@ -429,6 +429,43 @@ describe("house rental API", () => {
     assert.equal(publish.status, 200, JSON.stringify(publish.data));
   });
 
+  test("tenants can cancel pending and confirmed viewings at least 24 hours ahead", async () => {
+    const pakistanLocalStartAt = (offsetMs: number) =>
+      new Date(Date.now() + offsetMs + 5 * 60 * 60 * 1000).toISOString().slice(0, 16);
+    const createRequest = async (offsetMs: number) => {
+      const slot = await owner.request(`/api/properties/${propertyId}/viewing-slots`, "POST", {
+        startAt: pakistanLocalStartAt(offsetMs),
+      });
+      assert.equal(slot.status, 200, JSON.stringify(slot.data));
+      const request = await tenant.request("/api/viewing-requests", "POST", { slotId: slot.data.id });
+      assert.equal(request.status, 200, JSON.stringify(request.data));
+      return { slotId: slot.data.id as string, requestId: request.data.id as string };
+    };
+
+    const pending = await createRequest(36 * 60 * 60 * 1000);
+    assert.equal((await anon.request(`/api/viewing-requests/${pending.requestId}`, "DELETE")).status, 401);
+    assert.equal((await owner.request(`/api/viewing-requests/${pending.requestId}`, "DELETE")).status, 403);
+    assert.equal((await stranger.request(`/api/viewing-requests/${pending.requestId}`, "DELETE")).status, 403);
+    assert.equal((await tenant.request(`/api/viewing-requests/${pending.requestId}`, "DELETE")).status, 200);
+    assert.equal((await owner.request(`/api/properties/${propertyId}/viewing-slots`)).data.items
+      .find((slot: { id: string }) => slot.id === pending.slotId)?.status, "available");
+    assert.equal((await tenant.request("/api/viewing-requests")).data.items
+      .find((request: { id: string }) => request.id === pending.requestId)?.status, "cancelled");
+
+    const confirmed = await createRequest(48 * 60 * 60 * 1000);
+    assert.equal((await owner.request(`/api/viewing-requests/${confirmed.requestId}`, "PATCH", {
+      decision: "confirm",
+    })).status, 200);
+    assert.equal((await tenant.request(`/api/viewing-requests/${confirmed.requestId}`, "DELETE")).status, 200);
+    assert.equal((await owner.request(`/api/properties/${propertyId}/viewing-slots`)).data.items
+      .find((slot: { id: string }) => slot.id === confirmed.slotId)?.status, "available");
+
+    const insideWindow = await createRequest(23 * 60 * 60 * 1000);
+    assert.equal((await tenant.request(`/api/viewing-requests/${insideWindow.requestId}`, "DELETE")).status, 409);
+    assert.equal((await owner.request(`/api/properties/${propertyId}/viewing-slots`)).data.items
+      .find((slot: { id: string }) => slot.id === insideWindow.slotId)?.status, "requested");
+  });
+
   test("search and filters", async () => {
     const find = async (query: string) => (await anon.request(`/api/properties?${query}`)).data;
     const mine = `city=Multan&area=${run.toUpperCase()}`;

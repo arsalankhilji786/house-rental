@@ -12,7 +12,7 @@ The site uses standard browser Web Push. Generate a VAPID key pair with `npx web
 - `VAPID_PRIVATE_KEY`: generated private key; keep it secret and server-side.
 - `VAPID_SUBJECT`: a contact URI such as `mailto:your-email@example.com`.
 
-Use the matching public/private pair. Signed-in users can enable or disable alerts per device from their dashboard. Alerts are sent for rental inquiries, conversation replies, new viewing requests, and viewing decisions. Browsers require HTTPS, except on localhost.
+Use the matching public/private pair. Signed-in users can enable or disable alerts per device from their dashboard. Alerts are sent for rental inquiries, conversation replies, new viewing requests, viewing decisions, and tenant viewing cancellations. Browsers require HTTPS, except on localhost.
 
 Apply the pending database migrations before deploying; they add temporary-password state and push-subscription storage.
 

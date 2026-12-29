@@ -183,6 +183,10 @@ export const savedSearchSchema = z.object({
   query: z.string().trim().min(1, "Choose filters before saving this search.").max(1000),
 });
 
+export const androidPushTokenSchema = z.object({
+  token: z.string().trim().min(1).max(4096),
+});
+
 export const viewingSlotSchema = z.object({
   startAt: z.string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choose a valid date and time.")

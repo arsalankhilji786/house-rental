@@ -5,6 +5,7 @@ import { db } from "../db";
 import { conflict, forbidden, notFound } from "../errors";
 import { getOwned } from "./property.service";
 import { isSampleListing } from "@/lib/listing-freshness";
+import { canCancelViewingAt } from "@/lib/viewing-policy";
 
 const SLOT_DURATION_MS = 60 * 60 * 1000;
 
@@ -153,6 +154,55 @@ export async function respondToViewing(user: CurrentUser, requestId: string, dec
   };
 }
 
+export async function cancelViewingRequest(user: CurrentUser, requestId: string) {
+  if (user.role !== "tenant") throw forbidden();
+
+  return db.$transaction(async (tx) => {
+    const request = await tx.viewingRequest.findFirst({
+      where: { id: requestId, tenantId: user.id },
+      select: {
+        id: true,
+        status: true,
+        slotId: true,
+        slot: {
+          select: {
+            startAt: true,
+            property: { select: { id: true, title: true, listerId: true } },
+          },
+        },
+      },
+    });
+    if (!request) throw notFound("Viewing request not found.");
+    if (request.status !== "pending" && request.status !== "confirmed") {
+      throw conflict("Only pending or confirmed viewing requests can be cancelled.");
+    }
+    if (!canCancelViewingAt(request.slot.startAt)) {
+      throw conflict("Viewings can only be cancelled at least 24 hours before the appointment.");
+    }
+
+    const changed = await tx.viewingRequest.updateMany({
+      where: { id: request.id, tenantId: user.id, status: request.status },
+      data: { status: "cancelled" },
+    });
+    if (!changed.count) throw conflict("This viewing request has already changed.");
+
+    const released = await tx.viewingSlot.updateMany({
+      where: {
+        id: request.slotId,
+        status: request.status === "pending" ? "requested" : "booked",
+      },
+      data: { status: "available" },
+    });
+    if (!released.count) throw conflict("The viewing slot has already changed. Refresh and try again.");
+
+    return {
+      recipientId: request.slot.property.listerId,
+      propertyId: request.slot.property.id,
+      propertyTitle: request.slot.property.title,
+    };
+  });
+}
+
 export async function listTenantViewings(user: CurrentUser) {
   if (user.role !== "tenant") throw forbidden();
   return db.viewingRequest.findMany({
@@ -160,6 +210,23 @@ export async function listTenantViewings(user: CurrentUser) {
     orderBy: { createdAt: "desc" },
     take: 100,
     include: {
+      slot: {
+        include: {
+          property: { select: { id: true, title: true, city: true, area: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function listListerViewings(user: CurrentUser) {
+  if (user.role !== "home_owner" && user.role !== "agent") throw forbidden();
+  return db.viewingRequest.findMany({
+    where: { slot: { property: { listerId: user.id } } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    include: {
+      tenant: { select: { fullName: true } },
       slot: {
         include: {
           property: { select: { id: true, title: true, city: true, area: true } },

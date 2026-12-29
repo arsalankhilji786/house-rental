@@ -2,8 +2,17 @@ import Link from "next/link";
 import { requirePageUser } from "@/server/auth/guards";
 import { listTenantViewings } from "@/server/services/viewing.service";
 import { formatDateTime, propertyHref } from "@/lib/format";
+import { canCancelViewingAt } from "@/lib/viewing-policy";
+import { ActionButton } from "@/components/ActionButton";
 
 export const metadata = { title: "My viewings" };
+
+const VIEWING_STATUS: Record<string, { label: string; color: string }> = {
+  pending: { label: "Awaiting lister", color: "wait" },
+  confirmed: { label: "Confirmed", color: "good" },
+  declined: { label: "Declined", color: "muted" },
+  cancelled: { label: "Cancelled", color: "muted" },
+};
 
 export default async function ViewingsPage() {
   const user = await requirePageUser("/dashboard/viewings", "tenant");
@@ -27,8 +36,9 @@ export default async function ViewingsPage() {
       ) : (
         <ul className="plain viewing-request-list">
           {requests.map((request) => {
-            const statusColor = request.status === "confirmed" ? "good" : request.status === "declined" || request.status === "cancelled" ? "muted" : "wait";
-            const statusLabel = request.status === "pending" ? "Awaiting confirmation" : request.status;
+            const status = VIEWING_STATUS[request.status] ?? { label: request.status, color: "muted" };
+            const canCancel = (request.status === "pending" || request.status === "confirmed") &&
+              canCancelViewingAt(request.slot.startAt);
             return (
               <li key={request.id} className="card viewing-card">
                 <div className="viewing-card-header">
@@ -46,7 +56,7 @@ export default async function ViewingsPage() {
                       {request.slot.property.area}, {request.slot.property.city}
                     </p>
                   </div>
-                  <span className={`pill pill-${statusColor} viewing-card-pill`}>{statusLabel}</span>
+                  <span className={`pill pill-${status.color} viewing-card-pill`}>{status.label}</span>
                 </div>
 
                 <div className="viewing-card-time">
@@ -64,6 +74,22 @@ export default async function ViewingsPage() {
                     <span>{request.message}</span>
                   </div>
                 )}
+                {canCancel ? (
+                  <div className="viewing-card-actions">
+                    <ActionButton
+                      url={`/api/viewing-requests/${request.id}`}
+                      method="DELETE"
+                      confirm="Cancel this viewing request?"
+                      variant="danger"
+                    >
+                      Cancel viewing
+                    </ActionButton>
+                  </div>
+                ) : (request.status === "pending" || request.status === "confirmed") ? (
+                  <p className="hint">
+                    Cancellations must be made at least 24 hours before the viewing. Contact the lister if you need to change this time.
+                  </p>
+                ) : null}
               </li>
             );
           })}

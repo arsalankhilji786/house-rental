@@ -4,6 +4,7 @@ import { sendNotification, setVapidDetails } from "web-push";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { env } from "../env";
+import { notifyAndroidUser } from "./android-push.service";
 import type { pushSubscriptionSchema } from "../validation/schemas";
 import type { z } from "zod";
 
@@ -15,6 +16,7 @@ export type PushMessage = {
   title: string;
   body: string;
   url: string;
+  propertyId?: string;
 };
 
 export function getPublicVapidKey() {
@@ -57,6 +59,13 @@ function getStatusCode(error: unknown) {
 export async function sendPushNotification(userId: string, message: PushMessage) {
   const startedAt = performance.now();
   let outcome = "error";
+  const androidDispatch = notifyAndroidUser(userId, {
+    kind: message.kind,
+    title: message.title,
+    body: message.body,
+    propertyId: message.propertyId,
+    url: message.url,
+  });
   try {
     const subscriptions = await db.pushSubscription.findMany({
       where: { userId },
@@ -109,6 +118,7 @@ export async function sendPushNotification(userId: string, message: PushMessage)
     const status = getStatusCode(error);
     console.error("Web Push dispatch failed.", { status: status ?? "UNKNOWN", kind: message.kind });
   } finally {
+    await androidDispatch;
     metric("push.dispatches", 1, { kind: message.kind, outcome });
     metric("push.dispatch.duration_ms", performance.now() - startedAt, { kind: message.kind, outcome });
   }

@@ -207,7 +207,7 @@ export async function setAvailability(
     if (property.blockedReason) throw forbidden(`This listing was taken down: ${property.blockedReason}`);
     if (!property.images.length) throw badRequest("Add at least one photo before publishing.");
   }
-  return db.property.update({
+  const updated = await db.property.update({
     where: { id },
     data: {
       availabilityStatus: status,
@@ -215,6 +215,10 @@ export async function setAvailability(
     },
     select: { id: true, availabilityStatus: true },
   });
+  return {
+    ...updated,
+    justPublished: status === "available" && property.availabilityStatus !== "available",
+  };
 }
 
 export async function remove(user: CurrentUser, id: string) {

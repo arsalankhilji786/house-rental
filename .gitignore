@@ -11,3 +11,7 @@ src/generated/
 
 .vercel
 .env*
+.gradle/
+local.properties
+**/build/
+*.iml

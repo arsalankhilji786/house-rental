@@ -1,4 +1,4 @@
-import { createSession, destroySession } from "@/server/auth/session";
+import { createSession, destroySession, getCurrentUser } from "@/server/auth/session";
 import { clientIp, readJson, route } from "@/server/http";
 import { rateLimit } from "@/server/rate-limit";
 import { register } from "@/server/services/auth.service";
@@ -12,5 +12,17 @@ export const POST = route(async (req) => {
   const user = await register(input);
   await destroySession();
   await createSession(user.id);
-  return { role: user.role };
+  const fullUser = await getCurrentUser();
+  return {
+    role: user.role,
+    user: fullUser
+      ? {
+          id: fullUser.id,
+          fullName: fullUser.fullName,
+          email: fullUser.email,
+          role: fullUser.role,
+          verificationStatus: fullUser.verificationStatus,
+        }
+      : null,
+  };
 });
