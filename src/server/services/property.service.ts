@@ -6,6 +6,10 @@ import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-fr
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { badRequest, conflict, forbidden, notFound, tooMany } from "../errors";
+import {
+  invalidatePublicPropertySearchCache,
+  withPublicPropertySearchCache,
+} from "../property-search-cache";
 import { storage } from "../storage";
 import { processPhoto } from "../storage/files";
 import type { PropertyInput, SearchFilters } from "../validation/schemas";
@@ -67,7 +71,7 @@ const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInp
   price_desc: [{ isFeatured: "desc" }, { monthlyRent: "desc" }, { id: "asc" }],
 };
 
-export async function search(filters: SearchFilters) {
+async function searchFromDatabase(filters: SearchFilters) {
   const where = buildSearchWhere(filters);
   const [items, total, rawMapPoints] = await Promise.all([
     db.property.findMany({
@@ -102,6 +106,33 @@ export async function search(filters: SearchFilters) {
     items: items.map(addTrustStatus), total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     mapPoints, mapTruncated: total > mapPoints.length,
   };
+}
+
+type SearchResult = Awaited<ReturnType<typeof searchFromDatabase>>;
+
+function restoreDate(value: Date | string): Date {
+  const date = value instanceof Date ? value : new Date(String(value));
+  if (Number.isNaN(date.getTime())) throw new Error("The cached property search contains an invalid date.");
+  return date;
+}
+
+function restoreSearchDates(result: SearchResult): SearchResult {
+  return {
+    ...result,
+    items: result.items.map((item) => ({
+      ...item,
+      createdAt: restoreDate(item.createdAt),
+      availabilityConfirmedAt: restoreDate(item.availabilityConfirmedAt),
+    })),
+  };
+}
+
+export async function search(filters: SearchFilters) {
+  return withPublicPropertySearchCache(
+    filters,
+    () => searchFromDatabase(filters),
+    restoreSearchDates,
+  );
 }
 
 /** Detail view. Drafts are visible only to their lister and admins. */
@@ -168,7 +199,7 @@ export async function create(user: CurrentUser, input: PropertyInput) {
   const total = await db.property.count({ where: { listerId: user.id } });
   if (total >= (user.role === "agent" ? 500 : 25)) throw conflict("You have reached your listing limit.");
 
-  return db.property.create({
+  const created = await db.property.create({
     data: {
       ...input,
       listerId: user.id,
@@ -177,17 +208,23 @@ export async function create(user: CurrentUser, input: PropertyInput) {
     },
     select: { id: true },
   });
+  await invalidatePublicPropertySearchCache();
+  return created;
 }
 
 export async function update(user: CurrentUser, id: string, input: PropertyInput) {
   await getOwned(user, id);
-  return db.property.update({ where: { id }, data: input, select: { id: true } });
+  const updated = await db.property.update({ where: { id }, data: input, select: { id: true } });
+  await invalidatePublicPropertySearchCache();
+  return updated;
 }
 
 export async function updateAsAdmin(user: CurrentUser, id: string, input: PropertyInput) {
   if (user.role !== "admin") throw forbidden("Only admins can edit any listing.");
   await getOwned(user, id);
-  return db.property.update({ where: { id }, data: input, select: { id: true } });
+  const updated = await db.property.update({ where: { id }, data: input, select: { id: true } });
+  await invalidatePublicPropertySearchCache();
+  return updated;
 }
 
 export async function setAvailability(
@@ -215,6 +252,7 @@ export async function setAvailability(
     },
     select: { id: true, availabilityStatus: true },
   });
+  await invalidatePublicPropertySearchCache();
   return {
     ...updated,
     justPublished: status === "available" && property.availabilityStatus !== "available",
@@ -230,6 +268,7 @@ export async function remove(user: CurrentUser, id: string) {
     throw notFound("Listing not found.");
   }
   await db.property.delete({ where: { id } });
+  await invalidatePublicPropertySearchCache();
   await Promise.all(property.images.map((key) => storage().remove("public", key)));
 }
 
@@ -247,6 +286,7 @@ export async function addPhoto(user: CurrentUser, id: string, file: FormDataEntr
     await storage().remove("public", key);
     throw conflict(`A listing can have up to ${MAX_IMAGES_PER_PROPERTY} photos.`);
   }
+  await invalidatePublicPropertySearchCache();
   return { key };
 }
 
@@ -258,6 +298,7 @@ export async function removePhoto(user: CurrentUser, id: string, key: string) {
     throw conflict("A live listing needs a photo. Add another one first, or hide the listing.");
   }
   await db.property.update({ where: { id }, data: { images } });
+  await invalidatePublicPropertySearchCache();
   await storage().remove("public", key);
 }
 

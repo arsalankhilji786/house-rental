@@ -3,6 +3,7 @@ package pk.basjao.android.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -46,9 +48,9 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -83,7 +85,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -112,6 +113,8 @@ internal fun ExploreScreen(
     api: RentalApi,
     user: AppUser?,
     modifier: Modifier = Modifier,
+    homeResetRequestId: Int,
+    onLocationOnboardingVisibilityChanged: (Boolean) -> Unit,
     savedSearchQuery: String?,
     savedSearchRequestId: Int,
     onSavedSearchApplied: () -> Unit,
@@ -134,6 +137,7 @@ internal fun ExploreScreen(
     var ownerOnly by rememberSaveable { mutableStateOf(false) }
     var filtersOpen by remember { mutableStateOf(false) }
     var citySuggestionsOpen by remember { mutableStateOf(false) }
+    var hasSearched by rememberSaveable { mutableStateOf(false) }
     var listings by remember { mutableStateOf<List<PropertyListing>>(emptyList()) }
     var totalListings by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -153,62 +157,20 @@ internal fun ExploreScreen(
     var mapActionError by remember { mutableStateOf<String?>(null) }
     var savingSearch by remember { mutableStateOf(false) }
     var saveSearchMessage by remember { mutableStateOf<String?>(null) }
-    var searchControlsExpanded by rememberSaveable { mutableStateOf(true) }
-    var locationReady by remember {
-        mutableStateOf(
-            locationPreferences.getBoolean("location-choice-made", false) &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) !=
-                PackageManager.PERMISSION_GRANTED,
-        )
+    var searchControlsExpanded by rememberSaveable { mutableStateOf(false) }
+    var locationReady by remember { mutableStateOf(true) }
+    var showLocationOnboarding by remember(locationPreferences) {
+        mutableStateOf(!locationPreferences.getBoolean("location-onboarding-complete", false))
     }
-    var showLocationRationale by rememberSaveable { mutableStateOf(false) }
     var locationBusy by remember { mutableStateOf(false) }
     var locationMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var locationSearchRequestId by remember { mutableIntStateOf(0) }
-    val listingsListState = rememberLazyListState()
+    val homeFeedListState = rememberLazyListState()
+    val searchResultsListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val scrollThresholdPx = with(LocalDensity.current) { 48.dp.toPx() }
 
-    BackHandler(enabled = mapVisible) {
-        mapVisible = false
-    }
-
-    LaunchedEffect(listingsListState, scrollThresholdPx) {
-        var previousIndex = listingsListState.firstVisibleItemIndex
-        var previousOffset = listingsListState.firstVisibleItemScrollOffset
-        var accumulatedScroll = 0f
-        var previousDirection = 0
-        snapshotFlow {
-            listingsListState.firstVisibleItemIndex to listingsListState.firstVisibleItemScrollOffset
-        }.collect { (index, offset) ->
-            val delta = if (index == previousIndex) {
-                (offset - previousOffset).toFloat()
-            } else if (index > previousIndex) {
-                scrollThresholdPx
-            } else {
-                -scrollThresholdPx
-            }
-            val direction = delta.compareTo(0f)
-            if (direction == 0) {
-                accumulatedScroll = 0f
-            } else {
-                if (direction != previousDirection) accumulatedScroll = 0f
-                accumulatedScroll += kotlin.math.abs(delta)
-            }
-            if (index == 0 && offset == 0) {
-                searchControlsExpanded = true
-                accumulatedScroll = 0f
-            } else if (accumulatedScroll >= scrollThresholdPx && direction > 0) {
-                searchControlsExpanded = false
-                accumulatedScroll = 0f
-            } else if (accumulatedScroll >= scrollThresholdPx && direction < 0) {
-                searchControlsExpanded = true
-                accumulatedScroll = 0f
-            }
-            previousIndex = index
-            previousOffset = offset
-            previousDirection = direction
-        }
+    LaunchedEffect(showLocationOnboarding) {
+        onLocationOnboardingVisibilityChanged(showLocationOnboarding)
     }
 
     LaunchedEffect(user?.id, user?.role) {
@@ -316,7 +278,10 @@ internal fun ExploreScreen(
             val savedCity = if (value.isBlank()) "" else {
                 RentalCities.firstOrNull { it.equals(value.trim(), ignoreCase = true) } ?: return
             }
-            locationPreferences.edit().putString("last-rental-city", savedCity).apply()
+            locationPreferences.edit()
+                .putString("last-rental-city", savedCity)
+                .putBoolean("use-device-location", false)
+                .apply()
         }
     }
 
@@ -328,6 +293,7 @@ internal fun ExploreScreen(
             try {
                 val detectedCity = detectRentalCity(context, RentalCities)
                 setCity(detectedCity, persist = true)
+                locationPreferences.edit().putBoolean("use-device-location", true).apply()
                 locationMessage = "Showing rentals in $detectedCity."
                 locationSearchRequestId++
             } catch (exception: DeviceLocationException) {
@@ -339,14 +305,26 @@ internal fun ExploreScreen(
         }
     }
 
+    fun completeLocationChoice(useDeviceLocation: Boolean, openCityPicker: Boolean = false) {
+        locationPreferences.edit()
+            .putBoolean("location-choice-made", true)
+            .putBoolean("use-device-location", useDeviceLocation)
+            .putBoolean("location-onboarding-complete", true)
+            .apply()
+        showLocationOnboarding = false
+        locationReady = true
+        citySuggestionsOpen = openCityPicker
+        searchControlsExpanded = openCityPicker
+    }
+
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { permissions ->
-        locationPreferences.edit().putBoolean("location-choice-made", true).apply()
-        if (permissions.values.any { it }) {
+        val locationGranted = permissions.values.any { it }
+        completeLocationChoice(useDeviceLocation = locationGranted)
+        if (locationGranted) {
             performLocationLookup()
         } else {
-            locationReady = true
             locationMessage = if (city.isBlank()) {
                 "Location access was not allowed. Showing rentals from all cities."
             } else {
@@ -360,43 +338,46 @@ internal fun ExploreScreen(
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
         if (hasLocationPermission) {
-            locationPreferences.edit().putBoolean("location-choice-made", true).apply()
+            completeLocationChoice(useDeviceLocation = true)
             performLocationLookup()
         } else {
             locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ),
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
             )
         }
     }
 
-    fun declineLocationAccess() {
-        locationPreferences.edit().putBoolean("location-choice-made", true).apply()
-        locationReady = true
-        showLocationRationale = false
+    fun finishLocationSetup() {
+        completeLocationChoice(useDeviceLocation = false)
         locationMessage = if (city.isBlank()) {
-            "Location access was skipped. Showing rentals from all cities."
+            "Showing rentals from all cities."
         } else {
-            "Keeping $city selected."
+            "Using $city."
         }
     }
 
+    BackHandler(enabled = showLocationOnboarding) {
+        finishLocationSetup()
+    }
+
     LaunchedEffect(Unit) {
+        if (showLocationOnboarding) {
+            locationReady = true
+            return@LaunchedEffect
+        }
         val locationChoiceMade = locationPreferences.getBoolean("location-choice-made", false)
         val hasLocationPermission =
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
-        if (!locationChoiceMade) {
-            showLocationRationale = true
-        } else if (hasLocationPermission) {
+        val useDeviceLocation = locationPreferences.getBoolean("use-device-location", false)
+        if (locationChoiceMade && useDeviceLocation && hasLocationPermission) {
             performLocationLookup()
         } else {
             locationReady = true
         }
     }
 
-    fun loadListings(resetScroll: Boolean = true) {
+    fun loadListings(resetScroll: Boolean = true, showSearchResults: Boolean = true) {
         val selectedCity = RentalCities.firstOrNull { it.equals(city.trim(), ignoreCase = true) }
         if (city.isNotBlank() && selectedCity == null) {
             error = "Choose a city from the suggestions, or clear the city field."
@@ -422,6 +403,10 @@ internal fun ExploreScreen(
         if (listOfNotNull(minValue, maxValue).any { it > 100_000_000 }) {
             error = "Rent filters must be Rs 100,000,000 or less."
             return
+        }
+        if (showSearchResults) {
+            hasSearched = true
+            searchControlsExpanded = false
         }
 
         val requestId = ++searchRequestId
@@ -452,7 +437,7 @@ internal fun ExploreScreen(
                 currentPage = 1
                 mapPoints = result.mapPoints
                 mapTruncated = result.mapTruncated
-                if (resetScroll) listingsListState.scrollToItem(0)
+                if (resetScroll) searchResultsListState.scrollToItem(0)
             } catch (exception: ApiException) {
                 if (requestId == searchRequestId) error = exception.message
             } finally {
@@ -498,7 +483,7 @@ internal fun ExploreScreen(
     }
 
     LaunchedEffect(
-        listingsListState,
+        searchResultsListState,
         listings.size,
         currentPage,
         totalPages,
@@ -506,9 +491,12 @@ internal fun ExploreScreen(
         loading,
         loadingMore,
         mapVisible,
+        hasSearched,
     ) {
-        if (loading || loadingMore || error != null || mapVisible || listings.isEmpty()) return@LaunchedEffect
-        snapshotFlow { listingsListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+        if (!hasSearched || loading || loadingMore || error != null || mapVisible || listings.isEmpty()) {
+            return@LaunchedEffect
+        }
+        snapshotFlow { searchResultsListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
             .collect { lastVisibleIndex ->
                 if (lastVisibleIndex >= listings.size - 2) loadMore()
             }
@@ -525,14 +513,45 @@ internal fun ExploreScreen(
         ownerOnly = false
         citySuggestionsOpen = false
         mapVisible = false
-        loadListings()
+        hasSearched = false
+        searchControlsExpanded = false
+        loadListings(showSearchResults = false)
+    }
+
+    fun returnToHome(resetFeedScroll: Boolean = true) {
+        area = ""
+        minimumRent = ""
+        maximumRent = ""
+        bedrooms = ""
+        propertyType = ""
+        sort = "newest"
+        ownerOnly = false
+        citySuggestionsOpen = false
+        filtersOpen = false
+        mapVisible = false
+        hasSearched = false
+        searchControlsExpanded = false
+        if (resetFeedScroll) scope.launch { homeFeedListState.scrollToItem(0) }
+        loadListings(showSearchResults = false)
+    }
+
+    BackHandler(enabled = mapVisible || hasSearched) {
+        if (mapVisible) {
+            mapVisible = false
+        } else {
+            returnToHome(resetFeedScroll = false)
+        }
+    }
+
+    LaunchedEffect(homeResetRequestId) {
+        if (homeResetRequestId > 0) returnToHome()
     }
 
     LaunchedEffect(savedSearchRequestId, locationReady, locationSearchRequestId) {
         if (!locationReady) return@LaunchedEffect
         val query = savedSearchQuery
         if (query == null) {
-            loadListings()
+            loadListings(showSearchResults = hasSearched)
         } else {
             val params = Uri.parse("https://saved-search.invalid/?$query")
             setCity(params.getQueryParameter("city").orEmpty(), persist = true)
@@ -572,122 +591,138 @@ internal fun ExploreScreen(
         if (sort == "price_desc") add("Highest rent" to { sort = "newest" })
     }
 
+    if (showLocationOnboarding) {
+        RentalLocationOnboarding(
+            currentCity = city,
+            busy = locationBusy,
+            onNearMe = ::requestLocationAccess,
+            onOtherAddress = {
+                completeLocationChoice(useDeviceLocation = false, openCityPicker = true)
+                locationMessage = "Choose a city or enter another address."
+            },
+            onSkip = ::finishLocationSetup,
+            modifier = modifier.fillMaxSize(),
+        )
+    } else {
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (searchControlsExpanded) {
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    "Find your next place",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = BasjaoMuted,
+                    "Find your next home",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = BasjaoInk,
+                    fontWeight = FontWeight.Bold,
                 )
-                Surface(color = BasjaoWarmIvory, shape = RoundedCornerShape(50.dp)) {
-                    Text(
-                        "🇵🇰 Pakistan",
-                        color = BasjaoAccentDark,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    OutlinedTextField(
-                        value = city,
-                        onValueChange = {
-                            setCity(it)
-                            citySuggestionsOpen = it.isNotBlank()
-                        },
-                        label = { Text("City (optional)") },
-                        placeholder = { Text("All cities") },
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = null, tint = BasjaoMuted)
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = {
-                            citySuggestionsOpen = false
-                            loadListings()
-                        }),
-                        trailingIcon = {
-                            if (city.isNotBlank()) {
-                                IconButton(onClick = {
-                                    setCity("")
-                                    citySuggestionsOpen = false
-                                }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear city")
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            Spacer(Modifier.height(10.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = BasjaoWarmIvory,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, BasjaoLine),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = BasjaoAccent)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text("Your location", color = BasjaoMuted, style = MaterialTheme.typography.labelSmall)
+                        Text(city.ifBlank { "All Pakistan" }, fontWeight = FontWeight.SemiBold)
+                    }
                     TextButton(
                         onClick = ::requestLocationAccess,
                         enabled = !locationBusy,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         if (locationBusy) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(6.dp))
                         }
-                        Text(if (locationBusy) "Finding your city..." else "Use my location")
+                        Text(if (locationBusy) "Finding..." else "Near me", color = BasjaoAccent)
                     }
-                    Text(
-                        "Only your city is used; your precise location stays on this phone.",
-                        color = BasjaoMuted,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    if (locationMessage != null) {
-                        Text(
-                            locationMessage!!,
-                            color = if (locationMessage!!.startsWith("Showing rentals")) {
-                                BasjaoAccentDark
-                            } else {
-                                BasjaoMuted
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    if (citySuggestionsOpen) {
-                        val matchingCities = RentalCities.filter {
-                            city.isBlank() || it.contains(city.trim(), ignoreCase = true)
+                }
+            }
+            OutlinedTextField(
+                value = city,
+                onValueChange = {
+                    setCity(it)
+                    citySuggestionsOpen = true
+                },
+                label = { Text("Choose another city") },
+                placeholder = { Text("Lahore, Karachi, Islamabad...") },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null, tint = BasjaoMuted) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                trailingIcon = {
+                    if (city.isNotBlank()) {
+                        IconButton(onClick = {
+                            setCity("")
+                            citySuggestionsOpen = false
+                        }) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear city")
                         }
-                        if (matchingCities.isNotEmpty()) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp),
-                                border = BorderStroke(1.dp, BasjaoLine),
-                                shadowElevation = 4.dp,
-                            ) {
-                                Column {
-                                    matchingCities.take(6).forEach { option ->
-                                        Text(
-                                            text = option,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    setCity(option, persist = true)
-                                                    citySuggestionsOpen = false
-                                                }
-                                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                                            color = BasjaoInk,
-                                        )
-                                        if (option != matchingCities.take(6).last()) {
-                                            Divider(color = BasjaoLine)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (citySuggestionsOpen) {
+                val matchingCities = RentalCities.filter {
+                    city.isBlank() || it.contains(city.trim(), ignoreCase = true)
+                }
+                if (matchingCities.isNotEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp),
+                        border = BorderStroke(1.dp, BasjaoLine),
+                        shadowElevation = 4.dp,
+                    ) {
+                        Column {
+                            matchingCities.take(6).forEachIndexed { index, option ->
+                                Text(
+                                    text = option,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            setCity(option, persist = true)
+                                            citySuggestionsOpen = false
                                         }
-                                    }
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    color = BasjaoInk,
+                                )
+                                if (index < matchingCities.take(6).lastIndex) {
+                                    Divider(color = BasjaoLine)
                                 }
-
                             }
                         }
                     }
                 }
+            }
+            OutlinedTextField(
+                value = area,
+                onValueChange = { area = it },
+                label = { Text("Search area or neighbourhood") },
+                placeholder = { Text("DHA, Gulberg, Clifton...") },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = BasjaoMuted) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    citySuggestionsOpen = false
+                    loadListings()
+                }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (locationMessage != null) {
+                Text(
+                    locationMessage!!,
+                    color = if (locationMessage!!.startsWith("Showing rentals")) BasjaoAccentDark else BasjaoMuted,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -732,6 +767,15 @@ internal fun ExploreScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                if (hasSearched) {
+                    OutlinedButton(
+                        onClick = { returnToHome() },
+                        modifier = Modifier.height(48.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                    ) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back to home")
+                    }
+                }
                 OutlinedButton(
                     onClick = { filtersOpen = true },
                     modifier = Modifier.height(48.dp),
@@ -775,7 +819,36 @@ internal fun ExploreScreen(
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
-        if (loading && listings.isEmpty()) {
+        if (!hasSearched) {
+            RentalHomeFeed(
+                api = api,
+                user = user,
+                listings = listings,
+                favoriteIds = favoriteIds,
+                favoriteBusyIds = favoriteBusyIds,
+                saveEnabled = user == null || (
+                    user.role == "tenant" && !favoritesLoading && favoriteLoadError == null
+                ),
+                loading = loading,
+                error = error,
+                state = homeFeedListState,
+                onRetry = { loadListings(showSearchResults = false) },
+                onSeeAll = { loadListings() },
+                onCategorySelected = {
+                    propertyType = it
+                    loadListings()
+                },
+                onBudgetSelected = { minimum, maximum ->
+                    minimumRent = minimum?.toString().orEmpty()
+                    maximumRent = maximum?.toString().orEmpty()
+                    loadListings()
+                },
+                onListingSelected = onListingSelected,
+                onSaveClick = ::toggleFavorite,
+                onNeedSignIn = onNeedSignIn,
+                modifier = Modifier.weight(1f),
+            )
+        } else if (loading && listings.isEmpty()) {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -854,7 +927,7 @@ internal fun ExploreScreen(
                 )
             } else {
                 LazyColumn(
-                    state = listingsListState,
+                    state = searchResultsListState,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp),
                 ) {
@@ -871,7 +944,7 @@ internal fun ExploreScreen(
                         }
                     }
                     items(listings, key = { it.id }) { listing ->
-                        ListingCard(
+                        RentalSearchResultCard(
                             api = api,
                             listing = listing,
                             isSaved = listing.id in favoriteIds,
@@ -926,6 +999,7 @@ internal fun ExploreScreen(
                 }
             }
         }
+    }
     }
 
     if (filtersOpen) {
@@ -1059,31 +1133,6 @@ internal fun ExploreScreen(
         }
     }
 
-    if (showLocationRationale) {
-        AlertDialog(
-            onDismissRequest = ::declineLocationAccess,
-            title = { Text("Find rentals near you") },
-            text = {
-                Text(
-                    "Allow location access to show listings for your city. " +
-                        "Only the city name is used; precise location is not sent to the server.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showLocationRationale = false
-                    requestLocationAccess()
-                }) {
-                    Text("Continue")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = ::declineLocationAccess) {
-                    Text("Not now")
-                }
-            },
-        )
-    }
 }
 
 @Composable
@@ -1181,9 +1230,10 @@ internal fun ListingCard(
     saveBusy: Boolean = false,
     onSaveClick: () -> Unit = {},
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
@@ -1360,26 +1410,41 @@ internal fun ListingCard(
                         )
                     }
                 }
-                Surface(
-                    color = BasjaoWarmIvory,
-                    shape = RoundedCornerShape(8.dp),
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(Icons.Default.Home, contentDescription = null, tint = BasjaoAccent, modifier = Modifier.size(12.dp))
-                        Text(
-                            listOfNotNull(
-                                formatListingText(listing.propertyType.replace('_', ' ')),
-                                if (listing.bedrooms > 0) "${listing.bedrooms} bed" else null,
-                                if (listing.bathrooms > 0) "${listing.bathrooms} bath" else null,
-                                "${formatMoney(listing.areaSqFt.toLong())} sq ft",
-                            ).joinToString("  ·  "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BasjaoAccentDark,
-                        )
+                    listOfNotNull(
+                        formatListingText(listing.propertyType.replace('_', ' ')),
+                        if (listing.bedrooms > 0) "${listing.bedrooms} beds" else null,
+                        if (listing.bathrooms > 0) "${listing.bathrooms} baths" else null,
+                        "${formatMoney(listing.areaSqFt.toLong())} sq ft",
+                    ).forEachIndexed { index, specification ->
+                        Surface(
+                            color = BasjaoWarmIvory,
+                            shape = RoundedCornerShape(50.dp),
+                            border = BorderStroke(1.dp, BasjaoLine),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                if (index == 0) {
+                                    Icon(
+                                        Icons.Default.Home,
+                                        contentDescription = null,
+                                        tint = BasjaoAccent,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                                Text(
+                                    specification,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = BasjaoAccentDark,
+                                )
+                            }
+                        }
                     }
                 }
             }

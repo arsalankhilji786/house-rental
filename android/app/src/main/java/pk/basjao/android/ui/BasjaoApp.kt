@@ -113,7 +113,7 @@ import java.util.Locale
 
 internal val appDarkMode = mutableStateOf(false)
 internal val BasjaoInk get() = if (appDarkMode.value) Color(0xFFF4EDEF) else Color(0xFF30252A)
-internal val BasjaoMuted get() = if (appDarkMode.value) Color(0xFFC1B3B7) else Color(0xFF62575A)
+internal val BasjaoMuted get() = if (appDarkMode.value) Color(0xFFC1B3B7) else Color(0xFF776B6E)
 internal val BasjaoPaper get() = if (appDarkMode.value) Color(0xFF171316) else Color(0xFFFAF5EF)
 internal val BasjaoLine get() = if (appDarkMode.value) Color(0xFF41363B) else Color(0xFFE9DED8)
 internal val BasjaoAccent = Color(0xFF632D3D)
@@ -321,6 +321,7 @@ fun BasjaoApp(
         var user by remember { mutableStateOf<AppUser?>(null) }
         var booting by remember { mutableStateOf(baseUrl.isNotBlank()) }
         var bootError by remember { mutableStateOf<String?>(null) }
+        var connectionRetry by remember { mutableIntStateOf(0) }
         var biometricUnlocked by remember(user?.id) {
             mutableStateOf(user?.id?.let { !BiometricSecurity.isEnabled(context, it) } ?: true)
         }
@@ -338,7 +339,7 @@ fun BasjaoApp(
             lifecycleOwner.lifecycle.addObserver(observer)
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
-        LaunchedEffect(baseUrl) {
+        LaunchedEffect(baseUrl, connectionRetry) {
             if (baseUrl.isBlank()) {
                 booting = false
                 return@LaunchedEffect
@@ -355,7 +356,13 @@ fun BasjaoApp(
         }
 
         when {
-            booting -> LoadingScreen()
+            booting -> ServerConnectingScreen(
+                serverUrl = baseUrl,
+                onChangeServer = {
+                    user = null
+                    baseUrl = ""
+                },
+            )
             baseUrl.isBlank() -> ServerSetupScreen(
                 initialUrl = baseUrl,
                 error = bootError,
@@ -366,6 +373,15 @@ fun BasjaoApp(
                     } catch (error: ApiException) {
                         bootError = error.message
                     }
+                },
+            )
+            bootError != null && user == null -> ServerConnectionErrorScreen(
+                serverUrl = baseUrl,
+                error = bootError.orEmpty(),
+                onRetry = { connectionRetry++ },
+                onChangeServer = {
+                    user = null
+                    baseUrl = ""
                 },
             )
             user != null &&
@@ -411,9 +427,54 @@ fun BasjaoApp(
 }
 
 @Composable
-private fun LoadingScreen() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun ServerConnectingScreen(serverUrl: String, onChangeServer: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
         CircularProgressIndicator()
+        Spacer(Modifier.height(16.dp))
+        Text("Connecting to Basjao…", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            serverUrl,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(16.dp))
+        OutlinedButton(onClick = onChangeServer) { Text("Change server") }
+    }
+}
+
+@Composable
+private fun ServerConnectionErrorScreen(
+    serverUrl: String,
+    error: String,
+    onRetry: () -> Unit,
+    onChangeServer: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            Icons.Default.Build,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(48.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text("Can’t connect to Basjao", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text("Server: $serverUrl", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+        OutlinedButton(onClick = onChangeServer, modifier = Modifier.fillMaxWidth()) {
+            Text("Change server")
+        }
     }
 }
 
@@ -439,7 +500,7 @@ private fun ServerSetupScreen(
     error: String?,
     onSave: (String) -> Unit,
 ) {
-    var value by remember { mutableStateOf(initialUrl) }
+    var value by remember { mutableStateOf(initialUrl.ifBlank { "https://www.basjao.com" }) }
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -472,7 +533,8 @@ private fun ServerSetupScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Enter the HTTPS address of your live website. For the Android emulator, use http://10.0.2.2:3000.",
+                    "For normal phone use (including at home), use https://www.basjao.com. " +
+                        "http://10.0.2.2:3000 is only for a local backend on the Android emulator.",
                     color = BasjaoMuted,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -514,6 +576,16 @@ private fun HomeShell(
     var selectedListing by remember { mutableStateOf<PropertyListing?>(null) }
     var pendingSavedSearch by remember { mutableStateOf<String?>(null) }
     var savedSearchRequestId by rememberSaveable { mutableIntStateOf(0) }
+    var homeResetRequestId by rememberSaveable { mutableIntStateOf(0) }
+    val appPreferences = remember(context) {
+        context.getSharedPreferences("app-settings", Context.MODE_PRIVATE)
+    }
+    var locationOnboardingVisible by remember(context, user?.id) {
+        mutableStateOf(
+            user?.role != "admin" &&
+                !appPreferences.getBoolean("location-onboarding-complete", false),
+        )
+    }
     val tabStateHolder = rememberSaveableStateHolder()
     var deepLinkError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -551,6 +623,10 @@ private fun HomeShell(
     BackHandler(enabled = selectedListing != null) {
         selectedListing = null
     }
+    BackHandler(enabled = selectedListing == null && selectedDestination != "home") {
+        selectedDestination = "home"
+        homeResetRequestId++
+    }
 
     if (selectedListing != null) {
         ListingDetailsScreen(
@@ -560,6 +636,7 @@ private fun HomeShell(
             navigationItems = navigationItems,
             selectedDestination = activeDestination.id,
             onTabSelected = { destination ->
+                if (destination == "home") homeResetRequestId++
                 selectedDestination = destination
                 selectedListing = null
             },
@@ -575,7 +652,9 @@ private fun HomeShell(
     Scaffold(
         containerColor = BasjaoPaper,
         topBar = {
-            if (activeDestination.id != "list" || user?.role !in setOf("home_owner", "agent", "admin")) {
+            if (!locationOnboardingVisible &&
+                (activeDestination.id != "list" || user?.role !in setOf("home_owner", "agent", "admin"))
+            ) {
                 TopAppBar(
                     title = {
                         if (activeDestination.id == "home") {
@@ -596,11 +675,16 @@ private fun HomeShell(
             }
         },
         bottomBar = {
-            BasjaoBottomNavigation(
-                items = navigationItems,
-                selectedDestination = activeDestination.id,
-                onTabSelected = { selectedDestination = it },
-            )
+            if (!locationOnboardingVisible) {
+                BasjaoBottomNavigation(
+                    items = navigationItems,
+                    selectedDestination = activeDestination.id,
+                    onTabSelected = {
+                        if (it == "home") homeResetRequestId++
+                        selectedDestination = it
+                    },
+                )
+            }
         },
     ) { padding ->
         tabStateHolder.SaveableStateProvider(key = activeDestination.id) {
@@ -612,6 +696,8 @@ private fun HomeShell(
                         api = api,
                         user = user,
                         modifier = Modifier.padding(padding),
+                        homeResetRequestId = homeResetRequestId,
+                        onLocationOnboardingVisibilityChanged = { locationOnboardingVisible = it },
                         savedSearchQuery = pendingSavedSearch,
                         savedSearchRequestId = savedSearchRequestId,
                         onSavedSearchApplied = { pendingSavedSearch = null },
@@ -799,7 +885,7 @@ internal fun BasjaoBottomNavigation(
         Surface(
             modifier = Modifier.fillMaxWidth().height(66.dp),
             shape = RoundedCornerShape(50.dp),
-            color = Color(0xE62B272A),
+            color = Color(0xFF2B272A),
             shadowElevation = 12.dp,
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
         ) {

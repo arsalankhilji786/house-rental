@@ -16,7 +16,7 @@ export const GET = route(async (req) => {
   });
   const results = await search(filters);
   return NextResponse.json(results, {
-    headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" },
   });
 });
 

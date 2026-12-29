@@ -6,6 +6,7 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { badRequest, conflict, forbidden, notFound } from "../errors";
 import { locationFingerprint } from "../location-fingerprint";
+import { invalidatePublicPropertySearchCache } from "../property-search-cache";
 import type { flagActionSchema, flagSchema } from "../validation/schemas";
 
 const ADMIN_LISTING_PAGE_SIZE = 25;
@@ -164,6 +165,7 @@ export async function setListingBlock(propertyId: string, blockedReason: string 
     where: { id: propertyId },
     data: { blockedReason, ...(blockedReason && { availabilityStatus: "hidden" }) },
   });
+  await invalidatePublicPropertySearchCache();
 }
 
 export async function setAccountStatus(

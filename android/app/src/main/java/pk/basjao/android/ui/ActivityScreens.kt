@@ -3,6 +3,7 @@ package pk.basjao.android.ui
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,7 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -783,11 +786,22 @@ internal fun ViewingRequestCard(
             Text("${formatPkTimestamp(viewing.startAt)} – ${formatPkTimestamp(viewing.endAt)} PKT")
             if (isLister) viewing.requesterName?.let { Text("Requested by $it") }
             viewing.message?.let { Text("Note: $it", color = BasjaoMuted) }
-            Text(
-                "Status: ${viewingStatusLabel(viewing.status, language)}",
-                color = if (viewing.status == "confirmed") BasjaoAccentDark else BasjaoMuted,
-                fontWeight = FontWeight.SemiBold,
-            )
+            ViewingProgressTimeline(viewing.status, language)
+            val statusColor = when (viewing.status) {
+                "confirmed" -> Color(0xFFDDF3DD) to Color(0xFF2D6A2D)
+                "pending" -> BasjaoWarmIvory to BasjaoAccentDark
+                "declined", "cancelled" -> Color(0xFFFFE5E5) to BasjaoError
+                else -> BasjaoWarmIvory to BasjaoMuted
+            }
+            Surface(color = statusColor.first, shape = RoundedCornerShape(50.dp)) {
+                Text(
+                    viewingStatusLabel(viewing.status, language),
+                    color = statusColor.second,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                )
+            }
             if (canCancel) {
                 OutlinedButton(
                     onClick = { confirmingCancellation = true },
@@ -858,6 +872,56 @@ internal fun ViewingRequestCard(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ViewingProgressTimeline(status: String, language: String) {
+    val responseReceived = status != "pending"
+    val responseColor = when (status) {
+        "confirmed" -> Color(0xFF2D6A2D)
+        "declined", "cancelled" -> BasjaoError
+        else -> BasjaoMuted
+    }
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = Color(0xFF2D6A2D),
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                appLabel("Request sent", "درخواست بھیج دی گئی", language),
+                modifier = Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Box(
+            Modifier.padding(start = 8.dp, top = 2.dp, bottom = 2.dp)
+                .widthIn(min = 2.dp, max = 2.dp)
+                .height(12.dp)
+                .background(if (responseReceived) responseColor else BasjaoLine),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (responseReceived) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                contentDescription = null,
+                tint = if (responseReceived) responseColor else BasjaoMuted,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                appLabel(
+                    if (responseReceived) "Lister responded" else "Waiting for lister",
+                    if (responseReceived) "مالک نے جواب دیا" else "مالک کے جواب کا انتظار",
+                    language,
+                ),
+                modifier = Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (responseReceived) responseColor else BasjaoMuted,
+            )
+        }
     }
 }
 

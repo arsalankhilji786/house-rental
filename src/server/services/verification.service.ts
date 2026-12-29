@@ -14,6 +14,7 @@ import { decryptText, encryptText, sha256, sign, verifySignature } from "../cryp
 import { db } from "../db";
 import { badRequest, conflict, forbidden, notFound } from "../errors";
 import { locationFingerprint } from "../location-fingerprint";
+import { invalidatePublicPropertySearchCache } from "../property-search-cache";
 import { storage } from "../storage";
 import { readFile } from "../storage/files";
 import type { documentSchema, propertyLocationReviewSchema, reviewSchema } from "../validation/schemas";
@@ -298,11 +299,13 @@ export async function reviewPropertyLocation(
     }
   }
 
-  return db.property.update({
+  const updated = await db.property.update({
     where: { id: propertyId },
     data: verified
       ? { locationVerified: true, locationVerifiedAt: new Date(), locationVerifiedById: admin.id }
       : { locationVerified: false, locationVerifiedAt: null, locationVerifiedById: null },
     select: { locationVerified: true, locationVerifiedAt: true },
   });
+  await invalidatePublicPropertySearchCache();
+  return updated;
 }

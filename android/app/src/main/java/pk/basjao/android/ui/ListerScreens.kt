@@ -32,8 +32,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -402,12 +412,51 @@ internal fun CreateListingScreen(
         Column(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
         ) {
+            val stepTitle = when (step) {
+                1 -> "Property type"
+                2 -> "Location"
+                3 -> "Size & rooms"
+                4 -> "Price & terms"
+                5 -> "Features"
+                6 -> "Photos"
+                7 -> "Verification"
+                else -> "Listing details"
+            }
+            val stepIcon = when (step) {
+                1 -> Icons.Default.Home
+                2 -> Icons.Default.LocationOn
+                3 -> Icons.Default.Info
+                4 -> Icons.Default.AccountBalanceWallet
+                5 -> Icons.Default.CheckCircle
+                6 -> Icons.Default.Add
+                7 -> Icons.Default.VerifiedUser
+                else -> Icons.Default.Description
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(color = BasjaoWarmIvory, shape = CircleShape) {
+                    Icon(
+                        stepIcon,
+                        contentDescription = null,
+                        tint = BasjaoAccent,
+                        modifier = Modifier.padding(10.dp).size(22.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(stepTitle, fontWeight = FontWeight.SemiBold)
+                    Text("Step $step of 8", color = BasjaoMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                Text("${step * 100 / 8}%", color = BasjaoAccent, fontWeight = FontWeight.Bold)
+            }
             Box(
-                Modifier.fillMaxWidth().padding(top = 8.dp).height(4.dp)
+                Modifier.fillMaxWidth().padding(top = 10.dp).height(6.dp)
                     .background(BasjaoLine, RoundedCornerShape(50.dp)),
             ) {
                 Box(
-                    Modifier.fillMaxWidth(step / 8f).height(4.dp)
+                    Modifier.fillMaxWidth(step / 8f).height(6.dp)
                         .background(BasjaoAccent, RoundedCornerShape(50.dp)),
                 )
             }
@@ -707,6 +756,57 @@ internal fun CreateListingScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text("${draft.description.length}/5000 characters", color = BasjaoMuted, style = MaterialTheme.typography.bodySmall)
+                            val previewRent = draft.monthlyRent.toLongOrNull()
+                                ?.let { "Rs ${formatMoney(it)} / month" }
+                                ?: "Add monthly rent to preview the price"
+                            val previewImage = photos.firstOrNull()
+                                ?: initialProperty?.images?.firstOrNull()?.let { "${api.baseUrl}/api/media/$it" }
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, BasjaoLine),
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    if (previewImage != null) {
+                                        AsyncImage(
+                                            model = previewImage,
+                                            contentDescription = "Listing preview photo",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(width = 104.dp, height = 96.dp)
+                                                .clip(RoundedCornerShape(10.dp)),
+                                        )
+                                    } else {
+                                        Box(
+                                            Modifier.size(width = 104.dp, height = 96.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(BasjaoWarmIvory),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(Icons.Default.Home, contentDescription = null, tint = BasjaoAccent)
+                                        }
+                                    }
+                                    Column(
+                                        Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Text("Tenant preview", color = BasjaoMuted, style = MaterialTheme.typography.labelSmall)
+                                        Text(
+                                            draft.title.ifBlank { "Your listing title" },
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 2,
+                                        )
+                                        Text(
+                                            listOf(draft.area, draft.city).filter(String::isNotBlank).joinToString(", "),
+                                            color = BasjaoMuted,
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                        Text(previewRent, color = BasjaoAccent, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
                             if (submitError != null) {
                                 Text(submitError!!, color = MaterialTheme.colorScheme.error)
                             }
@@ -878,26 +978,35 @@ internal fun ListingAnalyticsScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    listOf(
-                        "Listing views" to stats.totalViews,
-                        "Contacts revealed" to stats.totalContacts,
-                        "Inquiries received" to stats.totalInquiries,
-                        "Saved by tenants" to stats.totalSaves,
-                    ).forEach { (label, count) ->
-                        item(key = label) {
-                            Card(
-                                Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, BasjaoLine),
-                            ) {
-                                Row(
-                                    Modifier.fillMaxWidth().padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(label, color = BasjaoMuted)
-                                    Text(count.toString(), fontWeight = FontWeight.Bold, color = BasjaoInk)
-                                }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                AnalyticsMetricCard(
+                                    "Listing views",
+                                    stats.totalViews,
+                                    Icons.Default.Visibility,
+                                    Modifier.weight(1f),
+                                )
+                                AnalyticsMetricCard(
+                                    "Contacts revealed",
+                                    stats.totalContacts,
+                                    Icons.Default.Phone,
+                                    Modifier.weight(1f),
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                AnalyticsMetricCard(
+                                    "Inquiries received",
+                                    stats.totalInquiries,
+                                    Icons.Default.ChatBubbleOutline,
+                                    Modifier.weight(1f),
+                                )
+                                AnalyticsMetricCard(
+                                    "Saved by tenants",
+                                    stats.totalSaves,
+                                    Icons.Default.Favorite,
+                                    Modifier.weight(1f),
+                                )
                             }
                         }
                     }
@@ -936,6 +1045,36 @@ internal fun ListingAnalyticsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AnalyticsMetricCard(
+    label: String,
+    count: Int,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, BasjaoLine),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Surface(color = BasjaoWarmIvory, shape = RoundedCornerShape(10.dp)) {
+                Icon(
+                    icon,
+                    contentDescription = label,
+                    tint = BasjaoAccent,
+                    modifier = Modifier.padding(8.dp).size(20.dp),
+                )
+            }
+            Text(count.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(label, color = BasjaoMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
         }
     }
 }

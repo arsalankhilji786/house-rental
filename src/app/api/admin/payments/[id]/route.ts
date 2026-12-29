@@ -3,6 +3,7 @@ import { readJson, route, uuid } from "@/server/http";
 import { db } from "@/server/db";
 import { PaymentType } from "@/generated/prisma/client";
 import { notFound } from "@/server/errors";
+import { invalidatePublicPropertySearchCache } from "@/server/property-search-cache";
 import { z } from "zod";
 import { CONTACT_PLANS } from "@/lib/constants";
 
@@ -87,5 +88,8 @@ export const PATCH = route<{ id: string }>(async (req, { id }) => {
     }
   });
 
+  if (payment.type === PaymentType.promotion) {
+    await invalidatePublicPropertySearchCache();
+  }
   return { ok: true };
 });

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Send
@@ -383,7 +384,38 @@ internal fun ListingDetailsScreen(
                                 color = BasjaoInk,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Text("${listing.area}, ${listing.city}", color = BasjaoMuted)
+                            Surface(
+                                color = BasjaoWarmIvory,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, BasjaoLine),
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = BasjaoAccent,
+                                    )
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            listOf(listing.area, listing.city)
+                                                .filter(String::isNotBlank)
+                                                .joinToString(", "),
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        if (listing.locationVerified) {
+                                            Text(
+                                                "Location verified",
+                                                color = BasjaoAccentDark,
+                                                style = MaterialTheme.typography.labelSmall,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),

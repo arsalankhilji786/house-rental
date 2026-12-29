@@ -6,6 +6,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 class ApiResponseTest {
     @Test
@@ -70,6 +72,40 @@ class ApiResponseTest {
 
         assertTrue(actual is CancellationException)
         assertEquals(expected.message, actual?.message)
+    }
+
+    @Test
+    fun requestHandlingExplainsServerAddressFailures() = runBlocking {
+        val error = try {
+            handleApiRequestErrors("Fallback") {
+                throw UnknownHostException("missing host")
+            }
+            throw AssertionError("Expected server address failure.")
+        } catch (error: ApiException) {
+            error
+        }
+
+        assertEquals(
+            "Server address not found. Check the URL and your internet connection.",
+            error.message,
+        )
+    }
+
+    @Test
+    fun requestHandlingExplainsTimeouts() = runBlocking {
+        val error = try {
+            handleApiRequestErrors("Fallback") {
+                throw SocketTimeoutException("timed out")
+            }
+            throw AssertionError("Expected timeout failure.")
+        } catch (error: ApiException) {
+            error
+        }
+
+        assertEquals(
+            "The server took too long to respond. Check your internet and try again.",
+            error.message,
+        )
     }
 
     @Test

@@ -20,9 +20,12 @@ Release builds disallow cleartext HTTP. Do not put credentials or API keys in th
 
 ## Current native flows
 
-- Public property search by city and listing details
-- Optional location-based city selection; the app stores the selected city and sends only that city in search requests
-- Search skeletons, background refresh progress, scroll-threshold search controls and automatic listing pagination
+- Public property search by city and listing details, with horizontal rental result cards
+- First-open location choice with Near me, another city/area, or Skip; device permission is requested only after Near me, and only the detected city is used for search
+- Home discovery with manual city/area search, category carousel, PKR rent-budget shortcuts, and rental-guide links
+- Compact pinned search/filter row that expands for location and area inputs; discovery and results keep independent scroll positions
+- Automatic listing pagination with stable controls that do not change while scrolling
+- Android Back returns from listing details and search/category results; selecting Home resets the discovery feed
 - Offline Rental Help FAQ with local keyword matching; no network or AI API
 - Persistent bottom navigation in listing details; Android Back returns to the previous tab
 - Saved listings with an on-device cache and viewing history that remains available offline
@@ -32,10 +35,13 @@ Release builds disallow cleartext HTTP. Do not put credentials or API keys in th
 - Lister listing edit, publish/hide/rented status controls and per-listing views/contact/inquiry/save analytics
 - Account registration for tenants, home owners and agents
 - Sign in, encrypted session persistence, optional biometric/device-credential app lock and sign out
+- Server connection screen with retry, editable server URL, and clearer network errors
 - Dark theme, Urdu right-to-left navigation/settings labels and shareable property links
 - Admin-only document review queue with approve/reject actions
 
 The Android bottom-navigation Activity area separates rental help, messages, viewings and alerts. The app covers the listed rental and lister-management flows; payments, verification uploads, moderation and most admin tools remain website-only. Urdu translation currently covers navigation and key settings/activity labels, not every screen string.
+
+On a physical phone, use `https://www.basjao.com` as the server URL. `http://10.0.2.2:3000` only works from the Android emulator to a backend running on the development computer. If the app cannot connect, check that the phone has internet access, then use **Try again** or **Change server** on the connection screen.
 
 The app handles `https://www.basjao.com/properties/<id>` and `basjao://property/<id>` links. For Android to verify HTTPS links and open them directly without a chooser, publish `/.well-known/assetlinks.json` on the website using the package name `pk.basjao.android` and the SHA-256 fingerprint of the production signing certificate.
 

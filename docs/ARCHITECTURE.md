@@ -60,6 +60,12 @@ house-rental/
 └── .env.example
 ```
 
+### Shared API limits and listing search cache
+
+The website and Android client use the same Next.js API. When Upstash is configured, rate limits are shared across function instances and both clients, and public property searches use a 30-second Redis cache. Without Upstash credentials, rate limiting continues through PostgreSQL and Redis search caching is bypassed, so Redis can be enabled when traffic justifies it. Redis credentials stay server-side.
+
+Listing edits, availability changes, moderation, verification, photo changes, and promotions advance the cache version. The public search API also uses a short Vercel CDN cache. PostgreSQL remains the source of truth for listings, inquiries, and viewing requests.
+
 ## 3. User flows
 
 ### Sign-up and verification
