@@ -15,8 +15,9 @@ import { PropertyViewTracker } from "@/components/property/PropertyViewTracker";
 import { PropertyCard } from "@/components/PropertyCard";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
-import { AMENITIES, PROPERTY_CONDITIONS, PROPERTY_TYPES, RENTAL_TERMS } from "@/lib/constants";
+import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
 import { formatDate, formatNumber, formatPKR, mediaUrl, propertyHref } from "@/lib/format";
+import { isPlaceholderListing } from "@/lib/listing-freshness";
 import { env } from "@/server/env";
 import { db } from "@/server/db";
 import { getCurrentUser } from "@/server/auth/session";
@@ -67,7 +68,8 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [p, user] = await Promise.all([load((await params).id), getCurrentUser()]);
-  if ((p.availabilityStatus !== "available" || p.isSample || p.isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
+  const isPlaceholder = isPlaceholderListing(p.title, p.area);
+  if ((p.availabilityStatus !== "available" || p.isSample || isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
     notFound();
   }
   const url = new URL(propertyHref(p), env.appUrl).toString();
@@ -78,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${propertyType} for rent in ${p.area}, ${p.city}: ${formatPKR(p.monthlyRent)} per month, with a ${formatPKR(p.securityDeposit)} security deposit and ${formatPKR(p.advanceAmount)} advance.`
       : `Preview-only ${propertyType.toLowerCase()} listing in ${p.area}, ${p.city}. This property is not currently available for rent.`;
   const image = p.images[0] ? new URL(mediaUrl(p.images[0]), env.appUrl).toString() : undefined;
-  const isPublicListing = p.availabilityStatus === "available" && !p.isSample && !p.isPlaceholder;
+  const isPublicListing = p.availabilityStatus === "available" && !p.isSample && !isPlaceholder;
   const listingTitle = `${p.title} in ${p.area}, ${p.city}`;
 
   return {
@@ -115,10 +117,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PropertyPage({ params }: Props) {
   const id = (await params).id;
   const [p, user] = await Promise.all([load(id), getCurrentUser()]);
+  const isPlaceholder = isPlaceholderListing(p.title, p.area);
   if (z.uuid().safeParse(id).success) {
     permanentRedirect(propertyHref(p));
   }
-  if ((p.availabilityStatus !== "available" || p.isSample || p.isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
+  if ((p.availabilityStatus !== "available" || p.isSample || isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
     notFound();
   }
   const loginHref = `/login?next=${propertyHref(p)}`;
@@ -262,12 +265,6 @@ export default async function PropertyPage({ params }: Props) {
         <span className="eyebrow">{PROPERTY_TYPES[p.propertyType]}</span>
         <h1>{p.title}</h1>
         <p className="muted">{p.area}, {p.city}</p>
-        {(p.condition || p.rentalTerm) && (
-          <ul className="facts">
-            {p.condition && <li>Condition: {PROPERTY_CONDITIONS[p.condition]}</li>}
-            {p.rentalTerm && <li>{RENTAL_TERMS[p.rentalTerm]}</li>}
-          </ul>
-        )}
         {(p.bedrooms > 0 || p.bathrooms > 0 || p.areaSqFt > 0) && (
           <ul className="facts">
             {p.bedrooms > 0 && <li>{p.bedrooms} bed</li>}
