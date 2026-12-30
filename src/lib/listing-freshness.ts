@@ -11,3 +11,16 @@ export function needsAvailabilityConfirmation(lastConfirmedAt: Date | string, no
 export function isSampleListing(title: string): boolean {
   return title.startsWith("Sample - ");
 }
+
+export function isPlaceholderListing(title: string, area: string): boolean {
+  const normalizedTitle = title.trim().toLowerCase();
+  const normalizedArea = area.trim().toLowerCase();
+  return (
+    isSampleListing(title) ||
+    normalizedTitle.includes("test test") ||
+    normalizedTitle.includes("testt test") ||
+    normalizedArea === "test test" ||
+    normalizedArea.includes("testt test") ||
+    normalizedArea === "sample area"
+  );
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
 import { SavedSearchButton } from "@/components/RentalToolsProvider";
@@ -13,6 +14,7 @@ import { search } from "@/server/services/property.service";
 import { searchSchema } from "@/server/validation/schemas";
 import { PROPERTY_TYPES, isPropertyType } from "@/lib/constants";
 import type { PropertyType } from "@/lib/constants";
+import { env } from "@/server/env";
 
 const getBaseCount = cache(async (type: string) => {
   const results = await search(searchSchema.parse({ type }));
@@ -54,19 +56,25 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({
-  params,
+  params: routeParams,
+  searchParams,
 }: {
   params: Promise<{ type: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { type } = await params;
+  const { type } = await routeParams;
   if (!isPropertyType(type)) return {};
   const meta = getCategoryMeta(type);
   const total = await getBaseCount(type);
+  const queryParams = await searchParams;
+  const hasExtraFilters = Object.keys(queryParams).length > 0;
   return {
     title: meta.heading,
     description: meta.description,
     alternates: { canonical: `/category/${type}` },
-    robots: total === 0 ? { index: false, follow: true } : { index: true, follow: true },
+    robots: total === 0 || hasExtraFilters
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: {
       title: `${meta.heading} | Basjao`,
       description: meta.description,
@@ -107,6 +115,27 @@ export default async function CategoryPage({
 
   return (
     <section className="explore-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: env.appUrl.toString() },
+              { "@type": "ListItem", position: 2, name: "Explore rentals", item: new URL("/explore", env.appUrl).toString() },
+              { "@type": "ListItem", position: 3, name: meta.heading, item: new URL(basePath, env.appUrl).toString() },
+            ],
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Explore rentals", href: "/explore" },
+          { name: meta.heading },
+        ]}
+      />
       <header className="explore-heading">
         <span className="eyebrow">{meta.eyebrow}</span>
         <h1>{meta.heading}</h1>

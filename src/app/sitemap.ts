@@ -14,7 +14,14 @@ const getSitemapProperties = unstable_cache(
   () => db.property.findMany({
     where: {
       availabilityStatus: "available",
-      NOT: { title: { startsWith: "Sample - " } },
+      NOT: [
+        { title: { startsWith: "Sample - " } },
+        { title: { contains: "test test", mode: "insensitive" } },
+        { title: { contains: "testt test", mode: "insensitive" } },
+        { area: { equals: "test test", mode: "insensitive" } },
+        { area: { contains: "testt test", mode: "insensitive" } },
+        { area: { equals: "sample area", mode: "insensitive" } },
+      ],
     },
     select: { id: true, title: true, updatedAt: true, images: true },
     orderBy: { updatedAt: "desc" },

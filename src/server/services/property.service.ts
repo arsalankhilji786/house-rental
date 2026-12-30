@@ -1,8 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { FREE_DAILY_CONTACTS, isListerRole, MAX_IMAGES_PER_PROPERTY, PROPERTY_LOCATION_DOCUMENT_TYPES } from "@/lib/constants";
-import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
+import { isPlaceholderListing, isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { badRequest, conflict, forbidden, notFound, tooMany } from "../errors";
@@ -19,7 +19,7 @@ const DAILY_CONTACT_LIMIT = 30;
 
 /** Safe for anonymous visitors: no street address, coordinates, phone or email. */
 export const publicCard = {
-  id: true, title: true, propertyType: true, city: true, area: true, monthlyRent: true,
+  id: true, title: true, propertyType: true, condition: true, rentalTerm: true, city: true, area: true, monthlyRent: true,
   securityDeposit: true, advanceAmount: true, bedrooms: true, bathrooms: true,
   areaSqFt: true, images: true, listerType: true,
   isVerifiedLister: true, locationVerified: true, createdAt: true, availabilityConfirmedAt: true,
@@ -30,6 +30,7 @@ export const publicCard = {
 type PropertyCardRecord = Prisma.PropertyGetPayload<{ select: typeof publicCard }>;
 export type PropertyCardData = PropertyCardRecord & {
   isSample: boolean;
+  isPlaceholder: boolean;
   needsAvailabilityConfirmation: boolean;
 };
 
@@ -37,6 +38,7 @@ export function addTrustStatus(property: PropertyCardRecord): PropertyCardData {
   return {
     ...property,
     isSample: isSampleListing(property.title),
+    isPlaceholder: isPlaceholderListing(property.title, property.area),
     needsAvailabilityConfirmation: needsAvailabilityConfirmation(property.availabilityConfirmedAt),
   };
 }
@@ -55,14 +57,73 @@ export type PropertyMapPoint = {
 export function buildSearchWhere(f: SearchFilters): Prisma.PropertyWhereInput {
   return {
     availabilityStatus: "available",
+    NOT: [
+      { title: { startsWith: "Sample - " } },
+      { title: { contains: "test test", mode: "insensitive" } },
+      { title: { contains: "testt test", mode: "insensitive" } },
+      { area: { equals: "test test", mode: "insensitive" } },
+      { area: { contains: "testt test", mode: "insensitive" } },
+      { area: { equals: "sample area", mode: "insensitive" } },
+    ],
     city: f.city,
     area: f.area ? { contains: f.area, mode: "insensitive" } : undefined,
     monthlyRent: { gte: f.minRent, lte: f.maxRent },
     bedrooms: f.bedrooms === undefined ? undefined : { gte: f.bedrooms },
-    propertyType: f.type,
-    listerType: f.lister === "owner" ? "home_owner" : undefined,
+    bathrooms: f.bathrooms === undefined ? undefined : { gte: f.bathrooms },
+    areaSqFt: { gte: f.minAreaSqFt, lte: f.maxAreaSqFt },
+    propertyType: f.types.length ? { in: f.types } : f.type,
+    condition: f.condition,
+    rentalTerm: f.rentalTerm,
+    listerType: f.lister === "owner" || f.verifiedOwner === "1" ? "home_owner" : undefined,
+    isVerifiedLister: f.verifiedOwner === "1" ? true : undefined,
     amenities: f.amenities.length ? { hasEvery: f.amenities } : undefined,
   };
+}
+
+export async function nearby(latitude: number, longitude: number, radiusKm = 25, limit = 8) {
+  const latDelta = radiusKm / 110.574;
+  const lngDelta = radiusKm / (111.32 * Math.max(Math.cos(latitude * Math.PI / 180), 0.01));
+  const points = await db.$queryRaw<Array<{ id: string }>>`
+    SELECT p.id::text AS id
+    FROM properties AS p
+    CROSS JOIN LATERAL (
+      SELECT 6371 * 2 * ASIN(SQRT(LEAST(1,
+        POWER(SIN(RADIANS(p.latitude::double precision - ${latitude}) / 2), 2)
+        + COS(RADIANS(${latitude}))
+        * COS(RADIANS(p.latitude::double precision))
+        * POWER(SIN(RADIANS(p.longitude::double precision - ${longitude}) / 2), 2)
+      ))) AS distance_km
+    ) AS nearby_distance
+    WHERE p.availability_status = 'available'
+      AND p.title NOT LIKE 'Sample - %'
+      AND LOWER(COALESCE(p.title, '')) NOT LIKE '%test test%'
+      AND LOWER(COALESCE(p.title, '')) NOT LIKE '%testt test%'
+      AND LOWER(COALESCE(p.area, '')) NOT LIKE '%test test%'
+      AND LOWER(COALESCE(p.area, '')) NOT LIKE '%testt test%'
+      AND LOWER(COALESCE(p.area, '')) NOT IN ('sample area')
+      AND p.latitude IS NOT NULL
+      AND p.longitude IS NOT NULL
+      AND p.latitude BETWEEN ${latitude - latDelta} AND ${latitude + latDelta}
+      AND p.longitude BETWEEN ${longitude - lngDelta} AND ${longitude + lngDelta}
+      AND nearby_distance.distance_km <= ${radiusKm}
+    ORDER BY
+      nearby_distance.distance_km ASC,
+      p.is_featured DESC,
+      p.created_at DESC,
+      p.id ASC
+    LIMIT ${limit}
+  `;
+  if (points.length === 0) return [];
+
+  const properties = await db.property.findMany({
+    where: { id: { in: points.map((point) => point.id) } },
+    select: publicCard,
+  });
+  const byId = new Map(properties.map((property) => [property.id, property]));
+  return points.flatMap(({ id }) => {
+    const property = byId.get(id);
+    return property ? [addTrustStatus(property)] : [];
+  });
 }
 
 const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInput[]> = {
@@ -73,6 +134,10 @@ const ORDER: Record<SearchFilters["sort"], Prisma.PropertyOrderByWithRelationInp
 
 async function searchFromDatabase(filters: SearchFilters) {
   const where = buildSearchWhere(filters);
+  const syncState = await db.propertySyncState.findUnique({
+    where: { key: "public" },
+    select: { revision: true },
+  });
   const [items, total, rawMapPoints] = await Promise.all([
     db.property.findMany({
       where,
@@ -104,7 +169,7 @@ async function searchFromDatabase(filters: SearchFilters) {
   }));
   return {
     items: items.map(addTrustStatus), total, page: filters.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-    mapPoints, mapTruncated: total > mapPoints.length,
+    mapPoints, mapTruncated: total > mapPoints.length, syncCursor: (syncState?.revision ?? 0n).toString(),
   };
 }
 
@@ -135,6 +200,70 @@ export async function search(filters: SearchFilters) {
   );
 }
 
+const PROPERTY_SYNC_BATCH_SIZE = 100;
+
+export async function syncPublicPropertyFeed(
+  filters: SearchFilters,
+  cursor: bigint,
+  knownIds: string[],
+) {
+  return db.$transaction(async (tx) => {
+    const state = await tx.propertySyncState.findUnique({
+      where: { key: "public" },
+      select: { revision: true },
+    });
+    const currentRevision = state?.revision ?? 0n;
+    if (cursor > currentRevision) {
+      return {
+        cursor: currentRevision.toString(),
+        items: [],
+        removedIds: [],
+        total: 0,
+        pages: 1,
+        hasMore: false,
+        resetRequired: true,
+      };
+    }
+
+    const changes = await tx.propertySyncChange.findMany({
+      where: { revision: { gt: cursor } },
+      orderBy: { revision: "asc" },
+      take: PROPERTY_SYNC_BATCH_SIZE + 1,
+      select: { propertyId: true, revision: true },
+    });
+    const hasMore = changes.length > PROPERTY_SYNC_BATCH_SIZE;
+    const processedChanges = changes.slice(0, PROPERTY_SYNC_BATCH_SIZE);
+    const where = buildSearchWhere({ ...filters, page: 1 });
+    const [page, total] = await Promise.all([
+      tx.property.findMany({
+        where,
+        select: publicCard,
+        orderBy: ORDER[filters.sort],
+        take: PAGE_SIZE,
+      }),
+      tx.property.count({ where }),
+    ]);
+    const currentIds = new Set(page.map(({ id }) => id));
+    const knownIdSet = new Set(knownIds);
+    const changedIds = new Set(processedChanges.map(({ propertyId }) => propertyId));
+    const items = page
+      .filter(({ id }) => !knownIdSet.has(id) || changedIds.has(id))
+      .map(addTrustStatus);
+    const removedIds = knownIds.filter((id) => !currentIds.has(id));
+    const lastProcessedRevision = processedChanges.at(-1)?.revision;
+
+    return {
+      cursor: (hasMore && lastProcessedRevision ? lastProcessedRevision : currentRevision).toString(),
+      items,
+      removedIds,
+      total,
+      pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+      hasMore,
+      resetRequired: false,
+    };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+}
+
 /** Detail view. Drafts are visible only to their lister and admins. */
 export async function getDetail(id: string, viewer: CurrentUser | null) {
   const property = await db.property.findUnique({
@@ -158,6 +287,7 @@ export async function getDetail(id: string, viewer: CurrentUser | null) {
   return {
     ...rest,
     isSample: isSampleListing(rest.title),
+    isPlaceholder: isPlaceholderListing(rest.title, rest.area),
     needsAvailabilityConfirmation: needsAvailabilityConfirmation(rest.availabilityConfirmedAt),
     address: canSeePrivateLocation ? address : null,
     location: canSeePrivateLocation && latitude !== null && longitude !== null
@@ -213,10 +343,15 @@ export async function create(user: CurrentUser, input: PropertyInput) {
 }
 
 export async function update(user: CurrentUser, id: string, input: PropertyInput) {
-  await getOwned(user, id);
+  const current = await getOwned(user, id);
   const updated = await db.property.update({ where: { id }, data: input, select: { id: true } });
   await invalidatePublicPropertySearchCache();
-  return updated;
+  return {
+    ...updated,
+    previousRent: current.availabilityStatus === "available" && input.monthlyRent < current.monthlyRent
+      ? current.monthlyRent
+      : null,
+  };
 }
 
 export async function updateAsAdmin(user: CurrentUser, id: string, input: PropertyInput) {

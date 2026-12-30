@@ -4,6 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 import type { Metadata } from "next";
 import { LocationVerifiedBadge } from "@/components/LocationVerifiedBadge";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ListerBadge } from "@/components/ListerBadge";
 import { ContactPanel } from "@/components/property/ContactPanel";
 import { MobileListingContactCta } from "@/components/MobileListingContactCta";
@@ -14,7 +15,7 @@ import { PropertyViewTracker } from "@/components/property/PropertyViewTracker";
 import { PropertyCard } from "@/components/PropertyCard";
 import { CompareButton, FavoriteButton } from "@/components/RentalToolsProvider";
 import { StatusPill } from "@/components/ui";
-import { AMENITIES, PROPERTY_TYPES } from "@/lib/constants";
+import { AMENITIES, PROPERTY_CONDITIONS, PROPERTY_TYPES, RENTAL_TERMS } from "@/lib/constants";
 import { formatDate, formatNumber, formatPKR, mediaUrl, propertyHref } from "@/lib/format";
 import { env } from "@/server/env";
 import { db } from "@/server/db";
@@ -66,7 +67,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [p, user] = await Promise.all([load((await params).id), getCurrentUser()]);
-  if ((p.availabilityStatus !== "available" || p.isSample) && user?.id !== p.listerId && user?.role !== "admin") {
+  if ((p.availabilityStatus !== "available" || p.isSample || p.isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
     notFound();
   }
   const url = new URL(propertyHref(p), env.appUrl).toString();
@@ -77,7 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${propertyType} for rent in ${p.area}, ${p.city}: ${formatPKR(p.monthlyRent)} per month, with a ${formatPKR(p.securityDeposit)} security deposit and ${formatPKR(p.advanceAmount)} advance.`
       : `Preview-only ${propertyType.toLowerCase()} listing in ${p.area}, ${p.city}. This property is not currently available for rent.`;
   const image = p.images[0] ? new URL(mediaUrl(p.images[0]), env.appUrl).toString() : undefined;
-  const isPublicListing = p.availabilityStatus === "available" && !p.isSample;
+  const isPublicListing = p.availabilityStatus === "available" && !p.isSample && !p.isPlaceholder;
   const listingTitle = `${p.title} in ${p.area}, ${p.city}`;
 
   return {
@@ -117,14 +118,27 @@ export default async function PropertyPage({ params }: Props) {
   if (z.uuid().safeParse(id).success) {
     permanentRedirect(propertyHref(p));
   }
-  if ((p.availabilityStatus !== "available" || p.isSample) && user?.id !== p.listerId && user?.role !== "admin") {
+  if ((p.availabilityStatus !== "available" || p.isSample || p.isPlaceholder) && user?.id !== p.listerId && user?.role !== "admin") {
     notFound();
   }
   const loginHref = `/login?next=${propertyHref(p)}`;
   const slots = p.availabilityStatus === "available" && !p.isSample ? await listAvailableSlots(p.id) : [];
   const similar = p.availabilityStatus === "available" && !p.isSample
     ? await db.property.findMany({
-        where: { city: p.city, propertyType: p.propertyType, availabilityStatus: "available", id: { not: p.id } },
+        where: {
+          city: p.city,
+          propertyType: p.propertyType,
+          availabilityStatus: "available",
+          id: { not: p.id },
+          NOT: [
+            { title: { startsWith: "Sample - " } },
+            { title: { contains: "test test", mode: "insensitive" } },
+            { title: { contains: "testt test", mode: "insensitive" } },
+            { area: { equals: "test test", mode: "insensitive" } },
+            { area: { contains: "testt test", mode: "insensitive" } },
+            { area: { equals: "sample area", mode: "insensitive" } },
+          ],
+        },
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
         take: 3,
         select: publicCard,
@@ -193,6 +207,13 @@ export default async function PropertyPage({ params }: Props) {
 
   return (
     <>
+    <Breadcrumbs
+      items={[
+        { name: "Home", href: "/" },
+        { name: "Explore rentals", href: "/explore" },
+        { name: p.title },
+      ]}
+    />
     <div className="detail">
       <script
         type="application/ld+json"
@@ -241,6 +262,12 @@ export default async function PropertyPage({ params }: Props) {
         <span className="eyebrow">{PROPERTY_TYPES[p.propertyType]}</span>
         <h1>{p.title}</h1>
         <p className="muted">{p.area}, {p.city}</p>
+        {(p.condition || p.rentalTerm) && (
+          <ul className="facts">
+            {p.condition && <li>Condition: {PROPERTY_CONDITIONS[p.condition]}</li>}
+            {p.rentalTerm && <li>{RENTAL_TERMS[p.rentalTerm]}</li>}
+          </ul>
+        )}
         {(p.bedrooms > 0 || p.bathrooms > 0 || p.areaSqFt > 0) && (
           <ul className="facts">
             {p.bedrooms > 0 && <li>{p.bedrooms} bed</li>}

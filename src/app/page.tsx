@@ -118,26 +118,8 @@ export default async function HomePage({ searchParams }: {
   const resultPage = hasSearchFilters ? filters.page : 1;
   const { items, total, page, pages, mapPoints, mapTruncated } = await search({ ...filters, page: resultPage });
   const currentQuery = searchHref(filters, {}).split("?")[1] ?? "";
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Basjao",
-    url: env.appUrl.toString(),
-    description: homeDescription,
-    inLanguage: "en-PK",
-    publisher: {
-      "@type": "Organization",
-      name: "Basjao",
-      url: env.appUrl.toString(),
-    },
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
-      />
       <section className="intro">
         <Image
           className="intro-photo"

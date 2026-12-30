@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BLOG_POSTS, getBlogPost, getRelatedPosts } from "@/lib/blog-posts";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { env } from "@/server/env";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -28,6 +30,8 @@ export async function generateMetadata(
       title: post.title,
       description: post.excerpt,
       type: "article",
+      publishedTime: post.date,
+      modifiedTime: post.date,
       ...(post.coverImage && { images: [{ url: post.coverImage, width: 600, height: 340, alt: post.title }] }),
     },
   };
@@ -74,11 +78,55 @@ export default async function BlogPostPage(
   if (!post) notFound();
 
   const related = getRelatedPosts(slug, 3);
+  const pageUrl = new URL(`/blog/${post.slug}`, env.appUrl).toString();
+  const blogPostingJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: env.appUrl.toString() },
+          { "@type": "ListItem", position: 2, name: "Rental guides", item: new URL("/blog", env.appUrl).toString() },
+          { "@type": "ListItem", position: 3, name: post.title, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.date,
+        dateModified: post.date,
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        inLanguage: "en-PK",
+        ...(post.coverImage
+          ? { image: [new URL(post.coverImage, env.appUrl).toString()] }
+          : {}),
+        publisher: {
+          "@type": "Organization",
+          "@id": `${env.appUrl.toString()}#organization`,
+          name: "Basjao",
+          url: env.appUrl.toString(),
+        },
+      },
+    ],
+  };
 
   return (
     <section className="explore-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c") }}
+      />
       <article className="blog-article">
         <header className="blog-article-header">
+          <Breadcrumbs
+            items={[
+              { name: "Home", href: "/" },
+              { name: "Rental guides", href: "/blog" },
+              { name: post.title },
+            ]}
+          />
           <Link href="/blog" className="blog-back-link">
             &larr; All articles
           </Link>

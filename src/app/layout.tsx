@@ -29,7 +29,7 @@ const plusJakarta = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.APP_URL || "https://www.basjao.com"),
   applicationName: "Basjao",
   title: { default: "Property for Rent in Pakistan", template: "%s | Basjao" },
   description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent and upfront costs, and review listing details on Basjao.",
@@ -88,9 +88,40 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
   const rtl = isRtl(locale);
+  const siteUrl = process.env.APP_URL || "https://www.basjao.com";
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}#organization`,
+        name: "Basjao",
+        url: siteUrl,
+        logo: new URL("/basjao-social-icon.jpg", siteUrl).toString(),
+        sameAs: [
+          "https://www.facebook.com/profile.php?id=61597823692941",
+          "https://www.instagram.com/basja0/?hl=en",
+          "https://www.linkedin.com/company/basjao",
+          "https://x.com/BasjaoPK",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}#website`,
+        name: "Basjao",
+        url: siteUrl,
+        publisher: { "@id": `${siteUrl}#organization` },
+        inLanguage: "en-PK",
+      },
+    ],
+  };
   return (
     <html lang={locale === "ur" ? "ur-PK" : "en-PK"} dir={rtl ? "rtl" : "ltr"} data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
+        />
         <SiteHeader user={user} locale={locale} />
         <RentalToolsProvider role={user?.role ?? null}>
           <main>{children}</main>
