@@ -130,6 +130,14 @@ export default async function HomePage({ searchParams }: {
       name: "Basjao",
       url: env.appUrl.toString(),
     },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${env.appUrl.toString()}?city={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 
   return (
@@ -288,6 +296,21 @@ export default async function HomePage({ searchParams }: {
             </SearchResultLink>
           ))}
         </div>
+      </section>
+
+      <section className="popular-cities-section" aria-labelledby="popular-cities-title">
+        <div className="popular-cities-heading">
+          <h2 id="popular-cities-title">Browse Rentals by City</h2>
+          <p>Find verified properties in Pakistan&apos;s top cities — direct from owners, zero brokerage.</p>
+        </div>
+        <nav className="popular-cities-grid" aria-label="Popular cities">
+          {CITIES.map((city) => (
+            <Link key={city} href={`/rent/${city.toLowerCase()}`} className="popular-city-card">
+              <strong>{city}</strong>
+              <span>View rentals &rarr;</span>
+            </Link>
+          ))}
+        </nav>
       </section>
 
       <div className="search-layout">
