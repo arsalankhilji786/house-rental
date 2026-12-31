@@ -1,9 +1,29 @@
 import { requireUser } from "@/server/auth/guards";
 import { destroySession, getCurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { route } from "@/server/http";
+import { readJson, route } from "@/server/http";
+import { updateProfileSchema } from "@/server/validation/schemas";
 
 export const GET = route(async () => ({ user: await getCurrentUser() }));
+
+export const PATCH = route(async (req) => {
+  const user = await requireUser();
+  const input = await readJson(req, updateProfileSchema);
+  const updated = await db.user.update({
+    where: { id: user.id },
+    select: {
+      id: true, fullName: true, email: true, phone: true, role: true,
+      agencyName: true, verificationStatus: true, accountStatus: true,
+      hasPaidBadge: true, googleSubject: true,
+    },
+    data: {
+      fullName: input.fullName,
+      phone: input.phone,
+      ...(input.agencyName !== undefined ? { agencyName: input.agencyName } : {}),
+    },
+  });
+  return { user: updated };
+});
 
 export const DELETE = route(async () => {
   const user = await requireUser();

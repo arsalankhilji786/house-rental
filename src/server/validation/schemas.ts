@@ -259,6 +259,23 @@ export const adminAccountCreateSchema = z.object({
   currentPassword,
 });
 
+export const updateProfileSchema = z.object({
+  fullName: text(2, 120, "Full name"),
+  phone,
+  agencyName: optionalText(160),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password.").max(200),
+    newPassword: password,
+    confirmPassword: z.string().min(1, "Confirm your new password.").max(200),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
+
 export const propertyModerationSchema = z.object({ blockedReason: optionalText(500) });
 
 export const propertyLocationReviewSchema = z.object({ verified: z.boolean() });
