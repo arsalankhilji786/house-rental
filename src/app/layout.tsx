@@ -30,7 +30,7 @@ const plusJakarta = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.APP_URL ?? "https://www.basjao.com"),
   applicationName: "Basjao",
   title: { default: "Property for Rent in Pakistan", template: "%s | Basjao" },
   description: "Find houses, apartments, plots, shops and offices for rent across Pakistan. Compare monthly rent and upfront costs, and review listing details on Basjao.",

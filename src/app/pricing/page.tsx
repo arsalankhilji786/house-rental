@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     "promote property Pakistan",
     "contact plans tenants",
   ],
+  alternates: { canonical: "/pricing" },
 };
 
 export default function PricingPage() {
