@@ -93,7 +93,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale === "ur" ? "ur-PK" : "en-PK"} dir={rtl ? "rtl" : "ltr"} data-scroll-behavior="smooth" className={`${inter.variable} ${plusJakarta.variable}`}>
       <body>
         <noscript>
-          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WNSPC5FS" height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
+          <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P8XQ8KVB" height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
         </noscript>
         <SiteHeader user={user} locale={locale} />
         <RentalToolsProvider role={user?.role ?? null}>
@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <HelpChat />
         <Analytics />
         <SpeedInsights />
-        <Script id="gtm" strategy="afterInteractive" src="https://www.googletagmanager.com/gtm.js?id=GTM-WNSPC5FS" />
+        <Script id="gtm" strategy="afterInteractive" src="https://www.googletagmanager.com/gtm.js?id=GTM-P8XQ8KVB" />
         <Script id="gtm-init" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`}</Script>
       </body>
     </html>
