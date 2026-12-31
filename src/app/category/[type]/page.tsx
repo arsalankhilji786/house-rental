@@ -62,14 +62,17 @@ export async function generateMetadata({
   if (!isPropertyType(type)) return {};
   const meta = getCategoryMeta(type);
   const total = await getBaseCount(type);
+  const description = total > 0
+    ? `${total} verified ${meta.heading.toLowerCase()} in Pakistan — clear pricing, lister verification, and direct WhatsApp contact. Zero brokerage.`
+    : meta.description;
   return {
     title: meta.heading,
-    description: meta.description,
+    description,
     alternates: { canonical: `/category/${type}` },
     robots: total === 0 ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: `${meta.heading} | Basjao`,
-      description: meta.description,
+      description,
       url: `/category/${type}`,
       siteName: "Basjao",
       type: "website",
@@ -78,7 +81,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${meta.heading} | Basjao`,
-      description: meta.description,
+      description,
       images: [{ url: "/basjao-social-icon.jpg", alt: meta.heading }],
     },
   };
