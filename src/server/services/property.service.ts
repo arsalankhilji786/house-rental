@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { FREE_DAILY_CONTACTS, isListerRole, MAX_IMAGES_PER_PROPERTY, PROPERTY_LOCATION_DOCUMENT_TYPES } from "@/lib/constants";
 import { isSampleListing, needsAvailabilityConfirmation } from "@/lib/listing-freshness";
 import type { CurrentUser } from "../auth/session";
@@ -12,6 +12,7 @@ import {
 } from "../property-search-cache";
 import { storage } from "../storage";
 import { processPhoto } from "../storage/files";
+import { writeAuditLog } from "./audit.service";
 import type { PropertyInput, SearchFilters } from "../validation/schemas";
 
 export const PAGE_SIZE = 8;
@@ -259,16 +260,48 @@ export async function setAvailability(
   };
 }
 
-export async function remove(user: CurrentUser, id: string) {
-  const property = await db.property.findUnique({
+export async function remove(user: CurrentUser, id: string, prismaClient?: PrismaClient | Prisma.TransactionClient) {
+  const client = prismaClient ?? db;
+  const property = await client.property.findUnique({
     where: { id },
-    select: { listerId: true, images: true },
+    select: { listerId: true, images: true, availabilityStatus: true },
   });
   if (!property || (property.listerId !== user.id && user.role !== "admin")) {
     throw notFound("Listing not found.");
   }
-  await db.property.delete({ where: { id } });
+
+  const isTransactionClient = typeof client === "object" && client !== null && !("$transaction" in client);
+  if (isTransactionClient) {
+    // Already in a transaction, execute directly
+    if (user.role === "admin") {
+      await writeAuditLog(client as Prisma.TransactionClient, user, {
+        action: "listing_deleted",
+        targetType: "property",
+        targetId: id,
+        fromStatus: property.availabilityStatus,
+        toStatus: "deleted",
+      });
+    }
+    await (client as Prisma.TransactionClient).property.delete({ where: { id } });
+  } else {
+    // Not in a transaction, create one
+    const clientToUse = client as PrismaClient;
+    await clientToUse.$transaction(async (tx) => {
+      if (user.role === "admin") {
+        await writeAuditLog(tx, user, {
+          action: "listing_deleted",
+          targetType: "property",
+          targetId: id,
+          fromStatus: property.availabilityStatus,
+          toStatus: "deleted",
+        });
+      }
+      await tx.property.delete({ where: { id } });
+    });
+  }
+
   await invalidatePublicPropertySearchCache();
+  // Image cleanup runs after transaction — best effort; pre-existing behavior.
   await Promise.all(property.images.map((key) => storage().remove("public", key)));
 }
 
