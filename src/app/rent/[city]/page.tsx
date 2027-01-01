@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
+
+export const dynamic = "force-dynamic";
 import { AdSlot } from "@/components/AdSlot";
 import { PropertyCard } from "@/components/PropertyCard";
 import { LoadMoreListings } from "@/components/LoadMoreListings";
