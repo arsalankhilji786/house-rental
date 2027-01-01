@@ -298,21 +298,6 @@ export default async function HomePage({ searchParams }: {
         </div>
       </section>
 
-      <section className="popular-cities-section" aria-labelledby="popular-cities-title">
-        <div className="popular-cities-heading">
-          <h2 id="popular-cities-title">Browse Rentals by City</h2>
-          <p>Find verified properties in Pakistan&apos;s top cities — direct from owners, zero brokerage.</p>
-        </div>
-        <nav className="popular-cities-grid" aria-label="Popular cities">
-          {CITIES.map((city) => (
-            <Link key={city} href={`/rent/${city.toLowerCase()}`} className="popular-city-card">
-              <strong>{city}</strong>
-              <span>View rentals &rarr;</span>
-            </Link>
-          ))}
-        </nav>
-      </section>
-
       <div className="search-layout">
         <aside>
           <input type="checkbox" id="show-filters" className="filter-toggle" />
@@ -364,6 +349,22 @@ export default async function HomePage({ searchParams }: {
           </MapListToggle>
         </section>
       </div>
+
+      <section className="city-browse-section" aria-labelledby="city-browse-title">
+        <div className="section-heading">
+          <span className="section-kicker">Explore by location</span>
+          <h2 id="city-browse-title">Rentals across Pakistan</h2>
+          <p>Verified properties in every major city — direct from owners, zero brokerage.</p>
+        </div>
+        <nav className="city-browse-grid" aria-label="Browse cities">
+          {CITIES.map((city) => (
+            <Link key={city} href={`/rent/${city.toLowerCase()}`} className="city-browse-card">
+              <strong>{city}</strong>
+              <span>View rentals →</span>
+            </Link>
+          ))}
+        </nav>
+      </section>
 
       <section className="owner-promo-banner" aria-labelledby="owner-promo-title">
         <div className="owner-promo-copy">

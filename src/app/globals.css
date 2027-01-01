@@ -618,6 +618,31 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .browse-type-card:hover .browse-type-arrow, .browse-type-card[aria-current] .browse-type-arrow {
   color: var(--accent); transform: translateX(3px);
 }
+
+.city-browse-section {
+  margin: 0 0 1.35rem; padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--line); border-radius: 22px;
+  background: linear-gradient(125deg, #fff 0%, #f9f5f6 100%);
+  box-shadow: 0 10px 26px rgba(69, 32, 44, 0.04);
+}
+.city-browse-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem; margin-top: 1rem;
+}
+.city-browse-card {
+  display: flex; flex-direction: column; gap: 0.2rem;
+  padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 14px;
+  background: white; color: var(--ink); text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.city-browse-card strong { font-size: 1rem; font-weight: 700; }
+.city-browse-card span { color: var(--muted); font-size: 0.82rem; }
+.city-browse-card:hover {
+  border-color: var(--accent); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(99, 45, 61, 0.1);
+}
+.city-browse-card:hover span { color: var(--accent-dark); }
+
 .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.3rem; border: 1px solid #dce8df; border-radius: 15px; background: #f6f9f6; }
 .switch a { display: grid; align-content: center; min-height: 4.4rem; padding: 0.65rem 0.9rem; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background 160ms ease, color 160ms ease; }
 .switch a[aria-current] { background: var(--ink); color: white; }
@@ -2158,6 +2183,7 @@ th, td { border-bottom-color: var(--line); }
 }
 
 @media (max-width: 900px) {
+  .city-browse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .map-results-layout { grid-template-columns: minmax(0, 1fr); }
   .map-results-stage .rental-map { height: min(56vh, 34rem); min-height: 19rem; }
   .map-property-list { max-height: 24rem; }
@@ -2177,6 +2203,10 @@ th, td { border-bottom-color: var(--line); }
   .table-wrap { -webkit-overflow-scrolling: touch; }
   .admin-users-table { min-width: 48rem; }
   .map-property-title { overflow: visible; text-overflow: clip; white-space: normal; }
+}
+
+@media (max-width: 600px) {
+  .city-browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Loading spinner */
