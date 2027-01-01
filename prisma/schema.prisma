@@ -254,6 +254,7 @@ model User {
   viewingRequests     ViewingRequest[]
   subscriptions       UserSubscription[]
   payments            Payment[]
+  reviewedPayments    Payment[]              @relation("PaymentReviewer")
   promotedListings    PromotedListing[]
   badgePurchases      VerificationBadgePurchase[]
   contactPlans        TenantContactPlan[]
@@ -454,10 +455,11 @@ model ListingFlag {
   reporterId   String     @map("reporter_id") @db.Uuid
   reason       FlagReason
   details      String?    @db.VarChar(1000)
-  status       FlagStatus @default(open)
-  resolvedById String?    @map("resolved_by") @db.Uuid
-  resolvedAt   DateTime?  @map("resolved_at") @db.Timestamptz(3)
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  status         FlagStatus @default(open)
+  resolvedById   String?    @map("resolved_by") @db.Uuid
+  resolvedAt     DateTime?  @map("resolved_at") @db.Timestamptz(3)
+  resolutionNote String?    @map("resolution_note") @db.VarChar(500)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
 
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   reporter   User     @relation("FlagReporter", fields: [reporterId], references: [id], onDelete: Cascade)
@@ -597,9 +599,11 @@ model Payment {
   transactionRef String?       @map("transaction_ref") @db.VarChar(200)
   adminNote      String?       @map("admin_note") @db.VarChar(500)
   reviewedAt     DateTime?     @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById   String?       @map("reviewed_by") @db.Uuid
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("PaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -732,4 +736,28 @@ model ServiceInquiry {
   @@index([providerId, createdAt])
   @@index([tenantId, createdAt])
   @@map("service_inquiries")
+}
+
+// ──────────────────── Moderation Audit Log ───────────────────────
+
+/// Append-only record of every significant admin moderation action.
+/// Immutability is enforced by a database trigger (migration_moderation_audit_log).
+model ModerationAuditLog {
+  id         BigInt   @id @default(autoincrement())
+  /// Plain UUID, no FK: admin may be deleted; actorName preserves identity.
+  /// Foreign key removed to resolve trigger/FK incompatibility (Phase 1.5 A5).
+  adminId    String?  @map("admin_id") @db.Uuid
+  /// Snapshot of the admin's name at the time of the action. Immutable once written.
+  actorName  String   @map("actor_name") @db.VarChar(120)
+  action     String   @db.VarChar(50)
+  targetType String   @map("target_type") @db.VarChar(20)
+  targetId   String   @map("target_id") @db.Uuid
+  fromStatus String?  @map("from_status") @db.VarChar(50)
+  toStatus   String?  @map("to_status") @db.VarChar(50)
+  note       String?  @db.VarChar(500)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([targetType, targetId, createdAt(sort: Desc)])
+  @@map("moderation_audit_logs")
 }
