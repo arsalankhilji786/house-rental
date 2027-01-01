@@ -71,9 +71,11 @@ export async function readUpload(req: NextRequest, maxBytes: number): Promise<Fo
   if (!length || length > maxBytes + 64 * 1024) {
     throw badRequest(`Files must be ${Math.floor(maxBytes / 1024 / 1024)} MB or smaller.`);
   }
-  return req.formData().catch(() => {
+  try {
+    return await req.formData();
+  } catch {
     throw badRequest("The upload could not be read.");
-  });
+  }
 }
 
 /** Turns a malformed id in the URL into a 404 instead of a database error. */

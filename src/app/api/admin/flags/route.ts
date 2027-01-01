@@ -8,10 +8,10 @@ export const GET = route(async () => {
   let outcome = "error";
   try {
     await requireUser("admin");
-    const flags = await listOpenFlags();
+    const { items } = await listOpenFlags();
     outcome = "success";
     return {
-      flags: flags.map((flag) => ({
+      flags: items.map((flag) => ({
         id: flag.id,
         reason: flag.reason,
         createdAt: flag.createdAt,

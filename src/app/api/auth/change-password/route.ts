@@ -19,10 +19,11 @@ export const POST = route(async (req) => {
   }
   const passwordHash = await hashPassword(input.newPassword);
   const sessionHash = await currentSessionHash();
+  if (!sessionHash) throw forbidden("Sign in again before changing your password.");
   await db.$transaction(async (tx) => {
     await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
     await tx.session.deleteMany({
-      where: { userId: user.id, NOT: { hash: sessionHash } },
+      where: { userId: user.id, NOT: { tokenHash: sessionHash } },
     });
   });
   return { ok: true };

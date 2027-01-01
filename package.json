@@ -28,8 +28,11 @@
     "test:request-body": "tsx --test tests/request-body.test.ts",
     "test:property": "tsx --test tests/property-schema.test.ts",
     "test:freshness": "tsx --test tests/listing-freshness.test.ts",
+    "test:flag-priority": "tsx --test tests/flag-priority.test.ts",
+    "test:moderation-audit": "tsx --test tests/moderation-audit.test.ts",
     "test:rules": "tsx tests/db-rules.test.ts",
-    "test:api": "tsx tests/api.test.ts"
+    "test:api": "tsx tests/api.test.ts",
+    "test:moderation-integration": "vitest run tests/moderation-integration.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1182.0",
@@ -66,7 +69,8 @@
     "@types/web-push": "^3.6.4",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
-    "typescript": "~5.9"
+    "typescript": "~5.9",
+    "vitest": "^2.1.8"
   },
   "overrides": {
     "effect": "^3.22.4"

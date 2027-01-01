@@ -17,20 +17,21 @@ export async function approvePayment(
   admin: CurrentUser,
   paymentId: string,
   status: "completed" | "failed",
-  prismaClient?: Prisma.PrismaClient,
+  tx?: Prisma.TransactionClient,
 ): Promise<PaymentType> {
-  const client = prismaClient ?? db;
-
-  // Read immutable fields outside transaction
+  // Read immutable fields outside transaction (or within injected transaction)
+  const client = tx ?? db;
   const payment = await client.payment.findUnique({
     where: { id: paymentId },
     select: { type: true, userId: true, referenceId: true },
   });
   if (!payment) throw notFound("Payment not found.");
 
-  await client.$transaction(async (tx) => {
+  // If transaction is provided (injected by caller), use it directly (caller owns it).
+  // Otherwise, create our own transaction (we own it).
+  const executeInTransaction = async (txClient: Prisma.TransactionClient) => {
     // CAS: only succeeds if currently pending
-    const updated = await tx.payment.updateMany({
+    const updated = await txClient.payment.updateMany({
       where: { id: paymentId, status: "pending" },
       data: { status, reviewedAt: new Date(), reviewedById: admin.id },
     });
@@ -39,7 +40,7 @@ export async function approvePayment(
     }
 
     // Audit
-    await writeAuditLog(tx, admin, {
+    await writeAuditLog(txClient, admin, {
       action: status === "failed" ? "payment_rejected" : "payment_approved",
       targetType: "payment",
       targetId: paymentId,
@@ -51,15 +52,15 @@ export async function approvePayment(
     if (status === "completed") {
       switch (payment.type) {
         case PaymentType.promotion: {
-          const promo = await tx.promotedListing.findFirst({
+          const promo = await txClient.promotedListing.findFirst({
             where: { paymentId },
           });
           if (promo) {
-            await tx.promotedListing.update({
+            await txClient.promotedListing.update({
               where: { id: promo.id },
               data: { isActive: true },
             });
-            await tx.property.update({
+            await txClient.property.update({
               where: { id: promo.propertyId },
               data: { isFeatured: true, featuredUntil: promo.endDate },
             });
@@ -68,7 +69,7 @@ export async function approvePayment(
         }
         case PaymentType.subscription: {
           if (payment.referenceId) {
-            await tx.userSubscription.update({
+            await txClient.userSubscription.update({
               where: { id: payment.referenceId },
               data: { status: "active" },
             });
@@ -76,7 +77,7 @@ export async function approvePayment(
           break;
         }
         case PaymentType.verification_badge: {
-          await tx.user.update({
+          await txClient.user.update({
             where: { id: payment.userId },
             data: { hasPaidBadge: true },
           });
@@ -84,12 +85,12 @@ export async function approvePayment(
         }
         case PaymentType.contact_plan: {
           if (payment.referenceId) {
-            const plan = await tx.tenantContactPlan.findUnique({
+            const plan = await txClient.tenantContactPlan.findUnique({
               where: { id: payment.referenceId },
               select: { type: true },
             });
             if (plan) {
-              await tx.tenantContactPlan.update({
+              await txClient.tenantContactPlan.update({
                 where: { id: payment.referenceId },
                 data: plan.type === "per_view"
                   ? { remainingViews: CONTACT_PLANS.per_view.views }
@@ -101,7 +102,13 @@ export async function approvePayment(
         }
       }
     }
-  });
+  };
+
+  if (tx) {
+    await executeInTransaction(tx);
+  } else {
+    await db.$transaction(executeInTransaction);
+  }
 
   return payment.type;
 }
